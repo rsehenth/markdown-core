@@ -1,35 +1,19 @@
 {
-  "name": "marktext",
+  "name": "markdown-core",
+  "productName": "Markdown Core",
   "version": "0.24.0",
-  "description": "MarkText",
+  "description": "Markdown Core — Markdown editor and viewer derived from MarkText",
+  "license": "MIT",
   "main": "./out/main/index.js",
   "author": {
-    "name": "Jocs",
-    "email": "ransixi@gmail.com",
-    "url": "https://github.com/Jocs"
+    "name": "Markdown Core Contributors"
   },
-  "maintainer": [
-    {
-      "name": "Jocs",
-      "email": "ransixi@gmail.com",
-      "url": "https://github.com/Jocs"
-    },
-    {
-      "name": "Felix Häusler",
-      "email": "hfelix@protonmail.ch",
-      "url": "https://github.com/fxha"
-    },
-    {
-      "name": "Tkaixiang",
-      "email": "tkaixiang@gmail.com",
-      "url": "https://github.com/Tkaixiang"
-    }
-  ],
-  "homepage": "https://github.com/marktext/marktext",
+  "homepage": "https://github.com/rsehenth/markdown-core",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/marktext/marktext.git"
+    "url": "git+https://github.com/rsehenth/markdown-core.git"
   },
+  "upstream": "https://github.com/marktext/marktext",
   "scripts": {
     "minify-locales": "tsx ../../scripts/minify-locales.ts",
     "rebuild-native": "electron-rebuild -f",
@@ -45,7 +29,7 @@
     "build:mac:arm64": "tsx ../../scripts/minify-locales.ts && electron-rebuild && electron-vite build && electron-builder --mac --arm64 --publish never",
     "build:linux": "tsx ../../scripts/minify-locales.ts && electron-rebuild && electron-vite build && electron-builder --linux --publish never",
     "build:linux:x64": "tsx ../../scripts/minify-locales.ts && electron-rebuild && electron-vite build && electron-builder --linux --x64 --publish never",
-    "build:linux:arm64": "tsx ../../scripts/minify-locales.ts && electron-rebuild && electron-vite build && electron-builder --linux AppImage deb rpm tar.gz --arm64 -c.linux.artifactName='marktext-linux-arm64-${version}.${ext}' --publish never",
+    "build:linux:arm64": "tsx ../../scripts/minify-locales.ts && electron-rebuild && electron-vite build && electron-builder --linux AppImage deb rpm tar.gz --arm64 -c.linux.artifactName='markdown-core-linux-arm64-${version}.${ext}' --publish never",
     "perf:inspect": "electron-vite preview -- --inspect=5858",
     "perf:inspect-brk": "electron-vite preview -- --inspect-brk=5858",
     "test": "vitest run",

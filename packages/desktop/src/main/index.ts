@@ -12,15 +12,16 @@ import { getLogLevel } from './utils'
 import Accessor from './app/accessor'
 import App from './app'
 import { t } from './i18n'
+import { APP_ID, APP_NAME } from './config'
 import { registerSandboxIpcHandlers } from './ipc'
 import { setPlantumlServerSource } from './ipc/diagram'
 
 process.env.MARKTEXT_VERSION = MARKTEXT_VERSION
 process.env.MARKTEXT_VERSION_STRING = MARKTEXT_VERSION_STRING
 
-setupExceptionHandler()
 const args = cli()
 const appEnvironment = setupEnvironment(args as Record<string, unknown>)
+setupExceptionHandler()
 
 const initializeLogger = (env: AppEnvironment): void => {
   log.initialize() // allows listening for logs from the renderer process
@@ -49,7 +50,7 @@ initializeLogger(appEnvironment)
 
 crashReporter.start({
   companyName: '',
-  productName: 'MarkText',
+  productName: APP_NAME,
   uploadToServer: false, // collect locally
   compress: true
 })
@@ -91,7 +92,7 @@ registerSandboxIpcHandlers({
   }
 })
 
-electronApp.setAppUserModelId('com.electron.marktext')
+electronApp.setAppUserModelId(APP_ID)
 
 app.on('browser-window-created', (_, window) => {
   optimizer.watchWindowShortcuts(window)

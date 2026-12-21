@@ -97,22 +97,20 @@
       "askQuestion": "Vraag stellen",
       "reportBug": "Bug melden",
       "viewSource": "Broncode bekijken",
-      "followUs": "Volg ons",
-      "support": "Steun MarkText",
       "license": "Licentie",
       "about": "Over",
       "checkUpdates": "Controleer op updates"
     },
     "marktext": {
-      "title": "MarkText",
-      "about": "Over MarkText",
+      "title": "Markdown Core",
+      "about": "Over Markdown Core",
       "checkUpdates": "Controleer op updates...",
       "preferences": "Voorkeuren",
       "services": "Diensten",
-      "hide": "Verberg MarkText",
+      "hide": "Verberg Markdown Core",
       "hideOthers": "Verberg overige",
       "showAll": "Toon alles",
-      "quit": "MarkText afsluiten"
+      "quit": "Markdown Core afsluiten"
     },
     "view": {
       "view": "Weergave",
@@ -286,7 +284,7 @@
       "conflict": "Op de bestemming staat al een item met deze naam. Wijzig de naam en probeer het opnieuw.",
       "missing": "De bron of bestemming bestaat niet meer. Vernieuw de map en probeer het opnieuw.",
       "permission": "Het item kon niet worden verplaatst. Controleer de maprechten en of een andere toepassing het gebruikt.",
-      "openElsewhere": "Sluit dit bestand en alle documenten uit deze map in andere MarkText-vensters voordat je het verplaatst.",
+      "openElsewhere": "Sluit dit bestand en alle documenten uit deze map in andere Markdown Core-vensters voordat je het verplaatst.",
       "destinationOpen": "Er is al een document geopend op het doelpad. Sluit het en probeer het opnieuw."
     }
   },
@@ -403,7 +401,7 @@
   },
   "import": {
     "title": "Importeren of openen",
-    "description": "Sleep hier om je bestanden in MarkText te openen"
+    "description": "Sleep hier om je bestanden in Markdown Core te openen"
   },
   "preferences": {
     "title": "Voorkeuren",
@@ -437,7 +435,7 @@
         "requiresRestart": "Herstart vereist",
         "hideScrollbars": "Schuifbalken verbergen",
         "smoothScrolling": "Vloeiend scrollen",
-        "smoothScrollingNote": "Animeer scrollen met het muiswiel. Schakel uit om beweging te verminderen. Start MarkText opnieuw om wijzigingen toe te passen.",
+        "smoothScrollingNote": "Animeer scrollen met het muiswiel. Schakel uit om beweging te verminderen. Start Markdown Core opnieuw om wijzigingen toe te passen.",
         "openFilesInNewWindow": "Bestanden in nieuw venster openen",
         "openFoldersInNewWindow": "Mappen in nieuw venster openen",
         "zoom": "Zoom",
@@ -629,7 +627,7 @@
         "scriptPath": "Scriptpad",
         "invalidScript": "Voer het pad naar een bestaand uitvoerbaar script in."
       },
-      "defaultBehavior": "Het standaardgedrag na plakken of slepen van een afbeelding naar MarkText"
+      "defaultBehavior": "Het standaardgedrag na plakken of slepen van een afbeelding naar Markdown Core"
     },
     "markdown": {
       "title": "Markdown",
@@ -660,10 +658,10 @@
           "simple": "Eenvoudig"
         },
         "mermaidLightTheme": {
-          "title": "Mermaid-thema voor lichte MarkText-thema's"
+          "title": "Mermaid-thema voor lichte Markdown Core-thema's"
         },
         "mermaidDarkTheme": {
-          "title": "Mermaid-thema voor donkere MarkText-thema's"
+          "title": "Mermaid-thema voor donkere Markdown Core-thema's"
         },
         "plantumlServer": {
           "title": "PlantUML server"
@@ -777,7 +775,7 @@
   },
   "commands": {
     "mt": {
-      "hide": "MarkText verbergen",
+      "hide": "Markdown Core verbergen",
       "hideOthers": "Overige verbergen"
     },
     "file": {
@@ -932,7 +930,7 @@
     "dontSave": "Niet opslaan",
     "fileExists": "Bestand bestaat al: {filename}",
     "importWarning": "Importwaarschuwing",
-    "installPandoc": "Pandoc is niet gevonden. Installeer het, of stel de omgevingsvariabele MARKTEXT_PANDOC in op het pad naar het pandoc-programma en herstart MarkText.",
+    "installPandoc": "Pandoc is niet gevonden. Installeer het, of stel de omgevingsvariabele MARKTEXT_PANDOC in op het pad naar het pandoc-programma en herstart Markdown Core.",
     "exportWarning": "Exportwaarschuwing",
     "exportWarningMore": "…en nog {count}",
     "replace": "Vervangen",
@@ -947,7 +945,7 @@
     "configSchemaViolation": "Configuratieschemaovertreding",
     "copyError": "Kopieerfout",
     "initializationFailed": "Initialisatie mislukt {hint}",
-    "otherInstanceDetected": "Er draait al een andere instantie van MarkText",
+    "otherInstanceDetected": "Er draait al een andere instantie van Markdown Core",
     "startupError": "Opstartfout",
     "terminatedDueToError": "Beëindigd door fout",
     "unexpectedMainProcess": "Onverwachte fout in hoofdproces",

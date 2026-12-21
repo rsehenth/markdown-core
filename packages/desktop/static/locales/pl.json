@@ -97,22 +97,20 @@
       "askQuestion": "Zadaj pytanie",
       "reportBug": "Zgłoś błąd",
       "viewSource": "Kod źródłowy",
-      "followUs": "Obserwuj nas",
-      "support": "Wesprzyj MarkText",
       "license": "Licencja",
       "about": "O programie",
       "checkUpdates": "Sprawdź aktualizacje"
     },
     "marktext": {
-      "title": "MarkText",
-      "about": "O programie MarkText",
+      "title": "Markdown Core",
+      "about": "O programie Markdown Core",
       "checkUpdates": "Sprawdź aktualizacje...",
       "preferences": "Preferencje",
       "services": "Usługi",
-      "hide": "Ukryj MarkText",
+      "hide": "Ukryj Markdown Core",
       "hideOthers": "Ukryj pozostałe",
       "showAll": "Pokaż wszystko",
-      "quit": "Zakończ MarkText"
+      "quit": "Zakończ Markdown Core"
     },
     "view": {
       "view": "Widok",
@@ -286,7 +284,7 @@
       "conflict": "W miejscu docelowym istnieje już element o tej nazwie. Zmień jego nazwę i spróbuj ponownie.",
       "missing": "Źródło lub miejsce docelowe już nie istnieje. Odśwież folder i spróbuj ponownie.",
       "permission": "Nie udało się przenieść elementu. Sprawdź uprawnienia folderu i czy inna aplikacja go nie używa.",
-      "openElsewhere": "Przed przeniesieniem zamknij ten plik oraz wszystkie dokumenty z tego folderu otwarte w innych oknach MarkText.",
+      "openElsewhere": "Przed przeniesieniem zamknij ten plik oraz wszystkie dokumenty z tego folderu otwarte w innych oknach Markdown Core.",
       "destinationOpen": "Dokument w ścieżce docelowej jest już otwarty. Zamknij go i spróbuj ponownie."
     }
   },
@@ -437,7 +435,7 @@
         "requiresRestart": "Wymaga ponownego uruchomienia",
         "hideScrollbars": "Ukryj paski przewijania",
         "smoothScrolling": "Płynne przewijanie",
-        "smoothScrollingNote": "Animuj przewijanie kółkiem myszy. Wyłącz tę opcję, aby ograniczyć ruch. Uruchom ponownie MarkText, aby zastosować zmiany.",
+        "smoothScrollingNote": "Animuj przewijanie kółkiem myszy. Wyłącz tę opcję, aby ograniczyć ruch. Uruchom ponownie Markdown Core, aby zastosować zmiany.",
         "openFilesInNewWindow": "Otwieraj pliki w nowym oknie",
         "openFoldersInNewWindow": "Otwieraj foldery w nowym oknie",
         "zoom": "Powiększenie",
@@ -629,7 +627,7 @@
         "scriptPath": "Ścieżka skryptu",
         "invalidScript": "Podaj ścieżkę do istniejącego skryptu wykonywalnego."
       },
-      "defaultBehavior": "Domyślne działanie po wklejeniu lub przeciągnięciu obrazu do MarkText"
+      "defaultBehavior": "Domyślne działanie po wklejeniu lub przeciągnięciu obrazu do Markdown Core"
     },
     "markdown": {
       "title": "Markdown",
@@ -660,10 +658,10 @@
           "simple": "Prosty"
         },
         "mermaidLightTheme": {
-          "title": "Motyw Mermaid dla jasnych motywów MarkText"
+          "title": "Motyw Mermaid dla jasnych motywów Markdown Core"
         },
         "mermaidDarkTheme": {
-          "title": "Motyw Mermaid dla ciemnych motywów MarkText"
+          "title": "Motyw Mermaid dla ciemnych motywów Markdown Core"
         },
         "plantumlServer": {
           "title": "Adres URL serwera PlantUML"
@@ -777,7 +775,7 @@
   },
   "commands": {
     "mt": {
-      "hide": "Ukryj MarkText",
+      "hide": "Ukryj Markdown Core",
       "hideOthers": "Ukryj pozostałe"
     },
     "file": {
@@ -932,7 +930,7 @@
     "dontSave": "Nie zapisuj",
     "fileExists": "Plik istnieje {filename}",
     "importWarning": "Ostrzeżenie importu",
-    "installPandoc": "Nie znaleziono programu Pandoc. Zainstaluj go lub ustaw zmienną środowiskową MARKTEXT_PANDOC na ścieżkę do pliku wykonywalnego pandoc i uruchom ponownie MarkText.",
+    "installPandoc": "Nie znaleziono programu Pandoc. Zainstaluj go lub ustaw zmienną środowiskową MARKTEXT_PANDOC na ścieżkę do pliku wykonywalnego pandoc i uruchom ponownie Markdown Core.",
     "exportWarning": "Ostrzeżenie eksportu",
     "exportWarningMore": "…i {count} więcej",
     "replace": "Zastąp",
@@ -947,7 +945,7 @@
     "configSchemaViolation": "Naruszenie schematu konfiguracji",
     "copyError": "Błąd kopiowania",
     "initializationFailed": "Inicjalizacja nie powiodła się {hint}",
-    "otherInstanceDetected": "Inna instancja MarkText jest już uruchomiona",
+    "otherInstanceDetected": "Inna instancja Markdown Core jest już uruchomiona",
     "startupError": "Błąd uruchamiania",
     "terminatedDueToError": "Zakończono z powodu błędu",
     "unexpectedMainProcess": "Nieoczekiwany błąd procesu głównego",

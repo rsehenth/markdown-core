@@ -1,0 +1,192 @@
+# Markdown Core — Technical Architecture and Stage 00 Audit
+
+This document records the architecture confirmed in the upstream MarkText `v0.24.0` base (tag commit `d6c5db07b1943e1a0ffcd03b3b0cbfc497642b83`) and the identity changes applied to Markdown Core.
+
+## 1. Monorepo structure
+
+pnpm workspace (`pnpm-workspace.yaml`), single `pnpm-lock.yaml`, Node `24.24.0` LTS validated (supported ranges `^22.12.0 || ^24.0.0`; Node 26 excluded), `packageManager: pnpm@10.33.4`.
+
+| Path                     | Purpose                                                                     |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `packages/desktop`       | Electron + Vue 3 application (`markdown-core` after Stage 00)               |
+| `packages/muya`          | `@muyajs/core` TypeScript editor engine, own ESLint/stylelint/madge/Vitest  |
+| `packages/muya/examples` | Vite demo workspace (`muya-examples`)                                       |
+| `packages/muya/e2e`      | Playwright browser E2E (`muya-e2e`)                                         |
+| `packages/website`       | Next.js 15 documentation website (upstream docs; not part of desktop build) |
+| `scripts`                | postinstall, minify-locales, license generation/validation                  |
+| `docs`                   | Markdown Core documentation (plus upstream `docs/assets`, `docs/i18n`)      |
+
+Root `package.json` orchestrates desktop scripts via `pnpm --filter markdown-core`. Electron packaging is configured in `packages/desktop/electron-builder.yml`; output goes to repository-root `dist/`.
+
+## 2. Desktop stack
+
+- Electron `~45.0.0`
+- TypeScript `6.0.3` (strict)
+- Vue `3.5.44`, Pinia `4.1.0`, Vue Router `5.4.0`, Element Plus `2.14.7`
+- electron-vite `6.0.0` (Vite `8.3.5`), electron-builder `26.18.1`
+- Vitest `5.0.5`, Playwright `1.64.1`
+- pnpm `10.33.4`
+- Main and preload compile to CommonJS; renderer is ESM only.
+
+## 3. Process architecture
+
+### Main process (`packages/desktop/src/main`)
+
+- Entry: `index.ts` → `globalSetting.ts` sets static path and locale directory → CLI parsing (`cli/parser.ts`) → `AppEnvironment` and `AppPaths` → `Accessor` wires preferences, data center, commands, keybindings, menu, window manager and session host.
+- Windows: `windows/base.ts`, `windows/editor.ts`, `windows/setting.ts`; preload path `../preload/index.js`.
+- Dev URL comes from `ELECTRON_RENDERER_URL`; packaged windows load `file://.../renderer/index.html`.
+- Native capabilities: filesystem (`filesystem/`), chokidar watcher, ripgrep search, keytar secret storage, spellchecker (`native-keymap` optional), Pandoc integration (`utils/pandoc.ts`), shell/dialog/clipboard IPC.
+
+### Preload (`packages/desktop/src/preload/index.ts`)
+
+- Sandboxed preload: only `electron` and small path helpers are available; exposes `window.electron`, `window.fileUtils`, `window.i18nUtils`, etc. through `contextBridge`.
+- Typed IPC wrapper over `@shared/types/ipc`.
+- Sync boot handshake (`mt::boot-info`) provides versions, paths, updater availability and markdown extensions.
+
+### Renderer (`packages/desktop/src/renderer`)
+
+- Vue 3 SPA with Pinia stores (`store/editor.ts`, `preferences.ts`, `layout.ts`, `autoUpdates.ts`, …).
+- Pages: `pages/app.vue` (editor window), `pages/preference.vue` (settings).
+- Hosts Muya (WYSIWYG) and CodeMirror (source-code mode), side bar, tabs, command palette, export dialog, about dialog, notifications.
+
+## 4. Muya engine (`packages/muya`, `@muyajs/core`)
+
+- Entry `src/muya.ts` exports `Muya`; UI plugins registered via `Muya.use`, `muya.init()` creates the editing tree.
+- Document model: `JSONState` + `ot-json1` / `ot-text-unicode` transactions; `state/markdownToState.ts` (marked) and `state/stateToMarkdown.ts`; `markdownToHtml.ts` + `htmlToMarkdown.ts` (turndown + joplin plugin).
+- Block tree: `TreeNode → Parent → (Content | Format)`; blocks under `src/block/{commonMark,gfm,extra,content}` registered in `src/block/index.ts`.
+- Inline engine: custom lexer/rules, renderer via snabbdom, KaTeX, Prism, Mermaid, Vega/Vega-Lite, PlantUML.
+- Markdown features: CommonMark 0.31 + GFM 0.29-gfm conformance suites; front matter, math (KaTeX), diagrams, footnotes, GitHub alerts (opt-in), inline diff (opt-in), highlight syntax, Pandoc-style math extensions.
+- Sanitization: DOMPurify with separate preview/export configurations.
+
+## 5. Code blocks, highlighting and language detection
+
+- Code blocks are `packages/muya/src/block/commonMark/codeBlock` + `code.ts` + `content/codeBlockContent`.
+- Syntax highlighting uses **PrismJS** (`packages/muya/src/utils/prism`), with grammars loaded lazily on demand (`prism-${lang}.js` dynamic imports) and alias resolution. `loadedLanguages` starts with markup/css/clike/javascript; LaTeX/YAML loaded at startup.
+- Language selection: info string first word; UI language input uses Fuse.js search over Prism languages; unknown languages render as plain text.
+- **No automatic programming-language detection** exists. `ced` and `autoGuessEncoding` detect file character encoding only.
+- **Line numbers in code blocks** exist as an option: `codeBlockLineNumbers` (default `false`, persisted in `preferences.json`). Gutter is built by `utils/codeBlockLineNumbers.ts`, attached in `code.ts`/`codeBlock/index.ts`.
+- **Copy per code block** exists: `.mu-code-copy` button rendered per code block; copies raw code via Muya clipboard (`CopyType.COPY_CODE_CONTENT`) or `clipboardWriteText`, with success/failure feedback and accessible labels. Hidden for empty blocks and non-code-block reuse (frontmatter/math/diagrams).
+- Wrapping and code typography preferences: `wrapCodeBlocks`, `codeFontFamily`, `codeFontSize`.
+
+## 6. CodeMirror (source-code mode)
+
+- CodeMirror 5 (`codemirror@^5.65.21`) is used only for the source-code mode (`renderer/src/components/editorWithTabs/sourceCode.vue`, `renderer/src/codeMirror/`).
+- Modes are loaded on demand (`loadmode.ts`, `modes.ts`), with markdown + math multiplex/overlay (`markdownMathMode.ts`, `mltiplexMode.ts`, `overlayMode.ts`).
+- Line numbers controlled by `sourceCodeLineNumbers` (default `true`); theme `railscasts.css` plus one-dark/railscasts theme handling.
+- Auto-close brackets/tags, active-line, custom keybindings.
+
+## 7. Reading, editing and source-code modes
+
+- Editing mode: Muya WYSIWYG editor.
+- Source-code mode: CodeMirror editor; toggled via `view.source-code-mode` / view entry `sourceCode`; disabled for read-only documents.
+- Reading mode: read-only document state (`defaultOpenMode: 'edit' | 'read'`), `renderer/src/components/editorWithTabs/tabs.vue`, main `menu/readingMode.ts` disables editing menu items while active, reading-mode context menu actions.
+- Focus and typewriter modes also exist.
+
+## 8. Copy functionality
+
+- Native Edit → Copy (role `copy`) and context-menu copy.
+- Copy as Rich (`copyAsRich`) and Copy as HTML (`copyAsHtml`).
+- Copy per code block (see section 5).
+- **Missing**: dedicated action/button to copy the entire document as Markdown. `muya.getMarkdown()` exists and can be reused for Stage 01.
+
+## 9. Themes, skins and code colors
+
+- 33 selectable themes (10 light + 23 dark) listed in main menu `menu/templates/theme.ts`: 32 CSS theme files in `renderer/src/assets/themes/*.theme.css` plus the built-in light default, mapped in `renderer/src/util/themeColor.ts`.
+- Each non-default theme pairs a UI theme CSS with a Prism theme CSS (`assets/themes/prismjs/*.theme.css`, 31 files; `material-dark` reuses `dark` Prism colors); `themeColor.ts` concatenates both.
+- `followSystemTheme`, `lightModeTheme`, `darkModeTheme` preferences supported.
+- `customCss` preference injects arbitrary CSS into `<style id="custom-styles">` (`util/theme.ts`, `pages/app.vue`), which can override code colors today.
+- **No dedicated preference for code color customization**; code colors are tied to the active theme's Prism stylesheet. Code font family/size are independent preferences.
+
+## 10. Internationalization
+
+- Renderer uses `vue-i18n` with English bundled eagerly and other locales lazily loaded via preload IPC (`renderer/src/i18n/index.ts`).
+- Main process uses `common/i18n.ts` reading locale JSON from `static/locales` (minified in packaged builds), with English fallback.
+- Supported locales: `en`, `zh-CN`, `zh-TW`, `es`, `fr`, `de`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `tr`, `ru`.
+- **Portuguese is generic `pt` (`pt.json`)**, with no separate `pt-BR` locale; system locales such as `pt-PT` and `pt-BR` map to `pt`. English is `en`. Muya also carries its own locales under `packages/muya/src/locales`.
+- Locale validation unit test enforces key parity, placeholders, technical terms and non-empty values.
+
+## 11. Export (HTML, PDF, Pandoc)
+
+- Styled HTML: `renderer/src/util/exportHtml.ts` wraps Muya `MarkdownToHtml` with TOC, header/footer page table, print optimization, export CSS, DOMPurify sanitization.
+- PDF/print: main process `menu/actions/file.ts` uses Electron print/PDF flow and export dialog preferences (`components/exportSettings`, `util/pdf.ts`).
+- Export settings: page size/orientation/margins, themes (academic/default/liber), font override, header/footer.
+- Pandoc conversions via `utils/pandoc.ts` (docx, odt, rtf, epub, latex, rst, org, mediawiki, textile), with media mirroring logic.
+
+## 12. Persistence and profile paths
+
+All application data is derived from `AppPaths` (`main/app/paths.ts` → `common/envPaths.ts`):
+
+- `preferences.json`: validated against `shared/preferences/schema.json`, defaults merged from `static/preference.json`; atomic write via `write-file-atomic`.
+- `state/application-state.json`: application/session metadata (windows, tabs, layout, recovery metadata).
+- `recovery/<windowId>/<documentId>.json`: unsaved document recovery.
+- `dataCenter.json`: image folders, web/cloud image lists, uploader settings (keytar service name for secrets).
+- `keybindings.json`, `recently-used-documents.json`.
+- `logs/<YYYY><M>/main.log` and `renderer-<id>.log` (electron-log).
+- `images/`, `screenshot/`.
+- Chromium profile files (Cache, Code Cache, Local Storage, Session Storage, Cookies, GPUCache, etc.) live in the Electron `userData` directory.
+
+Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-data-dir` overrides it, dev mode forces `<appData>/markdown-core-dev`, and portable mode uses a `markdown-core-user-data` folder next to the app resources. The upstream MarkText profile (`%APPDATA%\marktext`) is never used.
+
+## 13. Electron security and IPC
+
+- Window options (`main/config.ts`): `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, `webSecurity: true` in production (`false` only in dev to load local file:// images over the Vite HTTP origin).
+- CSP in `renderer/index.html`: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: file:; font-src 'self' data:`.
+- `web-contents-created` in `main/app/index.ts` blocks webviews (`will-attach-webview`), blocks navigation (`will-navigate` → `preventDefault`) and denies new windows (`setWindowOpenHandler` → deny).
+- IPC handlers live in `main/ipc/*` and `main/menu/actions/*`; preload exposes a typed contextBridge API; channel contract in `shared/types/ipc.ts`.
+- Audit observations for future hardening (not changed in Stage 00):
+  - `mt::shell::open-external` and `mt::shell::open-path` forward renderer-provided values without explicit scheme allowlisting in the main handler.
+  - No `session.setPermissionRequestHandler` is configured; Electron defaults apply for renderer permission requests.
+  - `webSecurity` is disabled in development mode.
+  - CSP allows `img-src *` and inline styles, consistent with Markdown image previews and theme injection.
+  - Renderer HTML export and preview rely on DOMPurify; keep sanitization boundaries when changing features.
+
+## 14. Auto-update
+
+- Upstream flow: `electron-updater` in `main/menu/actions/marktext.ts`; events forwarded to renderer (`mt::UPDATE_*`), renderer store `autoUpdates.ts` shows notifications and sends `mt::NEED_UPDATE`; help menu only shows “Check for Updates” when `app-update.yml` exists; `bootInfo.isUpdatable` checks `app-update.yml`.
+- Stage 00/00B isolation: `electron-builder.yml` has `publish: null` (no `app-update.yml` generated); repository metadata points to the official Markdown Core repository (`https://github.com/rsehenth/markdown-core`); `checkUpdates` and `mt::NEED_UPDATE` refuse to contact any feed unless `resources/app-update.yml` exists and report that update checks are not configured. No MarkText update server is referenced or contacted. Upstream release/website/sponsor publishing workflows were removed in Stage 00B.
+
+## 15. Build and packaging
+
+- Scripts: root proxies to `packages/desktop`; `setup` (`pnpm install --frozen-lockfile --ignore-scripts` + `pnpm tsx scripts/postinstall.ts`), `dev` (`electron-vite dev`), `build` (`electron-vite build`), `build:unpack` (`minify-locales` + `electron-vite build`), `build:win:x64` (minify-locales + electron-rebuild + electron-vite build + electron-builder `--win --x64 --publish never`), plus mac/linux targets.
+- Supported environment (Stage 00B): Node `24.24.0` LTS validated (`^22.12.0 || ^24.0.0`), pnpm `10.33.4` pinned by `packageManager`, `.nvmrc` set to `24.24.0`. `.npmrc` does not pin `msvs_version`; `node-gyp` auto-detects VS 2022/2026. Windows requires the matching Spectre-mitigated libraries (VS 2026 / MSVC 14.51: `Microsoft.VisualStudio.Component.VC.14.51.x86.x64.Spectre`). The official install uses `--ignore-scripts` plus the explicit postinstall so `electron-rebuild` uses its project-local `node-gyp` instead of relying on a global `node-gyp` in PATH.
+- `packages/desktop/electron.vite.config.ts` defines `MARKTEXT_VERSION` / `MARKTEXT_VERSION_STRING` from package.json and path aliases.
+- `postinstall` (`scripts/postinstall.ts`): ensures native-keymap source, downloads Electron binary, runs patch-package, electron-rebuild, minifies locales, emits Muya typings.
+- GitHub automation (Stage 00B): upstream release, website deploy and sponsor workflows were removed; remaining workflows are PR validation (`build`, `lint`, `test`, `e2e`, Muya checks) plus `validate-licenses` (push `main`). No automatic publishing workflow exists; `.github/actions/setup` defaults to Node `24.24.0`.
+- `electron-builder.yml` (Stage 00 identity): `appId: com.markdowncore.app`, `productName: Markdown Core`, `win.executableName: MarkdownCore`, artifact names `markdown-core-*`, file association ProgId `MarkdownCore.Document`, NSIS script updated to `MarkdownCore.exe` and own uninstall settings folder.
+- Windows targets: NSIS installer + zip (x64 and arm64 targets configured; x64 is the Stage target). Icons/assets remain upstream placeholders until the visual identity stage.
+- Website and Muya have separate toolchains; website is not packaged into the desktop app.
+
+## 16. Dependencies and licenses
+
+- Production dependencies are declared in `packages/desktop/package.json` and `packages/muya/package.json`; the official lockfile is `pnpm-lock.yaml`.
+- License validation script: `pnpm run validate-licenses` (uses `license-checker` with allowlist in `scripts/thirdPartyChecker.ts`).
+- Notice generation script: `scripts/generateThirdPartyLicense.ts` writes `packages/desktop/build/THIRD-PARTY-LICENSES.txt`.
+- `THIRD_PARTY_NOTICES.md` at repository root contains the Stage 00 third-party notice summary and license texts.
+- Main license families observed: MIT (majority), Apache-2.0 (webfontloader, parts of ced), ISC/Apache-2.0 (ced), MPL-2.0 OR Apache-2.0 (dompurify), BSD-3-Clause (vega-embed), BlueOak-1.0.0 (minimatch and siblings). No dependency uses the MarkText update server.
+
+## 17. Planned feature reuse matrix
+
+| Planned capability                     | Exists in base | Reuse notes                                                                          |
+| -------------------------------------- | -------------- | ------------------------------------------------------------------------------------ |
+| Auto language detection                | No             | Add detection on unlabeled fences; Prism loader and language selector reusable       |
+| IDE-like highlighting                  | Partial        | Prism lazy grammars + CodeMirror modes exist; token/theming improvements possible    |
+| Line numbers on all code blocks        | Partial        | `codeBlockLineNumbers` + gutter implementation exist, default off                    |
+| Copy whole document Markdown           | No             | `muya.getMarkdown()` and clipboard IPC reusable                                      |
+| Copy each code block                   | Yes            | `.mu-code-copy` per block with feedback                                              |
+| Themes and skins                       | Yes            | 33 themes + Prism pairing + `customCss`                                              |
+| Independent code colors                | Partial        | Prism CSS files and custom CSS; dedicated preference missing                         |
+| Error/warning/success/log visuals      | Partial        | GitHub Alerts extension (opt-in) + inline diff/highlight syntax; log styling missing |
+| Reading / editing / source modes       | Yes            | Reading mode, Muya WYSIWYG, CodeMirror source mode                                   |
+| Offline operation                      | Partial        | Core editing local; PlantUML default remote server and uploaders need review         |
+| PT-BR / EN-US                          | Partial        | `en` and generic `pt`; dedicated `pt-BR` and Muya UI review pending                  |
+| Windows 10/11 x64 installer + portable | Partial        | NSIS + zip targets and portable data folder convention exist                         |
+
+## 18. Identity changes applied in Stage 00
+
+- Product/executable/app ID/artifact names in `packages/desktop/electron-builder.yml` and `packages/desktop/package.json`.
+- `productName: Markdown Core` in desktop package metadata; workspace package renamed to `markdown-core` with scripts and filters updated.
+- Main process: `APP_NAME` / `APP_ID` constants, `setAppUserModelId`, crash reporter metadata, CLI usage/version/dev/portable paths, keytar service name, default `AppPaths` userData directory.
+- Renderer: document title, window title app name, about dialog name, locale brand strings (English and all bundled translations), index.html title.
+- Updater: guarded to require Markdown Core `app-update.yml`; no publish provider configured; Help menu project links point to the official Markdown Core repository (`https://github.com/rsehenth/markdown-core`).
+- Windows NSIS: own ProgId (`MarkdownCore.Document`), `MarkdownCore.exe`, uninstall targets `%APPDATA%\Markdown Core` only.
+- Attribution preserved in LICENSE, README and about copyright text.

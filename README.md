@@ -1,209 +1,140 @@
-<p align="center"><img src="docs/assets/logo-small.png" alt="MarkText" width="100" height="100"></p>
+# Markdown Core
 
-<h1 align="center">MarkText</h1>
+Markdown Core is an open-source Markdown editor and viewer derived from [MarkText](https://github.com/marktext/marktext). It keeps MarkText's WYSIWYG engine and editing model while targeting a better experience for developers, technical documentation, code, logs and reports.
 
-<div align="center">
-  <a href="https://twitter.com/intent/tweet?via=marktextme&url=https://github.com/marktext/marktext/&text=What%20do%20you%20want%20to%20say%20to%20app?&hashtags=happyMarkText">
-    <img src="https://img.shields.io/twitter/url/https/github.com/marktext/marktext.svg?style=for-the-badge" alt="twitter">
-  </a>
-</div>
-<div align="center">
-  <strong>:high_brightness: Next generation markdown editor :crescent_moon:</strong><br>
-  A simple and elegant open-source markdown editor that focused on speed and usability.<br>
-  <sub>Available for Linux, macOS and Windows.</sub>
-</div>
+## Status
 
-<br>
+Stage 00 (fork, initial integration and technical audit) and Stage 00B (build environment sanitation and GitHub integration) are complete. The application builds and runs with an independent Markdown Core identity. Planned product features are not implemented yet; see [ROADMAP.md](ROADMAP.md).
 
-<div align="center">
-  <!-- License -->
-  <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/marktext/marktext.svg" alt="LICENSE">
-  </a>
-  <!-- Downloads total -->
-  <a href="https://github.com/marktext/marktext/releases">
-    <img src="https://img.shields.io/github/downloads/marktext/marktext/total.svg" alt="total download">
-  </a>
-  <!-- Downloads latest release -->
-  <a href="https://github.com/marktext/marktext/releases/latest">
-    <img src="https://img.shields.io/github/downloads/marktext/marktext/latest/total.svg" alt="latest download">
-  </a>
-  <!-- sponsors -->
-  <a href="https://opencollective.com/marktext">
-    <img src="https://opencollective.com/marktext/tiers/silver-sponsors/badge.svg?label=SilverSponsors&color=brightgreen" alt="sponsors">
-  </a>
-</div>
+Official repository: <https://github.com/rsehenth/markdown-core>
 
-<div align="center">
-  <h3>
-    <a href="https://marktext.me">
-      Website
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#features">
-      Features
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#download-and-installation">
-      Downloads
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#development">
-      Development
-    </a>
-    <span> | </span>
-    <a href="https://github.com/marktext/marktext#contribution">
-      Contribution
-    </a>
-  </h3>
-</div>
+## Upstream base
 
-<div align="center">
-  <sub>Translations:</sub>
-  <a href="docs/i18n/README-zh_cn.md#readme">
-    <span>:cn:</span>
-  </a>
-  <a href="docs/i18n/README-zh_tw.md#readme">
-    <span>:taiwan:</span>
-  </a>
-  <a href="docs/i18n/README-jp.md#readme">
-    <span>:jp:</span>
-  </a>
-  <a href="docs/i18n/README-fr.md#readme">
-    <span>:fr:</span>
-  </a>
-  <a href="docs/i18n/README-tr.md#readme">
-    <span>:tr:</span>
-  </a>
-  <a href="docs/i18n/README-es.md#readme">
-    <span>:es:</span>
-  </a>
-  <a href="docs/i18n/README-pt.md#readme">
-    <span>:portugal:</span>
-  </a>
-  <a href="docs/i18n/README-kr.md#readme">
-    <span>:kr:</span>
-  </a>
-  <a href="docs/i18n/README-bn.md#readme">
-    <span>:bangladesh:</span>
-  </a>
-</div>
+| Item                | Value                                             |
+| ------------------- | ------------------------------------------------- |
+| Upstream project    | MarkText — <https://github.com/marktext/marktext> |
+| Upstream version    | `v0.24.0`                                         |
+| Upstream tag commit | `d6c5db07b1943e1a0ffcd03b3b0cbfc497642b83`        |
+| Upstream tag object | `8515d248eeea5228dd77faaef927cf1bceb649a9`        |
+| License             | MIT                                               |
 
-<div align="center">
-  <sub>This Markdown editor that could. Built with ❤︎ by
-    <a href="https://github.com/Jocs">Jocs</a> and
-    <a href="https://github.com/marktext/marktext/graphs/contributors">
-      contributors
-    </a>
-    .
-  </sub>
-</div>
+The upstream Git history is preserved. The local `main` branch starts at the `v0.24.0` tag; `upstream` points to the original MarkText repository and `origin` points to the official Markdown Core repository.
 
-<br />
+## Relationship with MarkText
 
-<h2 align="center">Sponsors</h2>
+Markdown Core is a fork, not a redistribution of MarkText under the same name. The original MarkText copyright and license notices are preserved in [LICENSE](LICENSE). The project does not use MarkText's update servers, installer identity, application ID or user-data directory.
 
-MarkText is an open-source Markdown editor powered by the support of its community. If MarkText improves your workflow, please consider [sponsoring the project](https://github.com/sponsors/marktext). Thank you to all the sponsors ❤️
+## Planned capabilities
 
-**Special Sponsor**
+The roadmap targets:
 
-<table>
-<tr>
-<td width="182"><a href="https://serpapi.com/?utm_source=marktext"><img src="docs/assets/sponsors/serpapi.png" width="150"></a></td>
-<td align="left"><a href="https://serpapi.com/?utm_source=marktext">Scrape Google and other search engines from our fast, easy, and complete API.</a></td>
-</tr>
-</table>
+- automatic programming-language detection;
+- IDE-like syntax highlighting;
+- line numbers for all code blocks;
+- copying the whole document as Markdown;
+- copying each code block individually;
+- customizable themes and skins;
+- independent customization of code colors;
+- visual identification of errors, warnings, successes and logs;
+- reading, editing and source-code modes;
+- a modern, organized and minimal interface;
+- low memory usage and fast startup;
+- fully offline operation;
+- PT-BR and EN-US languages;
+- Windows 10 and 11 x64 distribution as installer and portable builds.
 
-<!-- current-sponsors:start -->
+Markdown Core is not intended to become a full IDE.
 
-**Current Public Sponsors (1)**
+## Repository layout
 
-[![Current public sponsors](docs/assets/sponsors/current.svg)](https://github.com/sponsors/marktext)
+This is a pnpm monorepo:
 
-Only active, public GitHub sponsors are listed here. Thank you to our private sponsors as well.
-
-<!-- current-sponsors:end -->
-
-## Screenshot
-
-![](docs/assets/marktext.png?raw=true)
-
-## Features
-
-- Realtime preview (WYSIWYG) and a clean and simple interface to get a distraction-free writing experience.
-- Support [CommonMark Spec](https://spec.commonmark.org), [GitHub Flavored Markdown Spec](https://github.github.com/gfm/) and selective support [Pandoc markdown](https://pandoc.org/MANUAL.html#pandocs-markdown).
-- Markdown extensions such as math expressions (KaTeX), front matter and emojis.
-- Support paragraphs and inline style shortcuts to improve your writing efficiency.
-- Output **HTML** and **PDF** files.
-- Various [themes](https://marktext.me/docs/themes): **Cadmium Light**, **Material Dark** etc.
-- Various editing modes: **Source Code mode**, **Typewriter mode**, **Focus mode**.
-- Paste images directly from clipboard.
-
-## Download and Installation
-
-![platform](https://img.shields.io/static/v1.svg?label=Platform&message=Linux%20x64%2Farm64%20|%20macOS%20x64%2Farm64%20|%20Windows%20x64%2Farm64&style=for-the-badge)
-
-|               ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/mac-pass-sm.png)               |               ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/windows-pass-sm.png)               |              ![](https://raw.githubusercontent.com/wiki/ryanoasis/nerd-fonts/screenshots/v1.0.x/linux-pass-sm.png)              |
-| :-----------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------: |
-| [![Download for macOS](https://img.shields.io/badge/macOS-Download-blue)](https://github.com/marktext/marktext/releases/latest) | [![Download for Windows](https://img.shields.io/badge/Windows-Download-blue)](https://github.com/marktext/marktext/releases/latest) | [![Download for Linux](https://img.shields.io/badge/Linux-Download-blue)](https://github.com/marktext/marktext/releases/latest) |
-
-Want to see new features of the latest version? Please refer to [CHANGELOG](https://marktext.me/docs/changelog).
-
-#### macOS
-
-Requires macOS 13 (Ventura) or later. Universal builds aren't published — pick the matching `arm64` or `x64` installer.
-
-You can either download the latest `marktext-mac-(arm64|x64)-%version%.dmg` from the [release page](https://github.com/marktext/marktext/releases/latest) or install MarkText using [**homebrew cask**](https://github.com/caskroom/homebrew-cask). To use Homebrew-Cask you just need to have [Homebrew](https://brew.sh/) installed.
-
-```bash
-brew install --cask mark-text
+```
+packages/
+  desktop/   Electron + Vue 3 desktop application
+  muya/      @muyajs/core — the TypeScript Markdown engine
+  website/   Upstream documentation website (not part of the desktop build)
+scripts/     Workspace-level maintenance scripts
+docs/        Markdown Core documentation
 ```
 
-#### Windows
+## Requirements
 
-Requires Windows 10 or 11. Both x64 and arm64 installers are published — pick the architecture that matches your machine.
+- Node.js `24.24.0` LTS recommended and validated (supported lines: `^22.12.0 || ^24.0.0`; Node 26 is not supported by this project)
+- pnpm `>= 10` (`packageManager: pnpm@10.33.4` is pinned and used by the lockfile)
+- Python 3 and a working C++ toolchain for native dependencies
+- Windows 10/11 x64 is the primary target for this fork
 
-Simply download and install MarkText via the setup wizard (`marktext-win-(x64|arm64)-%version%-setup.exe`) and choose whether to install per-user or machine wide. Alternatively, install MarkText using a package manager such as [Chocolatey](https://chocolatey.org/) or [Winget](https://docs.microsoft.com/en-us/windows/package-manager/winget/).
+### Windows build prerequisites
 
-To use Chocolatey, you need to have [Chocolatey](https://chocolatey.org/install) installed:
+Install Visual Studio Build Tools (VS 2022 or VS 2026) with the MSVC x64/x86 C++ toolset, a Windows SDK and the matching **C++ Spectre-mitigated libraries** component. For VS 2026 with MSVC 14.51, the component ID is:
 
-```bash
-choco install marktext
+```text
+Microsoft.VisualStudio.Component.VC.14.51.x86.x64.Spectre
 ```
 
-To use Winget, you need to have [Winget](https://docs.microsoft.com/en-us/windows/package-manager/winget/#install-winget) installed:
-
-```bash
-winget install marktext
-```
-
-#### Linux
-
-Please follow the [Linux installation instructions](https://marktext.me/docs/installation).
-
-#### Other
-
-All binaries for Linux, macOS and Windows can be downloaded from the [release page](https://github.com/marktext/marktext/releases/latest). If a version is unavailable for your system, then please open an [issue](https://github.com/marktext/marktext/issues).
+Do not remove the Spectre mitigation from `native-keymap`; install the component instead.
 
 ## Development
 
-If you wish to build MarkText yourself, please check out our [build instructions](https://marktext.me/docs/dev/build).
+Official installation (uses the official lockfile, then runs the project postinstall explicitly):
 
-- [User documentation](https://marktext.me/docs/introduction)
-- [Developer documentation](https://marktext.me/docs/dev/overview)
+```bash
+pnpm run setup
+# equivalent to:
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm tsx scripts/postinstall.ts
+```
 
-If you have any questions regarding MarkText, you are welcome to write an issue. When doing so please use the default format found when opening an issue. Of course, if you submit a PR directly, it will be greatly appreciated.
+The postinstall downloads Electron, applies patches, rebuilds native modules through the project-local `electron-rebuild`, minifies locales and emits Muya typings.
 
-## Contribution
+```bash
+# Run in development mode (uses the isolated markdown-core-dev user-data directory)
+pnpm run dev
 
-MarkText is in development, please make sure to read the [Contributing Guide](.github/CONTRIBUTING.md) before making a pull request. Want to add some features to MarkText? Refer to our [roadmap](https://github.com/marktext/marktext/projects) and open issues.
+# Typecheck and build without packaging
+pnpm run typecheck
+pnpm run build:unpack
+```
 
-## Contributors
+Relevant tests only (see [AGENTS.md](AGENTS.md) for the test policy):
 
-Thank you to all the people who have already contributed to MarkText[[contributors](https://github.com/marktext/marktext/graphs/contributors)].
+```bash
+pnpm -C packages/desktop exec vitest run test/unit/specs/titlebar-window-title.spec.ts
+pnpm --filter @muyajs/core test
+```
 
-<a href="https://github.com/marktext/marktext/graphs/contributors"><img src="https://opencollective.com/marktext/contributors.svg?width=890" /></a>
+## Independent identity
 
-## License
+| Setting                     | Value                                                        |
+| --------------------------- | ------------------------------------------------------------ |
+| Product name                | Markdown Core                                                |
+| Windows executable          | `MarkdownCore.exe`                                           |
+| Application ID              | `com.markdowncore.app`                                       |
+| Default user data (Windows) | `%APPDATA%\Markdown Core`                                    |
+| Development user data       | `%APPDATA%\markdown-core-dev`                                |
+| Portable user data folder   | `markdown-core-user-data` next to the app resources          |
+| Update channel              | Disabled unless a Markdown Core `app-update.yml` is supplied |
 
-[**MIT**](LICENSE).
+Preferences, logs, recovery/session state and Chromium profile data live under the Markdown Core user-data directory. They are separate from any MarkText installation.
+
+## Documentation
+
+- [ROADMAP.md](ROADMAP.md) — planned product direction
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — confirmed technical architecture and audit
+- [docs/tasks/ETAPA-00.md](docs/tasks/ETAPA-00.md) — Stage 00 execution record
+- [docs/tasks/ETAPA-00B.md](docs/tasks/ETAPA-00B.md) — Stage 00B execution record
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — third-party licenses
+- [AGENTS.md](AGENTS.md) — development and testing rules for contributors and AI agents
+
+## Attribution and license
+
+Markdown Core is based on MarkText, created by Luo Ran and the MarkText contributors.
+
+Copyright (c) 2017-present Luo Ran
+
+Copyright (c) 2018-present MarkText Contributors
+
+Copyright (c) 2026-present Markdown Core Contributors
+
+Licensed under the [MIT License](LICENSE).

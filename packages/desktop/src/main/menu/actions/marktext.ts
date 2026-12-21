@@ -1,11 +1,25 @@
+import path from 'path'
 import { autoUpdater } from 'electron-updater'
 import { BrowserWindow, Menu, ipcMain } from 'electron'
+import { isFile } from 'common/filesystem'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
 import { isOsx } from '../../config'
 
 let runningUpdate = false
 let win: BrowserWindow | null = null
+
+const hasUpdateConfiguration = (): boolean =>
+  !!process.resourcesPath && isFile(path.join(process.resourcesPath, 'app-update.yml'))
+
+const notifyUpdatesUnavailable = (browserWindow: BrowserWindow | null): void => {
+  if (browserWindow) {
+    browserWindow.webContents.send(
+      'mt::UPDATE_NOT_AVAILABLE',
+      'Update checks are not configured for Markdown Core.'
+    )
+  }
+}
 
 autoUpdater.autoDownload = false
 
@@ -52,6 +66,10 @@ autoUpdater.on('update-downloaded', (_event) => {
 })
 
 ipcMain.on('mt::NEED_UPDATE', (_e, { needUpdate }: { needUpdate: boolean }) => {
+  if (!hasUpdateConfiguration()) {
+    runningUpdate = false
+    return
+  }
   if (needUpdate) {
     autoUpdater.downloadUpdate()
   } else {
@@ -70,6 +88,11 @@ export const userSetting = (): void => {
 }
 
 export const checkUpdates = (browserWindow: BrowserWindow | null): void => {
+  if (!hasUpdateConfiguration()) {
+    runningUpdate = false
+    notifyUpdatesUnavailable(browserWindow)
+    return
+  }
   if (!runningUpdate) {
     runningUpdate = true
     win = browserWindow

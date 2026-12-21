@@ -1,5 +1,6 @@
-appId: com.github.marktext.marktext
-productName: MarkText
+appId: com.markdowncore.app
+productName: Markdown Core
+publish: null
 directories:
   buildResources: build
   output: ../../dist
@@ -42,7 +43,7 @@ extraResources:
       - '**/*'
       - '!locales/**/!(*.min).json'
 npmRebuild: false
-electronLanguages: # Keep Chromium/AppKit locales for the UI languages MarkText supports
+electronLanguages: # Keep Chromium/AppKit locales for the UI languages Markdown Core supports
   # Values must cover both spellings: "xx-YY" .pak files on Windows/Linux and
   # "xx_YY" .lproj bundles on macOS. Keeping them lets OS-provided strings
   # (e.g. the macOS Window management items) localize on non-English systems;
@@ -70,8 +71,8 @@ electronLanguages: # Keep Chromium/AppKit locales for the UI languages MarkText 
 
 electronFuses:
   # Node's CLI parser inside Electron rejects `--debug` (DEP0062, exit 9) before
-  # MarkText can read it (#5409). With this fuse off the packaged app ignores
-  # Node's inspector flags, so `--debug` reaches MarkText.
+  # Markdown Core can read it (#5409). With this fuse off the packaged app ignores
+  # Node's inspector flags, so `--debug` reaches Markdown Core.
   enableNodeCliInspectArguments: false
   # Flipping a fuse rewrites the Electron Framework binary, invalidating the
   # ad-hoc signature its linker wrote. Unsigned macOS arm64 builds are then
@@ -82,50 +83,50 @@ asarUnpack:
   - resources/**
 fileAssociations:
   - ext: md
-    name: Markdown
+    name: MarkdownCore.Document
     description: Markdown document
     mimeType: text/markdown
     role: Editor
     icon: icons/md.ico
   - ext: markdown
-    name: Markdown
+    name: MarkdownCore.Document
     description: Markdown document
     mimeType: text/markdown
     role: Editor
     icon: icons/md.ico
   - ext: mmd
-    name: Markdown
+    name: MarkdownCore.Document
     description: Markdown document
     mimeType: text/markdown
     role: Editor
     icon: icons/md.ico
   - ext: mdown
-    name: Markdown
+    name: MarkdownCore.Document
     description: Markdown document
     mimeType: text/markdown
     role: Editor
     icon: icons/md.ico
   - ext: mdtxt
-    name: Markdown
+    name: MarkdownCore.Document
     description: Markdown document
     mimeType: text/markdown
     role: Editor
     icon: icons/md.ico
   - ext: mdtext
-    name: Markdown
+    name: MarkdownCore.Document
     description: Markdown document
     mimeType: text/markdown
     role: Editor
     icon: icons/md.ico
 win:
-  executableName: marktext
-  artifactName: 'marktext-win-${arch}-${version}.${ext}'
+  executableName: MarkdownCore
+  artifactName: 'markdown-core-win-${arch}-${version}.${ext}'
   target:
     - target: 'nsis'
     - target: 'zip'
   icon: static/icon.ico
 nsis:
-  artifactName: 'marktext-win-${arch}-${version}-setup.${ext}'
+  artifactName: 'markdown-core-win-${arch}-${version}-setup.${ext}'
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: true
@@ -135,7 +136,7 @@ nsis:
   perMachine: false
   include: windows/installer.nsh
 mac:
-  artifactName: 'marktext-mac-${arch}-${version}.${ext}'
+  artifactName: 'markdown-core-mac-${arch}-${version}.${ext}'
   entitlementsInherit: build/mac/entitlements.mac.plist
   extendInfo:
     - NSCameraUsageDescription: Application requests access to the device's camera.
@@ -147,7 +148,7 @@ mac:
     - dmg
     - zip
 dmg:
-  artifactName: 'marktext-mac-${arch}-${version}.${ext}'
+  artifactName: 'markdown-core-mac-${arch}-${version}.${ext}'
   contents:
     - x: 410
       y: 240
@@ -157,18 +158,18 @@ dmg:
       y: 240
       type: 'file'
 linux:
-  artifactName: 'marktext-linux-${version}.${ext}'
-  executableName: 'marktext'
-  description: 'A simple and elegant open-source markdown editor that focused on speed and usability.'
-  maintainer: 'MarkText Contributors'
+  artifactName: 'markdown-core-linux-${version}.${ext}'
+  executableName: 'markdown-core'
+  description: 'Markdown Core — Markdown editor and viewer derived from MarkText.'
+  maintainer: 'Markdown Core Contributors'
   category: 'Office;TextEditor;Utility'
   mimeTypes:
     - 'text/markdown'
   icon: 'static/icon.png'
   desktop:
     entry:
-      StartupWMClass: 'marktext'
-      Keywords: 'marktext;'
+      StartupWMClass: 'markdown-core'
+      Keywords: 'markdown-core;'
   target:
     - AppImage
     - snap
@@ -177,22 +178,22 @@ linux:
     - tar.gz
   fileAssociations:
     - ext: 'md'
-      name: 'Markdown'
+      name: 'MarkdownCore.Document'
       description: 'Markdown document'
     - ext: 'markdown'
-      name: 'Markdown'
+      name: 'MarkdownCore.Document'
       description: 'Markdown document'
     - ext: 'mmd'
-      name: 'Markdown'
+      name: 'MarkdownCore.Document'
       description: 'Markdown document'
     - ext: 'mdown'
-      name: 'Markdown'
+      name: 'MarkdownCore.Document'
       description: 'Markdown document'
     - ext: 'mdtxt'
-      name: 'Markdown'
+      name: 'MarkdownCore.Document'
       description: 'Markdown document'
     - ext: 'mdtext'
-      name: 'Markdown'
+      name: 'MarkdownCore.Document'
       description: 'Markdown document'
 # Setting `depends` replaces electron-builder's default list, so the defaults are
 # repeated here. The last two entries are added: Electron links libasound.so.2

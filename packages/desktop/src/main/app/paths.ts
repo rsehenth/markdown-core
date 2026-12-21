@@ -1,6 +1,8 @@
+import path from 'path'
 import { app } from 'electron'
 import EnvPaths from 'common/envPaths'
 import { ensureDirSync } from 'common/filesystem'
+import { APP_NAME } from '../config'
 
 class AppPaths extends EnvPaths {
   /**
@@ -10,7 +12,9 @@ class AppPaths extends EnvPaths {
    */
   constructor(userDataPath: string = '') {
     if (!userDataPath) {
-      userDataPath = app.getPath('userData')
+      // Keep preferences, logs and session data in a fork-specific directory
+      // instead of the upstream MarkText one.
+      userDataPath = path.join(app.getPath('appData'), APP_NAME)
     }
 
     super(userDataPath)

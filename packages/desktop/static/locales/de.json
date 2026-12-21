@@ -97,22 +97,20 @@
       "askQuestion": "Frage stellen",
       "reportBug": "Fehler melden",
       "viewSource": "Quellcode anzeigen",
-      "followUs": "Folgen Sie uns",
-      "support": "MarkText unterstützen",
       "license": "Lizenz",
       "about": "Über",
       "checkUpdates": "Updates prüfen"
     },
     "marktext": {
-      "title": "MarkText",
-      "about": "Über MarkText",
+      "title": "Markdown Core",
+      "about": "Über Markdown Core",
       "checkUpdates": "Nach Updates suchen...",
       "preferences": "Einstellungen",
       "services": "Dienste",
-      "hide": "MarkText ausblenden",
+      "hide": "Markdown Core ausblenden",
       "hideOthers": "Andere ausblenden",
       "showAll": "Alle anzeigen",
-      "quit": "MarkText beenden"
+      "quit": "Markdown Core beenden"
     },
     "view": {
       "view": "Ansicht",
@@ -286,7 +284,7 @@
       "conflict": "Am Zielort gibt es bereits ein Element mit diesem Namen. Benenne es um und versuche es erneut.",
       "missing": "Quelle oder Ziel existiert nicht mehr. Aktualisiere den Ordner und versuche es erneut.",
       "permission": "Das Element konnte nicht verschoben werden. Prüfe die Ordnerberechtigungen und ob eine andere Anwendung es verwendet.",
-      "openElsewhere": "Schließe vor dem Verschieben diese Datei und alle Dokumente aus diesem Ordner in anderen MarkText-Fenstern.",
+      "openElsewhere": "Schließe vor dem Verschieben diese Datei und alle Dokumente aus diesem Ordner in anderen Markdown Core-Fenstern.",
       "destinationOpen": "Am Zielpfad ist bereits ein Dokument geöffnet. Schließe es und versuche es erneut."
     }
   },
@@ -403,7 +401,7 @@
   },
   "import": {
     "title": "Importieren oder öffnen",
-    "description": "Hier hineinziehen, um Ihren Inhalt in MarkText zu importieren"
+    "description": "Hier hineinziehen, um Ihren Inhalt in Markdown Core zu importieren"
   },
   "preferences": {
     "title": "Einstellungen",
@@ -437,7 +435,7 @@
         "requiresRestart": "Erfordert Neustart",
         "hideScrollbars": "Bildlaufleisten ausblenden",
         "smoothScrolling": "Reibungsloses Scrollen",
-        "smoothScrollingNote": "Mausrad-Scrollen animieren. Deaktivieren, um Bewegungen zu reduzieren. Änderungen werden nach einem Neustart von MarkText wirksam.",
+        "smoothScrollingNote": "Mausrad-Scrollen animieren. Deaktivieren, um Bewegungen zu reduzieren. Änderungen werden nach einem Neustart von Markdown Core wirksam.",
         "openFilesInNewWindow": "Dateien in neuem Fenster öffnen",
         "openFoldersInNewWindow": "Ordner in neuem Fenster öffnen",
         "zoom": "Zoom",
@@ -629,7 +627,7 @@
         "lastSuccessTime": "Letzte erfolgreiche Zeit",
         "invalidScript": "Gib den Pfad zu einem vorhandenen ausführbaren Skript ein."
       },
-      "defaultBehavior": "Standardverhalten nach dem Einfügen oder Ziehen eines Bildes in MarkText"
+      "defaultBehavior": "Standardverhalten nach dem Einfügen oder Ziehen eines Bildes in Markdown Core"
     },
     "markdown": {
       "title": "Markdown",
@@ -660,10 +658,10 @@
           "simple": "Einfach"
         },
         "mermaidLightTheme": {
-          "title": "Mermaid-Theme für helle MarkText-Themes"
+          "title": "Mermaid-Theme für helle Markdown Core-Themes"
         },
         "mermaidDarkTheme": {
-          "title": "Mermaid-Theme für dunkle MarkText-Themes"
+          "title": "Mermaid-Theme für dunkle Markdown Core-Themes"
         },
         "plantumlServer": {
           "title": "PlantUML-Server-URL"
@@ -777,7 +775,7 @@
   },
   "commands": {
     "mt": {
-      "hide": "MarkText ausblenden",
+      "hide": "Markdown Core ausblenden",
       "hideOthers": "Andere ausblenden"
     },
     "file": {
@@ -932,7 +930,7 @@
     "dontSave": "Nicht speichern",
     "fileExists": "Datei existiert bereits: {filename}",
     "importWarning": "Import-Warnung",
-    "installPandoc": "Pandoc wurde nicht gefunden. Installieren Sie es, oder setzen Sie die Umgebungsvariable MARKTEXT_PANDOC auf den Pfad zur pandoc-Binary und starten Sie MarkText neu.",
+    "installPandoc": "Pandoc wurde nicht gefunden. Installieren Sie es, oder setzen Sie die Umgebungsvariable MARKTEXT_PANDOC auf den Pfad zur pandoc-Binary und starten Sie Markdown Core neu.",
     "exportWarning": "Export-Warnung",
     "exportWarningMore": "…und {count} weitere",
     "replace": "Ersetzen",
@@ -947,7 +945,7 @@
     "configSchemaViolation": "Konfigurationsschema-Verletzung",
     "copyError": "Kopierfehler",
     "initializationFailed": "Initialisierung fehlgeschlagen {hint}",
-    "otherInstanceDetected": "Eine andere Instanz von MarkText läuft bereits",
+    "otherInstanceDetected": "Eine andere Instanz von Markdown Core läuft bereits",
     "startupError": "Startfehler",
     "terminatedDueToError": "Aufgrund eines Fehlers beendet",
     "unexpectedMainProcess": "Unerwarteter Hauptprozess-Fehler",

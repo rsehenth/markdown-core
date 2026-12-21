@@ -183,6 +183,12 @@ const commands: CommandDescriptor[] = [
 
 
   {
+    id: 'edit.copy-all',
+    execute: async() => {
+      bus.emit('mt::editor-edit-action', 'copyAll')
+    }
+  },
+  {
     id: 'edit.undo',
     execute: async() => {
       focusEditorAndExecute(() => bus.emit('undo', 'undo'))

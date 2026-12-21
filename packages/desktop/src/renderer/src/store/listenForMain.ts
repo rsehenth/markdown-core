@@ -9,7 +9,7 @@ export const useListenForMainStore = defineStore('listenForMain', () => {
     if (
       useEditorStore().currentFile?.readOnly &&
       ![
-        'copy', 'copyAsRich', 'copyAsHtml', 'selectAll', 'find', 'findNext', 'findPrev', 'findInFolder'
+        'copy', 'copyAll', 'copyAsRich', 'copyAsHtml', 'selectAll', 'find', 'findNext', 'findPrev', 'findInFolder'
       ].includes(type)
     )
       return

@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Dosyalar",
-      "search": "Ara",
-      "settings": "Ayarlar"
+      "search": "Ara"
     },
     "move": {
       "title": "Dosyayı veya klasörü taşı",
@@ -286,7 +285,8 @@
       "permission": "Öğe taşınamadı. Klasör izinlerini ve öğenin başka bir uygulama tarafından kullanılıp kullanılmadığını kontrol edin.",
       "openElsewhere": "Taşımadan önce bu dosyayı ve bu klasördeki tüm belgeleri diğer Markdown Core pencerelerinde kapatın.",
       "destinationOpen": "Hedef yolda zaten açık bir belge var. Belgeyi kapatıp yeniden deneyin."
-    }
+    },
+    "recent": "Son belgeler"
   },
   "titleBar": {
     "applicationMenu": "Uygulama Menüsü",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Telif Hakkı © Luo Ran 2017-{year}",
-    "copyrightContributors": "Github Katkıda Bulunanlar tarafından <3 ile yapıldı"
+    "copyrightContributors": "Github Katkıda Bulunanlar tarafından <3 ile yapıldı",
+    "description": "Teknik belgeler için Markdown düzenleyici ve okuyucu.",
+    "basedOn": "MarkText (MIT Lisansı) tabanlıdır."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Görseli Görüntüle",
     "copyLink": "Bağlantı Adresini Kopyala",
     "resumed": "Düzenleme Modu açık. Otomatik kaydetme devam ediyor."
+  },
+  "toolbar": {
+    "fileActions": "Dosya işlemleri",
+    "viewActions": "Görünüm ve belge işlemleri",
+    "toggleSidebar": "Kenar çubuğunu göster veya gizle",
+    "newDocument": "Yeni belge",
+    "openFile": "Dosya aç",
+    "save": "Kaydet",
+    "copyAll": "Tümünü kopyala",
+    "copyAllHint": "Belgenin tamamını Markdown olarak kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalanamadı",
+    "copyFailedDetail": "Pano belgeyi reddetti. Yeniden deneyin.",
+    "viewMode": "Görünüm modu",
+    "read": "Okuma",
+    "edit": "Düzenleme",
+    "source": "Kaynak",
+    "theme": "Tema",
+    "lightThemes": "Açık temalar",
+    "darkThemes": "Koyu temalar",
+    "settings": "Ayarlar"
+  },
+  "statusBar": {
+    "saved": "Kaydedildi",
+    "unsaved": "Kaydedilmedi",
+    "lines": "Satır: {count}",
+    "characters": "Karakter: {count}"
   }
 }

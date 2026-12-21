@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Files",
-      "search": "Search",
-      "settings": "Settings"
+      "search": "Search"
     },
     "move": {
       "title": "Move file or folder",
@@ -286,7 +285,8 @@
       "permission": "The item could not be moved. Check folder permissions and whether another application is using it.",
       "openElsewhere": "Close this file and any documents inside this folder in other Markdown Core windows before moving it.",
       "destinationOpen": "A document is already open at the destination path. Close it before trying again."
-    }
+    },
+    "recent": "Recent documents"
   },
   "titleBar": {
     "applicationMenu": "Application Menu",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Made with <3 by Github Contributors"
+    "copyrightContributors": "Made with <3 by Github Contributors",
+    "description": "Markdown editor and reader for technical documents.",
+    "basedOn": "Based on MarkText (MIT License)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "View Image",
     "copyLink": "Copy Link Address",
     "resumed": "Edit Mode is on. Auto-save has resumed."
+  },
+  "toolbar": {
+    "fileActions": "File actions",
+    "viewActions": "View and document actions",
+    "toggleSidebar": "Show or hide the sidebar",
+    "newDocument": "New document",
+    "openFile": "Open file",
+    "save": "Save",
+    "copyAll": "Copy all",
+    "copyAllHint": "Copy the whole document as Markdown",
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "copyFailedDetail": "The clipboard refused the document. Try again.",
+    "viewMode": "View mode",
+    "read": "Reading",
+    "edit": "Editing",
+    "source": "Source",
+    "theme": "Theme",
+    "lightThemes": "Light themes",
+    "darkThemes": "Dark themes",
+    "settings": "Settings"
+  },
+  "statusBar": {
+    "saved": "Saved",
+    "unsaved": "Unsaved",
+    "lines": "Lines: {count}",
+    "characters": "Characters: {count}"
   }
 }

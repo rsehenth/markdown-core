@@ -2,7 +2,7 @@
   <el-popover
     v-model:visible="visible"
     trigger="hover"
-    placement="bottom-end"
+    placement="top-end"
     :width="280"
     :show-arrow="false"
     popper-class="document-statistics-popover"
@@ -49,28 +49,6 @@
       <el-divider class="document-statistics__divider" />
 
       <section class="document-statistics__section">
-        <div class="document-statistics__file-row document-statistics__reading-mode">
-          <label
-            class="document-statistics__file-label"
-            for="document-reading-mode"
-          >
-            <el-icon class="document-statistics__icon"><Lock /></el-icon>
-            {{ t('readingMode.title') }}
-          </label>
-          <el-switch
-            id="document-reading-mode"
-            class="document-statistics__mode-switch"
-            :model-value="readOnly"
-            :loading="modeChanging"
-            :aria-label="t('readingMode.title')"
-            @change="handleReadingChange"
-          />
-        </div>
-      </section>
-
-      <el-divider class="document-statistics__divider" />
-
-      <section class="document-statistics__section">
         <el-text
           class="document-statistics__heading"
           tag="div"
@@ -103,7 +81,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Calendar, Clock, Lock } from '@element-plus/icons-vue'
+import { Calendar, Clock } from '@element-plus/icons-vue'
 import type { FileWordCount } from '@shared/types/files'
 import { formatCountPair, formatTimestamp } from './documentStatisticsFormat'
 import { loadStatMetric, saveStatMetric, type StatMetric } from './documentStatisticsPersistence'
@@ -113,19 +91,9 @@ const props = defineProps<{
   wordCount?: FileWordCount | null
   selectionWordCount?: FileWordCount | null
   isSaved?: boolean
-  readOnly?: boolean
-  modeChanging?: boolean
-}>()
-
-const emit = defineEmits<{
-  'toggle-reading': [readOnly: boolean]
 }>()
 
 const { t, locale } = useI18n()
-
-const handleReadingChange = (value: boolean | string | number): void => {
-  emit('toggle-reading', Boolean(value))
-}
 
 interface MetricConfig {
   labelKey: string
@@ -163,6 +131,8 @@ const metricRows = computed(() => {
     value: formatCountPair(metrics[key], props.selectionWordCount?.[key], locale.value)
   }))
 })
+
+defineExpose({ activeMetric })
 
 const triggerLabel = computed(() => t(METRIC_CONFIG[activeMetric.value].labelKey))
 const triggerCount = computed(() =>
@@ -339,21 +309,6 @@ watch(
   gap: 8px;
   min-width: 0;
   white-space: nowrap;
-}
-
-.document-statistics__mode-switch {
-  margin-left: auto;
-  flex: none;
-}
-
-.document-statistics__reading-mode .document-statistics__file-label {
-  flex: 1;
-  min-width: 0;
-  white-space: normal;
-}
-
-.document-statistics__reading-mode .document-statistics__icon {
-  flex-shrink: 0;
 }
 
 .document-statistics__file-row + .document-statistics__file-row {

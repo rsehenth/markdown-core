@@ -31,17 +31,11 @@
         @back="returnToFiles"
       />
     </div>
-    <div class="sidebar-footer">
-      <icon-tooltip :content="t('sideBar.icons.settings')">
-        <button
-          type="button"
-          class="plain-button settings-button"
-          :aria-label="t('sideBar.icons.settings')"
-          @click="projectStore.OPEN_SETTING_WINDOW()"
-        >
-          <Setting aria-hidden="true" />
-        </button>
-      </icon-tooltip>
+    <recent-documents v-if="rightColumn === 'files'" />
+    <div
+      v-if="projectStore.roots.length"
+      class="sidebar-footer"
+    >
       <icon-tooltip :content="t('menu.file.addFolder')">
         <button
           type="button"
@@ -66,9 +60,10 @@ import { useLayoutStore } from '@/store/layout'
 import { useProjectStore } from '@/store/project'
 import { useEditorStore } from '@/store/editor'
 
-import { Search, Setting, Plus } from '@element-plus/icons-vue'
+import { Search, Plus } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import Tree from './tree.vue'
+import RecentDocuments from './recentDocuments.vue'
 import SideBarSearch from './search.vue'
 import IconTooltip from '@/components/iconTooltip/index.vue'
 import { storeToRefs } from 'pinia'

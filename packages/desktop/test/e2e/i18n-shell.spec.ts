@@ -29,14 +29,12 @@ for (const language of getSupportedLanguages()) {
         Menu.getApplicationMenu()?.getMenuItemById('readOnlyModeMenuItem')?.label
       )).toBe(locale.readingMode.title)
       await expect(page.locator('.tabs-container .reading-lock')).toHaveAttribute('aria-label', locale.readingMode.title)
+      const readButton = page.locator('.mode-switcher [data-mode="read"]')
+      await expect(readButton).toHaveAttribute('aria-label', locale.toolbar.read)
+      await expect(readButton).toHaveAttribute('aria-pressed', 'true')
       await page.locator('.document-statistics-trigger').hover()
       const panel = page.locator('.document-statistics-popover')
       await expect(panel).toBeVisible()
-      await expect(panel.locator('.document-statistics__reading-mode')).toContainText(locale.readingMode.title)
-      await expect(panel.getByRole('switch', { name: locale.readingMode.title, exact: true })).toBeChecked()
-      expect(await panel.locator('.document-statistics__reading-mode').evaluate(el =>
-        el.scrollWidth <= el.clientWidth + 1
-      )).toBe(true)
       await expect(panel.locator('.document-statistics__file-info .document-statistics__file-row')).toHaveCount(2)
       for (const row of await panel.locator('.document-statistics__file-info .document-statistics__file-row').all()) {
         const layout = await row.evaluate(el => {

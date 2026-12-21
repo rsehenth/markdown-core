@@ -9,13 +9,19 @@
     >
       <img
         class="logo"
-        :src="MarkTextLogo"
+        :src="appLogo"
+        alt=""
       >
       <el-row>
         <el-col :span="24">
           <h3 class="title">
             {{ name }}
           </h3>
+        </el-col>
+        <el-col :span="24">
+          <div class="text">
+            {{ t('about.description') }}
+          </div>
         </el-col>
         <el-col :span="24">
           <div class="text">
@@ -35,6 +41,11 @@
             {{ copyrightContributors }}
           </div>
         </el-col>
+        <el-col :span="24">
+          <div class="text">
+            {{ t('about.basedOn') }}
+          </div>
+        </el-col>
       </el-row>
     </el-dialog>
   </div>
@@ -44,7 +55,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useMainStore } from '@/store'
 import bus from '../../bus'
-import MarkTextLogo from '../../assets/images/logo.png'
+import appLogo from '../../assets/images/logo.png'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()

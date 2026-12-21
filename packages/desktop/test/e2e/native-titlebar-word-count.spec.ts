@@ -25,7 +25,7 @@ test.describe('Native title bar keeps the word counter', () => {
   })
 
   test('shows the word counter without repeating the filename', async() => {
-    await expect(page.locator('.title-bar .word-count')).toHaveText('Words 3')
+    await expect(page.locator('.status-bar .word-count')).toHaveText('Words 3')
     await expect(page.locator('.title-bar .title')).toHaveCount(0)
   })
 })

@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "文件",
-      "search": "搜索",
-      "settings": "设置"
+      "search": "搜索"
     },
     "move": {
       "title": "移动文件或文件夹",
@@ -286,7 +285,8 @@
       "permission": "无法移动，请检查目录权限或是否有其他应用正在占用。",
       "openElsewhere": "移动前，请先在其他 Markdown Core 窗口关闭此文件或此文件夹中的文档。",
       "destinationOpen": "目标路径已有打开的文档，请先关闭后重试。"
-    }
+    },
+    "recent": "最近的文档"
   },
   "titleBar": {
     "applicationMenu": "应用程序菜单",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "版权贡献者"
+    "copyrightContributors": "版权贡献者",
+    "description": "面向技术文档的 Markdown 编辑器与阅读器。",
+    "basedOn": "基于 MarkText（MIT 许可证）。"
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "查看图片",
     "copyLink": "复制链接地址",
     "resumed": "已切换到编辑模式，自动保存已恢复。"
+  },
+  "toolbar": {
+    "fileActions": "文件操作",
+    "viewActions": "视图与文档操作",
+    "toggleSidebar": "显示或隐藏侧边栏",
+    "newDocument": "新建文档",
+    "openFile": "打开文件",
+    "save": "保存",
+    "copyAll": "全部复制",
+    "copyAllHint": "以 Markdown 格式复制整个文档",
+    "copied": "已复制",
+    "copyFailed": "复制失败",
+    "copyFailedDetail": "剪贴板拒绝了该文档。请重试。",
+    "viewMode": "视图模式",
+    "read": "阅读",
+    "edit": "编辑",
+    "source": "源代码",
+    "theme": "主题",
+    "lightThemes": "浅色主题",
+    "darkThemes": "深色主题",
+    "settings": "设置"
+  },
+  "statusBar": {
+    "saved": "已保存",
+    "unsaved": "未保存",
+    "lines": "行数：{count}",
+    "characters": "字符数：{count}"
   }
 }

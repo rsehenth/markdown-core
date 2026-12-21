@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Archivos",
-      "search": "Buscar",
-      "settings": "Configuración"
+      "search": "Buscar"
     },
     "move": {
       "title": "Mover archivo o carpeta",
@@ -286,7 +285,8 @@
       "permission": "No se pudo mover el elemento. Comprueba los permisos de la carpeta y si otra aplicación lo está usando.",
       "openElsewhere": "Antes de moverlo, cierra este archivo y cualquier documento de esta carpeta en otras ventanas de Markdown Core.",
       "destinationOpen": "Ya hay un documento abierto en la ruta de destino. Ciérralo e inténtalo de nuevo."
-    }
+    },
+    "recent": "Documentos recientes"
   },
   "titleBar": {
     "applicationMenu": "Menú de la aplicación",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Derechos de autor © Luo Ran 2017-{year}",
-    "copyrightContributors": "Derechos de Autor Contribuidores"
+    "copyrightContributors": "Derechos de Autor Contribuidores",
+    "description": "Editor y lector de Markdown para documentos técnicos.",
+    "basedOn": "Basado en MarkText (licencia MIT)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Ver imagen",
     "copyLink": "Copiar dirección del enlace",
     "resumed": "El modo de edición está activado. Se ha reanudado el guardado automático."
+  },
+  "toolbar": {
+    "fileActions": "Acciones de archivo",
+    "viewActions": "Acciones de vista y documento",
+    "toggleSidebar": "Mostrar u ocultar la barra lateral",
+    "newDocument": "Nuevo documento",
+    "openFile": "Abrir archivo",
+    "save": "Guardar",
+    "copyAll": "Copiar todo",
+    "copyAllHint": "Copiar todo el documento como Markdown",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar",
+    "copyFailedDetail": "El portapapeles rechazó el documento. Inténtelo de nuevo.",
+    "viewMode": "Modo de vista",
+    "read": "Lectura",
+    "edit": "Edición",
+    "source": "Código fuente",
+    "theme": "Tema",
+    "lightThemes": "Temas claros",
+    "darkThemes": "Temas oscuros",
+    "settings": "Ajustes"
+  },
+  "statusBar": {
+    "saved": "Guardado",
+    "unsaved": "Sin guardar",
+    "lines": "Líneas: {count}",
+    "characters": "Caracteres: {count}"
   }
 }

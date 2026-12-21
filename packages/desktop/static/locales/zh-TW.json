@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "檔案",
-      "search": "搜尋",
-      "settings": "設定"
+      "search": "搜尋"
     },
     "move": {
       "title": "移動檔案或資料夾",
@@ -286,7 +285,8 @@
       "permission": "無法移動項目。請檢查資料夾權限，或確認是否有其他應用程式正在使用。",
       "openElsewhere": "移動前，請先在其他 Markdown Core 視窗中關閉此檔案以及此資料夾內的文件。",
       "destinationOpen": "目的地路徑已有開啟的文件，請先關閉後再試一次。"
-    }
+    },
+    "recent": "最近的文件"
   },
   "titleBar": {
     "applicationMenu": "應用程式選單",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "版權貢獻者"
+    "copyrightContributors": "版權貢獻者",
+    "description": "適用於技術文件的 Markdown 編輯器與閱讀器。",
+    "basedOn": "以 MarkText（MIT 授權）為基礎。"
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "檢視圖片",
     "copyLink": "複製連結位址",
     "resumed": "已切換至編輯模式，自動儲存已恢復。"
+  },
+  "toolbar": {
+    "fileActions": "檔案操作",
+    "viewActions": "檢視與文件操作",
+    "toggleSidebar": "顯示或隱藏側邊欄",
+    "newDocument": "新增文件",
+    "openFile": "開啟檔案",
+    "save": "儲存",
+    "copyAll": "全部複製",
+    "copyAllHint": "以 Markdown 格式複製整份文件",
+    "copied": "已複製",
+    "copyFailed": "複製失敗",
+    "copyFailedDetail": "剪貼簿拒絕了這份文件。請再試一次。",
+    "viewMode": "檢視模式",
+    "read": "閱讀",
+    "edit": "編輯",
+    "source": "原始碼",
+    "theme": "主題",
+    "lightThemes": "淺色主題",
+    "darkThemes": "深色主題",
+    "settings": "設定"
+  },
+  "statusBar": {
+    "saved": "已儲存",
+    "unsaved": "未儲存",
+    "lines": "行數：{count}",
+    "characters": "字元數：{count}"
   }
 }

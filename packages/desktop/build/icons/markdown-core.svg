@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Markdown Core</title>
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="#152238"/>
+  <path d="M232 728V300l280 270 280-270v428" fill="none" stroke="#f8fafc" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M512 660l96 96-96 96-96-96z" fill="#2dd4bf"/>
+</svg>

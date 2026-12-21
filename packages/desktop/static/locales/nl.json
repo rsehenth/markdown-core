@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Bestanden",
-      "search": "Zoeken",
-      "settings": "Instellingen"
+      "search": "Zoeken"
     },
     "move": {
       "title": "Bestand of map verplaatsen",
@@ -286,7 +285,8 @@
       "permission": "Het item kon niet worden verplaatst. Controleer de maprechten en of een andere toepassing het gebruikt.",
       "openElsewhere": "Sluit dit bestand en alle documenten uit deze map in andere Markdown Core-vensters voordat je het verplaatst.",
       "destinationOpen": "Er is al een document geopend op het doelpad. Sluit het en probeer het opnieuw."
-    }
+    },
+    "recent": "Recente documenten"
   },
   "titleBar": {
     "applicationMenu": "Toepassingsmenu",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Gemaakt met <3 door GitHub-bijdragers"
+    "copyrightContributors": "Gemaakt met <3 door GitHub-bijdragers",
+    "description": "Markdown-editor en -lezer voor technische documenten.",
+    "basedOn": "Gebaseerd op MarkText (MIT-licentie)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Afbeelding bekijken",
     "copyLink": "Linkadres kopiëren",
     "resumed": "De bewerkingsmodus is ingeschakeld. Automatisch opslaan is hervat."
+  },
+  "toolbar": {
+    "fileActions": "Bestandsacties",
+    "viewActions": "Weergave- en documentacties",
+    "toggleSidebar": "Zijbalk tonen of verbergen",
+    "newDocument": "Nieuw document",
+    "openFile": "Bestand openen",
+    "save": "Opslaan",
+    "copyAll": "Alles kopiëren",
+    "copyAllHint": "Het hele document als Markdown kopiëren",
+    "copied": "Gekopieerd",
+    "copyFailed": "Kopiëren mislukt",
+    "copyFailedDetail": "Het klembord weigerde het document. Probeer het opnieuw.",
+    "viewMode": "Weergavemodus",
+    "read": "Lezen",
+    "edit": "Bewerken",
+    "source": "Bron",
+    "theme": "Thema",
+    "lightThemes": "Lichte thema’s",
+    "darkThemes": "Donkere thema’s",
+    "settings": "Instellingen"
+  },
+  "statusBar": {
+    "saved": "Opgeslagen",
+    "unsaved": "Niet opgeslagen",
+    "lines": "Regels: {count}",
+    "characters": "Tekens: {count}"
   }
 }

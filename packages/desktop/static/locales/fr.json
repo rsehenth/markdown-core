@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Fichiers",
-      "search": "Rechercher",
-      "settings": "Paramètres"
+      "search": "Rechercher"
     },
     "move": {
       "title": "Déplacer un fichier ou un dossier",
@@ -286,7 +285,8 @@
       "permission": "Impossible de déplacer l’élément. Vérifiez les autorisations du dossier et si une autre application l’utilise.",
       "openElsewhere": "Avant de le déplacer, fermez ce fichier et tous les documents de ce dossier ouverts dans d’autres fenêtres Markdown Core.",
       "destinationOpen": "Un document est déjà ouvert à l’emplacement de destination. Fermez-le avant de réessayer."
-    }
+    },
+    "recent": "Documents récents"
   },
   "titleBar": {
     "applicationMenu": "Menu de l'application",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Contributeurs aux droits d'auteur"
+    "copyrightContributors": "Contributeurs aux droits d'auteur",
+    "description": "Éditeur et lecteur Markdown pour les documents techniques.",
+    "basedOn": "Basé sur MarkText (licence MIT)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Afficher l’image",
     "copyLink": "Copier l’adresse du lien",
     "resumed": "Le mode édition est activé. L’enregistrement automatique a repris."
+  },
+  "toolbar": {
+    "fileActions": "Actions de fichier",
+    "viewActions": "Actions d’affichage et de document",
+    "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "newDocument": "Nouveau document",
+    "openFile": "Ouvrir un fichier",
+    "save": "Enregistrer",
+    "copyAll": "Tout copier",
+    "copyAllHint": "Copier tout le document en Markdown",
+    "copied": "Copié",
+    "copyFailed": "Échec de la copie",
+    "copyFailedDetail": "Le presse-papiers a refusé le document. Réessayez.",
+    "viewMode": "Mode d’affichage",
+    "read": "Lecture",
+    "edit": "Édition",
+    "source": "Source",
+    "theme": "Thème",
+    "lightThemes": "Thèmes clairs",
+    "darkThemes": "Thèmes sombres",
+    "settings": "Paramètres"
+  },
+  "statusBar": {
+    "saved": "Enregistré",
+    "unsaved": "Non enregistré",
+    "lines": "Lignes : {count}",
+    "characters": "Caractères : {count}"
   }
 }

@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Pliki",
-      "search": "Szukaj",
-      "settings": "Ustawienia"
+      "search": "Szukaj"
     },
     "move": {
       "title": "Przenieś plik lub folder",
@@ -286,7 +285,8 @@
       "permission": "Nie udało się przenieść elementu. Sprawdź uprawnienia folderu i czy inna aplikacja go nie używa.",
       "openElsewhere": "Przed przeniesieniem zamknij ten plik oraz wszystkie dokumenty z tego folderu otwarte w innych oknach Markdown Core.",
       "destinationOpen": "Dokument w ścieżce docelowej jest już otwarty. Zamknij go i spróbuj ponownie."
-    }
+    },
+    "recent": "Ostatnie dokumenty"
   },
   "titleBar": {
     "applicationMenu": "Menu aplikacji",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Stworzone z <3 przez współtwórców z GitHuba"
+    "copyrightContributors": "Stworzone z <3 przez współtwórców z GitHuba",
+    "description": "Edytor i czytnik Markdown do dokumentów technicznych.",
+    "basedOn": "Oparty na MarkText (licencja MIT)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Pokaż obraz",
     "copyLink": "Kopiuj adres linku",
     "resumed": "Tryb edycji jest włączony. Autozapis został wznowiony."
+  },
+  "toolbar": {
+    "fileActions": "Akcje plików",
+    "viewActions": "Akcje widoku i dokumentu",
+    "toggleSidebar": "Pokaż lub ukryj pasek boczny",
+    "newDocument": "Nowy dokument",
+    "openFile": "Otwórz plik",
+    "save": "Zapisz",
+    "copyAll": "Kopiuj wszystko",
+    "copyAllHint": "Kopiuj cały dokument jako Markdown",
+    "copied": "Skopiowano",
+    "copyFailed": "Nie udało się skopiować",
+    "copyFailedDetail": "Schowek odrzucił dokument. Spróbuj ponownie.",
+    "viewMode": "Tryb widoku",
+    "read": "Czytanie",
+    "edit": "Edycja",
+    "source": "Źródło",
+    "theme": "Motyw",
+    "lightThemes": "Jasne motywy",
+    "darkThemes": "Ciemne motywy",
+    "settings": "Ustawienia"
+  },
+  "statusBar": {
+    "saved": "Zapisano",
+    "unsaved": "Niezapisane",
+    "lines": "Wiersze: {count}",
+    "characters": "Znaki: {count}"
   }
 }

@@ -292,16 +292,11 @@ export const openProjectFolder = async(
 }
 
 export const toggleReadingMode = async(page: Page): Promise<void> => {
-  await page.locator('.document-statistics-trigger').hover()
-  const panel = page.locator('.document-statistics-popover')
-  const toggle = panel.getByRole('switch')
-  await expect(panel).toBeVisible()
-  const checked = await toggle.getAttribute('aria-checked')
-  await panel.locator('.document-statistics__mode-switch').click()
-  await expect(toggle).toHaveAttribute('aria-checked', checked === 'true' ? 'false' : 'true')
-  await page.keyboard.press('Escape')
+  const reading = page.locator('.mode-switcher [data-mode="read"]')
+  const locked = await reading.getAttribute('aria-pressed') === 'true'
+  await page.locator(`.mode-switcher [data-mode="${locked ? 'edit' : 'read'}"]`).click()
+  await expect(reading).toHaveAttribute('aria-pressed', locked ? 'false' : 'true')
   await page.mouse.move(2, 200)
-  await expect(panel).toBeHidden()
 }
 
 export const enterSourceMode = async(page: Page, app: ElectronApplication): Promise<void> => {

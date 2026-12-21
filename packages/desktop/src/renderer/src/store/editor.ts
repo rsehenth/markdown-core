@@ -195,6 +195,11 @@ export const useEditorStore = defineStore('editor', {
         if (!this.tabs.includes(tab)) return
         tab.readOnly = value
         if (this.currentFile?.id === tabId) applyReadOnly(value)
+        if (!value) {
+          // The reading-mode banner describes a state that no longer holds.
+          const stale = tab.notifications.findIndex((n) => n.exclusiveType === 'reading_mode')
+          if (stale >= 0) tab.notifications.splice(stale, 1)
+        }
         if (
           !value &&
           !tab.isSaved &&

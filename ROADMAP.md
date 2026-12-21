@@ -29,22 +29,31 @@ Markdown Core is **not** an IDE: no language servers, embedded terminals, projec
 
 Stages are indicative; each one requires owner approval before implementation. Existing upstream capabilities must be reused instead of reimplemented.
 
-### Stage 01 — Code experience foundation
+### Stage 01 — Visual identity, UI/UX and initial experience (complete, approved by the owner)
 
-- Copy the whole document as Markdown (toolbar/command and keyboard shortcut; reuse `muya.getMarkdown()` and clipboard IPC).
-- Decide and implement the default/UX for line numbers on all code blocks (the `codeBlockLineNumbers` option and gutter already exist).
-- Polish per-code-block actions/copy feedback only where needed (individual code block copy already exists).
-- Define the theme architecture for independent code color customization (Prism theme files and `customCss` already exist as a base).
+- Original logo, application and file icons, interface tokens and About dialog.
+- Compact top bar (new, open, save, copy all, view modes, theme, settings), status bar and recent documents.
+- Copy the whole document as Markdown.
+- Line numbers on code blocks by default; code block header with the declared language.
+- Reading-mode typography. See `docs/tasks/ETAPA-01.md`.
+
+### Stage 01B — Final adjustments (complete, approved by the owner)
+
+- Configurable keyboard shortcut, Edit menu entry and command-palette entry for Copy all.
+- Duplicated reading and settings controls removed; contrast of the new chrome reviewed across the 33 themes.
+- Display scaling checked at 100%, 125% and 150%. See `docs/tasks/ETAPA-01B.md`.
+
+### Stage 02 — Code experience, themes and visual semantics
+
+**Priority requirement: reduce the cost of line numbers on code blocks.** They stay enabled by default. Investigate on-demand rendering (only visible blocks), virtualization and fewer DOM elements per line, without compromising editing, selection or copying. Stage 01 measured about +1.6 s and +110 MiB on a ~196 KB document with ~1,400 code blocks.
+
 - Automatic programming-language detection for unlabeled fenced code blocks.
 - Evaluate IDE-like highlighting improvements on top of Prism/Muya.
-
-### Stage 02 — Themes and visual semantics
-
-- Final visual identity, logo and application icons.
-- Modern, minimal UI cleanup without replacing the editing engine.
-- Custom themes and skins.
+- Polish per-code-block actions/copy feedback only where needed.
+- Separate interface, document and code-highlighting themes; custom themes and skins.
 - Independent code color palette configuration.
 - Visual treatment for errors, warnings, success messages and logs (GitHub Alerts already provide an extensible base).
+- Fix insufficient contrast: the Ulysses theme (2.5–2.9:1 in toolbar and status bar) and the other text measured below 4.5:1 (see `docs/tasks/ETAPA-01B.md`).
 
 ### Stage 03 — Reading, editing, export and offline
 
@@ -83,15 +92,19 @@ Tracked from the Stage 00 audit for dedicated treatment:
 - Update channel: design a Markdown Core-owned update mechanism; never contact MarkText update servers.
 - Sanitization boundaries: keep DOMPurify protections for preview and HTML export when adding features.
 
+## Required before the first stable release
+
+- Investigate the pre-existing failure of the `multi-folder-sidebar` E2E spec: it times out waiting for the application to close after `SIGKILL`, identically on `cd8e7e6b` (before Stage 01), so the restore-after-restart assertions never run on Windows.
+
 ## Feature reuse from MarkText v0.24.0
 
 | Planned capability                | Status in upstream base                                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Reading / editing / source modes  | Already available (WYSIWYG Muya, CodeMirror source mode, reading mode)                                       |
 | Syntax highlighting               | Already available via Prism (lazy-loaded grammars) and CodeMirror modes                                      |
-| Line numbers on code blocks       | Available as an option (`codeBlockLineNumbers`), default off                                                 |
+| Line numbers on code blocks       | Available as an option; on by default since Stage 01                                                         |
 | Copy individual code block        | Already available on code blocks with feedback                                                               |
-| Copy whole document Markdown      | Not available as a dedicated action                                                                          |
+| Copy whole document Markdown      | Added in Stage 01 (top bar)                                                                                  |
 | Automatic language detection      | Not available (language comes from the info string)                                                          |
 | Themes / skins                    | 33 built-in themes, paired Prism themes, `customCss` preference                                              |
 | Independent code colors           | Partial (Prism theme files and custom CSS; no dedicated preference)                                          |

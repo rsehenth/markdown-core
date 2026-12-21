@@ -13,6 +13,19 @@
         { isOsx: isOsx }
       ]"
     >
+      <div class="left-toolbar">
+        <button
+          v-if="showCustomTitleBar"
+          type="button"
+          class="plain-button frameless-titlebar-menu title-no-drag"
+          aria-haspopup="menu"
+          :aria-label="t('titleBar.applicationMenu')"
+          @click.stop="handleMenuClick"
+        >
+          <span class="text-center-vertical">&#9776;</span>
+        </button>
+        <app-toolbar group="start" />
+      </div>
       <div
         v-if="titleBarStyle !== 'native' || isOsx"
         class="title"
@@ -49,27 +62,13 @@
           </span>
         </span>
       </div>
-      <div :class="showCustomTitleBar ? 'left-toolbar title-no-drag' : 'right-toolbar'">
-        <button
-          v-if="showCustomTitleBar"
-          type="button"
-          class="plain-button frameless-titlebar-menu title-no-drag"
-          aria-haspopup="menu"
-          :aria-label="t('titleBar.applicationMenu')"
-          @click.stop="handleMenuClick"
-        >
-          <span class="text-center-vertical">&#9776;</span>
-        </button>
-        <document-statistics
-          v-if="wordCount"
-          :pathname="pathname"
-          :word-count="wordCount"
-          :selection-word-count="selectionWordCount"
-          :is-saved="isSaved"
-          :read-only="!!currentFile?.readOnly"
-          :mode-changing="!!currentFile?.modeChanging"
-          @toggle-reading="setReadingMode"
-        />
+      <!-- The OS title bar already names the file; keep the two toolbar groups apart. -->
+      <div
+        v-if="titleBarStyle === 'native' && !isOsx"
+        class="title-spacer"
+      />
+      <div class="right-toolbar">
+        <app-toolbar group="end" />
       </div>
       <div
         v-if="titleBarStyle === 'custom' && !isFullScreen && !isOsx"
@@ -156,8 +155,7 @@ import { useEditorStore } from '@/store/editor'
 import { useI18n } from 'vue-i18n'
 import { ArrowRight } from '@element-plus/icons-vue'
 import IconTooltip from '@/components/iconTooltip/index.vue'
-import DocumentStatistics from './documentStatistics.vue'
-import type { FileWordCount } from '@shared/types/files'
+import AppToolbar from './toolbar.vue'
 
 interface ProjectInfo {
   name?: string
@@ -168,8 +166,6 @@ const props = defineProps<{
   filename?: string
   pathname?: string
   active?: boolean
-  wordCount?: FileWordCount | null
-  selectionWordCount?: FileWordCount | null
   platform?: string
   isSaved?: boolean
 }>()
@@ -177,10 +173,6 @@ const props = defineProps<{
 const preferencesStore = usePreferencesStore()
 const layoutStore = useLayoutStore()
 const editorStore = useEditorStore()
-const { currentFile } = storeToRefs(editorStore)
-const setReadingMode = (readOnly: boolean): void => {
-  if (currentFile.value) void editorStore.SET_READ_ONLY(currentFile.value.id, readOnly)
-}
 const { t } = useI18n()
 
 const isOsx = isOsxPlatform
@@ -323,20 +315,30 @@ img {
   margin-top: 1px;
   vertical-align: top;
 }
+.title-bar {
+  display: flex;
+  align-items: center;
+}
+.title-spacer {
+  flex: 1;
+}
 .title {
-  padding: 0 190px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--mc-space-2);
   height: 100%;
   line-height: var(--titleBarHeight);
-  font-size: 14px;
+  font-size: 13px;
   text-align: center;
-  transition: all 0.25s ease-in-out;
+  transition: color 0.25s ease-in-out;
   & .filename {
-    transition: all 0.25s ease-in-out;
+    transition: color 0.25s ease-in-out;
   }
   &::after {
     content: '';
     position: absolute;
     top: 0;
+    left: 0;
     height: 1px;
     width: 100%;
     z-index: 1;
@@ -389,29 +391,17 @@ div.title > span > .path > bdi > span {
   color: var(sideBarTitleColor);
 }
 
-.left-toolbar {
-  padding: 0 10px;
-  height: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 190px;
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-}
+.left-toolbar,
 .right-toolbar {
-  height: 100%;
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 190px;
   display: flex;
   align-items: center;
-  flex-direction: row-reverse;
-  & .item {
-    margin-right: 10px;
-  }
+  gap: var(--mc-space-1);
+  height: 100%;
+  flex-shrink: 0;
+  padding: 0 var(--mc-space-2);
+}
+.isOsx .left-toolbar {
+  padding-left: 80px;
 }
 
 .title-no-drag {
@@ -423,11 +413,11 @@ div.title > span > .path > bdi > span {
   width: 46px;
   height: var(--titleBarHeight);
 }
-/* `.right-toolbar` lays its items out in reverse. The window controls are
-   listed minimize → close and laid out forwards, so Tab moves left to right. */
 .window-controls {
+  display: flex;
+  flex-shrink: 0;
   width: 138px;
-  flex-direction: row;
+  height: 100%;
 }
 .frameless-titlebar-button > span {
   position: absolute;

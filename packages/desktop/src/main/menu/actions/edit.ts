@@ -149,6 +149,10 @@ export const nativePaste = (win: Win): void => {
   }
 }
 
+export const editorCopyAll = (win: Win): void => {
+  if (win) edit(win, 'copyAll')
+}
+
 export const screenshot = (win: Win): void => {
   ipcMain.emit('screen-capture', win)
 }
@@ -162,6 +166,7 @@ export const lineEnding = (win: Win, lineEnding: string): void => {
 
 export const loadEditCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.EDIT_COPY, nativeCopy)
+  commandManager.add(COMMANDS.EDIT_COPY_ALL, editorCopyAll)
   commandManager.add(COMMANDS.EDIT_COPY_AS_HTML, editorCopyAsHtml)
   commandManager.add(COMMANDS.EDIT_COPY_AS_RICH, editorCopyAsRich)
   commandManager.add(COMMANDS.EDIT_CREATE_PARAGRAPH, editorCreateParagraph)

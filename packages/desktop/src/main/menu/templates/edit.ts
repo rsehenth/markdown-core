@@ -71,6 +71,13 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         type: 'separator'
       },
       {
+        label: t('toolbar.copyAll'),
+        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_COPY_ALL) ?? undefined,
+        click(_menuItem, browserWindow) {
+          actions.editorCopyAll(browserWindow as BrowserWindow | undefined)
+        }
+      },
+      {
         label: t('menu.edit.copyAsRich'),
         accelerator: keybindings.getAccelerator(COMMANDS.EDIT_COPY_AS_RICH) ?? undefined,
         click(_menuItem, browserWindow) {

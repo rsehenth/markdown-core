@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Arquivos",
-      "search": "Pesquisar",
-      "settings": "Configurações"
+      "search": "Pesquisar"
     },
     "move": {
       "title": "Mover arquivo ou pasta",
@@ -286,7 +285,8 @@
       "permission": "Não foi possível mover o item. Verifique as permissões da pasta e se outro aplicativo o está usando.",
       "openElsewhere": "Antes de movê-lo, feche este arquivo e todos os documentos desta pasta em outras janelas do Markdown Core.",
       "destinationOpen": "Já há um documento aberto no caminho de destino. Feche-o antes de tentar novamente."
-    }
+    },
+    "recent": "Documentos recentes"
   },
   "titleBar": {
     "applicationMenu": "Menu do aplicativo",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Copyright Contribuidores"
+    "copyrightContributors": "Copyright Contribuidores",
+    "description": "Editor e leitor de Markdown para documentos técnicos.",
+    "basedOn": "Baseado no MarkText (licença MIT)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Ver imagem",
     "copyLink": "Copiar endereço do link",
     "resumed": "O modo de edição está ativado. O salvamento automático foi retomado."
+  },
+  "toolbar": {
+    "fileActions": "Ações de arquivo",
+    "viewActions": "Ações de exibição e documento",
+    "toggleSidebar": "Mostrar ou ocultar a barra lateral",
+    "newDocument": "Novo documento",
+    "openFile": "Abrir arquivo",
+    "save": "Salvar",
+    "copyAll": "Copiar tudo",
+    "copyAllHint": "Copiar o documento inteiro como Markdown",
+    "copied": "Copiado",
+    "copyFailed": "Não foi possível copiar",
+    "copyFailedDetail": "A área de transferência recusou o documento. Tente novamente.",
+    "viewMode": "Modo de exibição",
+    "read": "Leitura",
+    "edit": "Edição",
+    "source": "Código-fonte",
+    "theme": "Tema",
+    "lightThemes": "Temas claros",
+    "darkThemes": "Temas escuros",
+    "settings": "Configurações"
+  },
+  "statusBar": {
+    "saved": "Salvo",
+    "unsaved": "Não salvo",
+    "lines": "Linhas: {count}",
+    "characters": "Caracteres: {count}"
   }
 }

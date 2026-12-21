@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "파일",
-      "search": "검색",
-      "settings": "설정"
+      "search": "검색"
     },
     "move": {
       "title": "파일 또는 폴더 이동",
@@ -286,7 +285,8 @@
       "permission": "항목을 이동하지 못했습니다. 폴더 권한과 다른 애플리케이션이 사용 중인지 확인하세요.",
       "openElsewhere": "이동하기 전에 다른 Markdown Core 창에서 이 파일과 이 폴더 안의 문서를 모두 닫으세요.",
       "destinationOpen": "대상 경로에 이미 열려 있는 문서가 있습니다. 문서를 닫은 후 다시 시도하세요."
-    }
+    },
+    "recent": "최근 문서"
   },
   "titleBar": {
     "applicationMenu": "애플리케이션 메뉴",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "저작권 기여자"
+    "copyrightContributors": "저작권 기여자",
+    "description": "기술 문서를 위한 Markdown 편집기 및 뷰어.",
+    "basedOn": "MarkText(MIT 라이선스)를 기반으로 합니다."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "이미지 보기",
     "copyLink": "링크 주소 복사",
     "resumed": "편집 모드가 켜졌습니다. 자동 저장이 재개되었습니다."
+  },
+  "toolbar": {
+    "fileActions": "파일 작업",
+    "viewActions": "보기 및 문서 작업",
+    "toggleSidebar": "사이드바 표시 전환",
+    "newDocument": "새 문서",
+    "openFile": "파일 열기",
+    "save": "저장",
+    "copyAll": "모두 복사",
+    "copyAllHint": "전체 문서를 Markdown으로 복사",
+    "copied": "복사됨",
+    "copyFailed": "복사하지 못했습니다",
+    "copyFailedDetail": "클립보드가 문서를 거부했습니다. 다시 시도하세요.",
+    "viewMode": "보기 모드",
+    "read": "읽기",
+    "edit": "편집",
+    "source": "소스",
+    "theme": "테마",
+    "lightThemes": "밝은 테마",
+    "darkThemes": "어두운 테마",
+    "settings": "설정"
+  },
+  "statusBar": {
+    "saved": "저장됨",
+    "unsaved": "저장 안 됨",
+    "lines": "줄: {count}",
+    "characters": "문자: {count}"
   }
 }

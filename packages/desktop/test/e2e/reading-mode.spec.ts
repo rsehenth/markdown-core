@@ -175,7 +175,8 @@ test('unlocking default reading restores the preferred source mode without chang
   try {
     await expect(page.locator('.mu-read-only')).toBeVisible()
     await expect(page.locator('.CodeMirror')).toHaveCount(0)
-    await toggleReadingMode(page)
+    // The menu command is the plain toggle that keeps the source-mode preference.
+    await clickMenuById(app, 'readOnlyModeMenuItem')
     await expect(page.locator('.CodeMirror')).toBeVisible()
     await expect(page.locator('.mu-read-only')).toHaveCount(0)
     await expect.poll(() => app.evaluate(({ Menu }) => {
@@ -206,7 +207,8 @@ test('reading temporarily hides source mode and unlocking restores its edits and
     await expect(page.locator('.CodeMirror')).toHaveCount(0)
     await expect(page.locator('.editor-component')).toContainText('source edit')
     expect(readFileSync(filePath, 'utf8')).toBe('original\n')
-    await toggleReadingMode(page)
+    // The menu command is the plain toggle that keeps the source-mode preference.
+    await clickMenuById(app, 'readOnlyModeMenuItem')
     await expect(page.locator('.CodeMirror')).toBeVisible()
     await expect(page.locator('.mu-read-only')).toHaveCount(0)
     await expect(page.locator('.editor-component')).toContainText('source edit')

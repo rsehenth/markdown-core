@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "File",
-      "search": "Cerca",
-      "settings": "Impostazioni"
+      "search": "Cerca"
     },
     "move": {
       "title": "Spostamento file o cartella",
@@ -286,7 +285,8 @@
       "permission": "L’elemento non può essere spostato. Controllare i permessi della cartella o se è in uso da parte di un’altra applicazione.",
       "openElsewhere": "Prima di effettuare lo spostamento chiudere, in altre finestre Markdown Core, questo file e qualsiasi documento all’interno di questa cartella.",
       "destinationOpen": "Nel percorso (path) di destinazione è già aperto un documento. Chiuderlo prima di riprovare."
-    }
+    },
+    "recent": "Documenti recenti"
   },
   "titleBar": {
     "applicationMenu": "Menu applicazione",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Creato con <3 dai Collaboratori di GitHub"
+    "copyrightContributors": "Creato con <3 dai Collaboratori di GitHub",
+    "description": "Editor e lettore Markdown per documenti tecnici.",
+    "basedOn": "Basato su MarkText (licenza MIT)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Visualizza immagine",
     "copyLink": "Copia indirizzo del link",
     "resumed": "La modalità modifica è attiva. Il salvataggio automatico è ripreso."
+  },
+  "toolbar": {
+    "fileActions": "Azioni file",
+    "viewActions": "Azioni di visualizzazione e documento",
+    "toggleSidebar": "Mostra o nascondi la barra laterale",
+    "newDocument": "Nuovo documento",
+    "openFile": "Apri file",
+    "save": "Salva",
+    "copyAll": "Copia tutto",
+    "copyAllHint": "Copia l’intero documento come Markdown",
+    "copied": "Copiato",
+    "copyFailed": "Impossibile copiare",
+    "copyFailedDetail": "Gli appunti hanno rifiutato il documento. Riprova.",
+    "viewMode": "Modalità di visualizzazione",
+    "read": "Lettura",
+    "edit": "Modifica",
+    "source": "Sorgente",
+    "theme": "Tema",
+    "lightThemes": "Temi chiari",
+    "darkThemes": "Temi scuri",
+    "settings": "Impostazioni"
+  },
+  "statusBar": {
+    "saved": "Salvato",
+    "unsaved": "Non salvato",
+    "lines": "Righe: {count}",
+    "characters": "Caratteri: {count}"
   }
 }

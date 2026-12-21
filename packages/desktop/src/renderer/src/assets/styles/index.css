@@ -1,20 +1,30 @@
 :root {
   --titleBarHeight: 32px;
+  /* Markdown Core interface tokens. Colors stay theme-driven; only shape, rhythm and type live here. */
+  --mc-brand-ink: #152238;
+  --mc-brand-teal: #2dd4bf;
+  --mc-radius: 6px;
+  --mc-space-1: 4px;
+  --mc-space-2: 8px;
+  --mc-space-3: 12px;
+  --mc-transition: 120ms ease;
+  --mc-statusBarHeight: 26px;
+  --mc-font-ui: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --editorAreaWidth: 750px;
 
-  --themeColor: rgba(33, 181, 111, 1);
-  --themeColor90: rgba(33, 181, 111, 0.9);
-  --themeColor80: rgba(33, 181, 111, 0.8);
-  --themeColor70: rgba(33, 181, 111, 0.7);
-  --themeColor60: rgba(33, 181, 111, 0.6);
-  --themeColor50: rgba(33, 181, 111, 0.5);
-  --themeColor40: rgba(33, 181, 111, 0.4);
-  --themeColor30: rgba(33, 181, 111, 0.3);
-  --themeColor20: rgba(33, 181, 111, 0.2);
-  --themeColor10: rgba(33, 181, 111, 0.1);
+  --themeColor: rgba(15, 118, 110, 1);
+  --themeColor90: rgba(15, 118, 110, 0.9);
+  --themeColor80: rgba(15, 118, 110, 0.8);
+  --themeColor70: rgba(15, 118, 110, 0.7);
+  --themeColor60: rgba(15, 118, 110, 0.6);
+  --themeColor50: rgba(15, 118, 110, 0.5);
+  --themeColor40: rgba(15, 118, 110, 0.4);
+  --themeColor30: rgba(15, 118, 110, 0.3);
+  --themeColor20: rgba(15, 118, 110, 0.2);
+  --themeColor10: rgba(15, 118, 110, 0.1);
   --highlightThemeColor: var(--themeColor);
 
-  --highlightColor: rgba(33, 181, 111, 0.4);
+  --highlightColor: rgba(15, 118, 110, 0.4);
   --selectionColor: rgba(0, 0, 0, 0.1);
   --editorColor: #4d4d4d;
   --editorColor80: #333333;
@@ -454,4 +464,19 @@ button.button-primary:not(.custom):focus,
 
 .el-tabs__active-bar {
   background-color: var(--themeColor);
+}
+
+.mu-code-copy:focus-visible {
+  outline: 2px solid var(--sideBarTitleColor);
+  outline-offset: -2px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

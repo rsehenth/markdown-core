@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "Dateien",
-      "search": "Suchen",
-      "settings": "Einstellungen"
+      "search": "Suchen"
     },
     "move": {
       "title": "Datei oder Ordner verschieben",
@@ -286,7 +285,8 @@
       "permission": "Das Element konnte nicht verschoben werden. Prüfe die Ordnerberechtigungen und ob eine andere Anwendung es verwendet.",
       "openElsewhere": "Schließe vor dem Verschieben diese Datei und alle Dokumente aus diesem Ordner in anderen Markdown Core-Fenstern.",
       "destinationOpen": "Am Zielpfad ist bereits ein Dokument geöffnet. Schließe es und versuche es erneut."
-    }
+    },
+    "recent": "Zuletzt geöffnete Dokumente"
   },
   "titleBar": {
     "applicationMenu": "Anwendungsmenü",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Urheberrecht Mitwirkende"
+    "copyrightContributors": "Urheberrecht Mitwirkende",
+    "description": "Markdown-Editor und -Reader für technische Dokumente.",
+    "basedOn": "Basiert auf MarkText (MIT-Lizenz)."
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "Bild anzeigen",
     "copyLink": "Linkadresse kopieren",
     "resumed": "Der Bearbeitungsmodus ist aktiviert. Das automatische Speichern wurde fortgesetzt."
+  },
+  "toolbar": {
+    "fileActions": "Dateiaktionen",
+    "viewActions": "Ansichts- und Dokumentaktionen",
+    "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "newDocument": "Neues Dokument",
+    "openFile": "Datei öffnen",
+    "save": "Speichern",
+    "copyAll": "Alles kopieren",
+    "copyAllHint": "Das gesamte Dokument als Markdown kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "copyFailedDetail": "Die Zwischenablage hat das Dokument abgelehnt. Versuchen Sie es erneut.",
+    "viewMode": "Ansichtsmodus",
+    "read": "Lesen",
+    "edit": "Bearbeiten",
+    "source": "Quelltext",
+    "theme": "Design",
+    "lightThemes": "Helle Designs",
+    "darkThemes": "Dunkle Designs",
+    "settings": "Einstellungen"
+  },
+  "statusBar": {
+    "saved": "Gespeichert",
+    "unsaved": "Nicht gespeichert",
+    "lines": "Zeilen: {count}",
+    "characters": "Zeichen: {count}"
   }
 }

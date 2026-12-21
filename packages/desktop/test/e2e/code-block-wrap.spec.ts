@@ -76,6 +76,10 @@ test.describe('Code block wrap + line-numbers preferences', () => {
       })
     }
 
+    // Markdown Core shows line numbers by default.
+    await expect.poll(hasLineNumbers, { timeout: 10000 }).toBe(true)
+
+    await setPreference(app, page, { codeBlockLineNumbers: false })
     await expect.poll(hasLineNumbers, { timeout: 10000 }).toBe(false)
 
     // Enabling forces a re-render that re-creates the code block with the

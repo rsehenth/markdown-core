@@ -269,8 +269,7 @@
     },
     "icons": {
       "files": "ファイル",
-      "search": "検索",
-      "settings": "設定"
+      "search": "検索"
     },
     "move": {
       "title": "ファイルまたはフォルダーを移動",
@@ -286,7 +285,8 @@
       "permission": "項目を移動できませんでした。フォルダーのアクセス権と、他のアプリケーションが使用していないかを確認してください。",
       "openElsewhere": "移動する前に、他の Markdown Core ウィンドウで開いているこのファイルと、このフォルダー内のドキュメントを閉じてください。",
       "destinationOpen": "移動先のパスで既にドキュメントが開かれています。閉じてからもう一度お試しください。"
-    }
+    },
+    "recent": "最近使ったドキュメント"
   },
   "titleBar": {
     "applicationMenu": "アプリケーションメニュー",
@@ -771,7 +771,9 @@
   },
   "about": {
     "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "著作権貢献者"
+    "copyrightContributors": "著作権貢献者",
+    "description": "技術文書向けの Markdown エディター兼ビューアー。",
+    "basedOn": "MarkText（MIT ライセンス）をベースにしています。"
   },
   "commands": {
     "mt": {
@@ -1042,5 +1044,32 @@
     "viewImage": "画像を表示",
     "copyLink": "リンクのアドレスをコピー",
     "resumed": "編集モードになりました。自動保存を再開しました。"
+  },
+  "toolbar": {
+    "fileActions": "ファイル操作",
+    "viewActions": "表示とドキュメントの操作",
+    "toggleSidebar": "サイドバーの表示切り替え",
+    "newDocument": "新規ドキュメント",
+    "openFile": "ファイルを開く",
+    "save": "保存",
+    "copyAll": "すべてコピー",
+    "copyAllHint": "ドキュメント全体を Markdown としてコピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした",
+    "copyFailedDetail": "クリップボードがドキュメントを拒否しました。もう一度お試しください。",
+    "viewMode": "表示モード",
+    "read": "閲覧",
+    "edit": "編集",
+    "source": "ソース",
+    "theme": "テーマ",
+    "lightThemes": "ライトテーマ",
+    "darkThemes": "ダークテーマ",
+    "settings": "設定"
+  },
+  "statusBar": {
+    "saved": "保存済み",
+    "unsaved": "未保存",
+    "lines": "行数: {count}",
+    "characters": "文字数: {count}"
   }
 }

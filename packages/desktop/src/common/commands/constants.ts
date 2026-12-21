@@ -1,6 +1,7 @@
 const COMMANDS = Object.freeze({
   VIEW_READ_ONLY_MODE: 'view.read-only-mode',
   EDIT_COPY: 'edit.copy',
+  EDIT_COPY_ALL: 'edit.copy-all',
   EDIT_COPY_AS_HTML: 'edit.copy-as-html',
   EDIT_COPY_AS_RICH: 'edit.copy-as-rich',
   EDIT_CREATE_PARAGRAPH: 'edit.create-paragraph',

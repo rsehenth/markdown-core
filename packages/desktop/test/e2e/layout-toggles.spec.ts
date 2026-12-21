@@ -92,7 +92,7 @@ test.describe('Layout panel toggles', () => {
     })
     expect(Math.abs(searchBoxCenter - searchIconCenter)).toBeLessThanOrEqual(1)
     await expect(sideBar.locator('.controls button')).toHaveCount(3)
-    await expect(sideBar.locator('.settings-button')).toBeVisible()
+    await expect(page.locator('.title-bar [data-action="settings"]')).toBeVisible()
     expect(await sideBar.evaluate(el => el.getBoundingClientRect().width)).toBe(width)
 
     await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
@@ -122,7 +122,7 @@ test.describe('Layout panel toggles', () => {
     await expect(sideBar.locator('.search-result-item .matches li')).toHaveCount(2)
     await sideBar.locator('.search-result-item .matches li').first().click()
     await expect(input).toBeVisible()
-    await expect(sideBar.locator('.settings-button')).toBeVisible()
+    await expect(page.locator('.title-bar [data-action="settings"]')).toBeVisible()
 
     const inputBox = await input.evaluate(el => el.getBoundingClientRect().toJSON())
     const controlsBox = await sideBar.locator('.controls').evaluate(el => el.getBoundingClientRect().toJSON())

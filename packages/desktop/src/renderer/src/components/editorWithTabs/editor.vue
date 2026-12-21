@@ -2,7 +2,8 @@
   <div
     class="editor-wrapper"
     :class="[
-      { typewriter: typewriter, focus: focus, source: sourceCode, 'viewer-open': viewerOpen }
+      { typewriter: typewriter, focus: focus, source: sourceCode, 'viewer-open': viewerOpen },
+      { reading: !!currentFile?.readOnly }
     ]"
     :dir="textDirection"
   >
@@ -2176,6 +2177,47 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   cursor: default;
   overflow-anchor: none !important;
+}
+
+/* Document hierarchy: applies to every theme and never overrides the user's font choice. */
+.editor-component .mu-container :is(h1, h2) {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--editorColor10);
+}
+.editor-component .mu-container :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+.editor-wrapper.reading .editor-component .mu-container {
+  line-height: 1.7;
+}
+.editor-wrapper.reading .editor-component .mu-container :is(h1, h2, h3) {
+  margin-top: 1.8em;
+}
+
+/* Code blocks with a declared language keep it visible in a header strip. */
+.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) {
+  padding-top: 2.8em;
+}
+.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty))::before {
+  content: '';
+  position: absolute;
+  top: 2.2em;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--editorColor10);
+}
+.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) .mu-language-input {
+  top: 0.55em;
+  left: 1.2em;
+  z-index: 1;
+  opacity: 0.75;
+}
+.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) .mu-line-numbers-rows {
+  top: 2.8em;
+}
+.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) .mu-code-copy {
+  top: 0.35em;
+  opacity: 0.6;
 }
 
 .editor-component .mu-container {

@@ -88,6 +88,9 @@ export const ko = {
         // Code block
         'Copy content': '내용 복사',
         'Input Language Identifier...': '언어 식별자 입력...',
+        'Auto': 'Auto',
+        'Plain Text': '일반 텍스트',
+        'Detected language. Click to set manually.': '감지된 언어입니다. 클릭하여 수동으로 설정하세요.',
         // emojiPicker
         'Smileys & Emotion': '스마일 & 감정',
         'People & Body': '사람 & 신체',

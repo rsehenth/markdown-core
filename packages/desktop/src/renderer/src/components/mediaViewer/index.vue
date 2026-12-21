@@ -589,7 +589,7 @@ defineExpose({ openImage, openDiagram, close })
     font-variant-numeric: tabular-nums;
   }
   & button.is-done {
-    color: var(--themeColor);
+    color: var(--mc-ui-accent, var(--themeColor));
   }
   & .separator {
     width: 1px;

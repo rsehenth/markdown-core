@@ -220,7 +220,7 @@ const handleDeleteClick = (selectedItem: CustomDictionaryWord): void => {
 .el-table button {
   padding: 1px 2px;
   margin: 5px 10px;
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
   background: none;
   border: none;
 }

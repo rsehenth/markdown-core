@@ -141,7 +141,7 @@ onMounted(() => {
     position: absolute;
     display: block;
     left: 0;
-    background: var(--themeColor);
+    background: var(--mc-ui-accent, var(--themeColor));
     width: 2px;
     height: 0;
     top: 50%;
@@ -153,7 +153,7 @@ onMounted(() => {
   height: 100%;
 }
 .side-bar-file.current > span {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 /* After :hover so the selection stays visible while the pointer is over it. */
 .side-bar-file.active {

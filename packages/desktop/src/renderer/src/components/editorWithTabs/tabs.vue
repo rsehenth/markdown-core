@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     &[aria-grabbed='true'] {
-      color: var(--editorColor30) !important;
+      color: var(--editorColor50) !important;
     }
     & > .close-icon {
       position: absolute;
@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--themeColor);
+      background: var(--mc-ui-accent, var(--themeColor));
       flex-shrink: 0;
     }
   }
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
       bottom: 0;
       right: 0;
       height: 2px;
-      background: var(--themeColor);
+      background: var(--mc-ui-accent, var(--themeColor));
     }
   }
   & > li.preview > span {

@@ -370,7 +370,7 @@ div.title > span > .path > bdi > span {
 }
 
 .title-bar .title .filename.isOsx:hover {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 
 .active .save-dot {
@@ -380,8 +380,7 @@ div.title > span > .path > bdi > span {
   height: 8px;
   display: inline-block;
   border-radius: 50%;
-  background: var(--highlightThemeColor);
-  opacity: 0.7;
+  background: var(--mc-ui-accent, var(--themeColor));
   visibility: hidden;
 }
 .active .save-dot.show {

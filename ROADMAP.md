@@ -43,17 +43,16 @@ Stages are indicative; each one requires owner approval before implementation. E
 - Duplicated reading and settings controls removed; contrast of the new chrome reviewed across the 33 themes.
 - Display scaling checked at 100%, 125% and 150%. See `docs/tasks/ETAPA-01B.md`.
 
-### Stage 02 — Code experience, themes and visual semantics
+### Stage 02 — Smart Syntax Engine (implemented, awaiting owner approval)
 
-**Priority requirement: reduce the cost of line numbers on code blocks.** They stay enabled by default. Investigate on-demand rendering (only visible blocks), virtualization and fewer DOM elements per line, without compromising editing, selection or copying. Stage 01 measured about +1.6 s and +110 MiB on a ~196 KB document with ~1,400 code blocks.
+**Priority requirement: reduce the cost of line numbers on code blocks.** They stay enabled by default. Stage 02 measured about −1.89 s and −139 MiB on a 220.5 KiB document with 1,400 code blocks versus the Stage 01 base commit, with line numbers still enabled. Remaining cost versus disabled is +1.70 s and +42 MiB (reduced from +3.53 s and +176 MiB). See `docs/tasks/ETAPA-02.md`.
 
-- Automatic programming-language detection for unlabeled fenced code blocks.
-- Evaluate IDE-like highlighting improvements on top of Prism/Muya.
-- Polish per-code-block actions/copy feedback only where needed.
-- Separate interface, document and code-highlighting themes; custom themes and skins.
-- Independent code color palette configuration.
-- Visual treatment for errors, warnings, success messages and logs (GitHub Alerts already provide an extensible base).
-- Fix insufficient contrast: the Ulysses theme (2.5–2.9:1 in toolbar and status bar) and the other text measured below 4.5:1 (see `docs/tasks/ETAPA-01B.md`).
+- Deterministic offline language detection for unlabeled fenced code blocks, with explicit language priority, cached/visible-only scheduling, bounded samples and Plain Text fallback for ambiguous snippets.
+- Code block header with explicit or automatically detected language, discreet auto indicator, clickable manual override through the existing language input/picker, line numbers and per-block copy.
+- Line numbers rewritten: single cached text node per non-wrapped block, no per-block observers, shared visible-only layout manager for wrapped blocks, and no duplicate startup Prism render.
+- Fixed insufficient contrast across all 33 themes, including Ulysses (body/sidebar/toolbar/status), small interface text, icons, controls, notification colours and primary buttons.
+- New preference: automatic code-block language detection (enabled by default, live toggle, persisted with schema/defaults/search entry); line-number and wrap preferences reused.
+- Independent interface/document/code theme architecture, custom skins, independent code palette and log/error visual semantics remain reserved for a later authorized stage (Stage 04 architecture as directed).
 
 ### Stage 03 — Reading, editing, export and offline
 
@@ -102,10 +101,10 @@ Tracked from the Stage 00 audit for dedicated treatment:
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Reading / editing / source modes  | Already available (WYSIWYG Muya, CodeMirror source mode, reading mode)                                       |
 | Syntax highlighting               | Already available via Prism (lazy-loaded grammars) and CodeMirror modes                                      |
-| Line numbers on code blocks       | Available as an option; on by default since Stage 01                                                         |
+| Line numbers on code blocks       | Available as an option; on by default since Stage 01; optimized in Stage 02                                  |
 | Copy individual code block        | Already available on code blocks with feedback                                                               |
 | Copy whole document Markdown      | Added in Stage 01 (top bar)                                                                                  |
-| Automatic language detection      | Not available (language comes from the info string)                                                          |
+| Automatic language detection      | Added in Stage 02 for unlabeled fenced blocks (offline heuristics, visible-only, cached)                     |
 | Themes / skins                    | 33 built-in themes, paired Prism themes, `customCss` preference                                              |
 | Independent code colors           | Partial (Prism theme files and custom CSS; no dedicated preference)                                          |
 | Error/warning/success/log visuals | Partial (GitHub Alerts extension, opt-in); no log-level rendering                                            |

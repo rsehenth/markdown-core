@@ -78,11 +78,11 @@ const record = (event: KeyboardEvent): void => {
   max-width: 100%;
   height: 36px;
   padding: 6px 10px;
-  border: 1px solid var(--themeColor);
+  border: 1px solid var(--mc-ui-accent, var(--themeColor));
   border-radius: 6px;
   background: transparent;
   color: var(--editorColor);
-  outline: 1px solid var(--themeColor);
+  outline: 1px solid var(--mc-ui-accent, var(--themeColor));
   font: inherit;
   text-align: right;
 }

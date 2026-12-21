@@ -315,7 +315,7 @@ const handleClick = (data: { slug?: unknown }): void => {
    `.el-tree--highlight-current`, so overriding it needs that class too. */
 .side-bar-toc .el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
   background-color: var(--sideBarItemHoverBgColor);
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 
 .side-bar-toc > li {
@@ -352,7 +352,6 @@ const handleClick = (data: { slug?: unknown }): void => {
 }
 
 .side-bar-toc .el-tree-node__label del {
-  opacity: 0.65;
   text-decoration: line-through;
 }
 

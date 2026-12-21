@@ -88,6 +88,9 @@ export const ru = {
         // Code block
         'Copy content': 'Копировать',
         'Input Language Identifier...': 'Язык кода...',
+        'Auto': 'Auto',
+        'Plain Text': 'Обычный текст',
+        'Detected language. Click to set manually.': 'Определён язык. Нажмите, чтобы задать вручную.',
         // emojiPicker
         'Smileys & Emotion': 'Смайлы и эмоции',
         'People & Body': 'Люди и тело',

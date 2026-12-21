@@ -22,11 +22,9 @@ const openHelp = (): void => {
 .pref-help-link {
   flex-shrink: 0;
   color: var(--iconColor);
-  opacity: 0.7;
 }
 .pref-help-link:hover,
 .pref-help-link:focus-visible {
-  color: var(--themeColor);
-  opacity: 1;
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 </style>

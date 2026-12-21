@@ -14,8 +14,8 @@
   --selectionColor: rgba(76, 86, 106, 0.6);
   --editorColor: #d8dee9;
   --editorColor80: rgba(216, 222, 233, 0.8);
-  --editorColor60: rgba(216, 222, 233, 0.6);
-  --editorColor50: rgba(216, 222, 233, 0.5);
+  --editorColor60: rgb(150, 156, 167);
+  --editorColor50: rgb(150, 156, 165);
   --editorColor40: rgba(216, 222, 233, 0.4);
   --editorColor30: rgba(216, 222, 233, 0.3);
   --editorColor10: rgba(216, 222, 233, 0.1);
@@ -29,9 +29,9 @@
   --footnoteBgColor: rgba(59, 66, 82, 0.3);
   --inputBgColor: #292e39;
 
-  --focusColor: var(--themeColor);
+  --focusColor: var(--mc-ui-accent, var(--themeColor));
 
-  --buttonFontColor: rgba(216, 222, 233, 0.6);
+  --buttonFontColor: rgb(183, 188, 197);
   --buttonBgColor: #3b4252;
   --buttonBorder: 1px solid rgba(0, 0, 0, 0.2);
   --buttonShadow: none;
@@ -50,7 +50,7 @@
   --buttonPrimaryBgColorHover: #8fbcbb;
   --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
   --buttonPrimaryFontColorActive: var(--buttonPrimaryFontColor);
-  --buttonPrimaryBgColorActive: #5e81ac;
+  --buttonPrimaryBgColorActive: rgb(130, 158, 191);
   --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
   --buttonPrimaryFocusBorder: none;
   --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(24, 26, 31, 0.5), 0 0 0 1px var(--themeColor);
@@ -74,7 +74,7 @@
   --sideBarColor: rgba(216, 222, 233, 0.6);
   --sideBarIconColor: var(--iconColor);
   --sideBarTitleColor: rgba(216, 222, 233, 0.8);
-  --sideBarTextColor: rgba(216, 222, 233, 0.4);
+  --sideBarTextColor: rgb(147, 152, 160);
   --sideBarBgColor: #2b313c;
   --sideBarItemHoverBgColor: rgba(216, 222, 233, 0.03);
   --itemBgColor: #3b4252;
@@ -129,6 +129,9 @@
   --em-color: var(--emColor);
   --list-marker-color: var(--listMarkerColor);
   --hr-color: var(--hrColor);
+  --mc-line-number-color: rgb(170, 174, 182);
+  --mc-ui-accent: rgb(129, 161, 193);
+  --mc-accent-strong: rgb(97, 121, 146);
 }
 
 ::-webkit-scrollbar {

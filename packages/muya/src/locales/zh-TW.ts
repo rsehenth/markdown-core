@@ -88,6 +88,9 @@ export const zhTW = {
         // Code block
         'Copy content': '複製內容',
         'Input Language Identifier...': '輸入程式語言識別碼...',
+        'Auto': '自動',
+        'Plain Text': '純文字',
+        'Detected language. Click to set manually.': '已偵測到語言。點擊即可手動設定。',
         // emojiPicker
         'Smileys & Emotion': '笑臉 & 情緒',
         'People & Body': '人物 & 身體',

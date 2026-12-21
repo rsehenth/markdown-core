@@ -83,6 +83,9 @@ export const nl = {
         // Code block
         'Copy content': 'Inhoud kopiëren',
         'Input Language Identifier...': 'Voer taalidentificatie in...',
+        'Auto': 'Auto',
+        'Plain Text': 'Platte tekst',
+        'Detected language. Click to set manually.': 'Gedetecteerde taal. Klik om handmatig in te stellen.',
         // emojiPicker
         'Smileys & Emotion': 'Smileys & Emotie',
         'People & Body': 'Mensen & Lichaam',

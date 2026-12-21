@@ -88,7 +88,7 @@ const open = (url: string): void => { window.electron.shell.openExternal(url) }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
   font: inherit;
 }
 </style>

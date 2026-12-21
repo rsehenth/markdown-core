@@ -533,7 +533,8 @@
         "title": "Blok kodu",
         "fontSize": "Rozmiar czcionki bloku kodu",
         "showLineNumbers": "Pokaż numery linii",
-        "removeEmptyLines": "Usuń puste linie"
+        "removeEmptyLines": "Usuń puste linie",
+        "autoDetectLanguage": "Automatycznie wykrywaj język bloków kodu bez zadeklarowanego języka"
       },
       "writingBehavior": {
         "title": "Preferencje pisania",

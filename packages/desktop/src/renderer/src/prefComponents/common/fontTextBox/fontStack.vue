@@ -121,10 +121,10 @@ const addFont = (font: string): void => {
   --el-fill-color-blank: transparent;
   --el-fill-color-light: var(--editorColor04);
   --el-border-color: var(--editorColor10);
-  --el-border-color-hover: var(--editorColor30);
+  --el-border-color-hover: var(--editorColor50);
   --el-text-color-regular: var(--editorColor);
-  --el-text-color-placeholder: var(--editorColor30);
-  --el-color-primary: var(--themeColor);
+  --el-text-color-placeholder: var(--editorColor50);
+  --el-color-primary: var(--mc-ui-accent, var(--themeColor));
 }
 .font-stack :deep(.el-tag) {
   --el-tag-bg-color: var(--editorColor04);
@@ -135,7 +135,7 @@ const addFont = (font: string): void => {
   display: none;
 }
 .font-stack-placeholder {
-  color: var(--editorColor30);
+  color: var(--editorColor50);
   font-size: 14px;
 }
 .font-stack :deep(.el-input-tag__suffix .el-button) {
@@ -173,10 +173,10 @@ const addFont = (font: string): void => {
   --el-fill-color-blank: transparent;
   --el-input-bg-color: transparent;
   --el-border-color: var(--editorColor10);
-  --el-border-color-hover: var(--editorColor30);
+  --el-border-color-hover: var(--editorColor50);
   --el-text-color-regular: var(--editorColor);
-  --el-text-color-placeholder: var(--editorColor30);
-  --el-color-primary: var(--themeColor);
+  --el-text-color-placeholder: var(--editorColor50);
+  --el-color-primary: var(--mc-ui-accent, var(--themeColor));
 }
 .font-stack-picker input.el-input__inner {
   background: transparent;

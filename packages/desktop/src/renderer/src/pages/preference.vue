@@ -151,7 +151,7 @@ onMounted(() => {
   outline-offset: 5px;
 }
 @keyframes preference-location {
-  from { outline: 2px solid var(--themeColor); }
+  from { outline: 2px solid var(--mc-ui-accent, var(--themeColor)); }
   to { outline: 2px solid transparent; }
 }
 @media (prefers-reduced-motion: reduce) {

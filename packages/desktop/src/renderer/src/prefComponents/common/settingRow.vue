@@ -88,8 +88,8 @@ const notesId = `preference-note-${useId()}`
   --el-input-bg-color: transparent;
   --el-border-color: var(--editorColor10);
   --el-text-color-regular: var(--editorColor);
-  --el-text-color-placeholder: var(--editorColor30);
-  --el-color-primary: var(--themeColor);
+  --el-text-color-placeholder: var(--editorColor50);
+  --el-color-primary: var(--mc-ui-accent, var(--themeColor));
 }
 .pref-setting-row input.el-input__inner {
   background: transparent;

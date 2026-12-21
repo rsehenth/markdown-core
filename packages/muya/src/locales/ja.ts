@@ -88,6 +88,9 @@ export const ja = {
         // Code block
         'Copy content': '内容をコピーする',
         'Input Language Identifier...': 'プログラム言語IDを入力する...',
+        'Auto': 'Auto',
+        'Plain Text': 'プレーンテキスト',
+        'Detected language. Click to set manually.': '検出された言語です。クリックして手動で設定します。',
         // emojiPicker
         'Smileys & Emotion': '笑顔 & 気持ち',
         'People & Body': '人物 & 体',

@@ -88,6 +88,9 @@ export const tr = {
         // Code block
         'Copy content': 'İçeriği kopyala',
         'Input Language Identifier...': 'Dil Tanımlayıcısını girin...',
+        'Auto': 'Auto',
+        'Plain Text': 'Düz Metin',
+        'Detected language. Click to set manually.': 'Algılanan dil. El ile ayarlamak için tıklayın.',
         // emojiPicker
         'Smileys & Emotion': 'Suratlar ve Duygular',
         'People & Body': 'İnsanlar ve Beden',

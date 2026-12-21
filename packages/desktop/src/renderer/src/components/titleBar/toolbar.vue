@@ -341,7 +341,7 @@ onBeforeUnmount(() => {
   opacity: 0.4;
 }
 .tool-button.success {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 .mode-switcher {
   display: inline-flex;
@@ -395,7 +395,7 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 .toolbar-theme-menu .el-dropdown-menu__item.current {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
   font-weight: 600;
 }
 </style>

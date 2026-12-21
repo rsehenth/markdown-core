@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
     text-align: center;
   }
   &.active {
-    border: 1px dashed var(--themeColor);
+    border: 1px dashed var(--mc-ui-accent, var(--themeColor));
     background-color: var(--itemBgColor);
   }
 }

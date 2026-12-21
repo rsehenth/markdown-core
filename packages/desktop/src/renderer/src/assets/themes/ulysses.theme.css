@@ -12,10 +12,10 @@
 
   --highlightColor: rgba(12, 139, 186, 0.4);
   --selectionColor: rgba(0, 0, 0, 0.1);
-  --editorColor: rgba(101, 101, 101, 0.7);
-  --editorColor80: rgba(101, 101, 101, 0.8);
-  --editorColor60: rgba(101, 101, 101, 0.6);
-  --editorColor50: rgba(101, 101, 101, 0.5);
+  --editorColor: rgb(111, 111, 111);
+  --editorColor80: rgb(111, 111, 111);
+  --editorColor60: rgb(111, 111, 111);
+  --editorColor50: rgb(111, 111, 111);
   --editorColor40: rgba(101, 101, 101, 0.4);
   --editorColor30: rgba(101, 101, 101, 0.3);
   --editorColor10: rgba(101, 101, 101, 0.1);
@@ -28,7 +28,7 @@
   --codeBlockColor: #656565;
   --footnoteBgColor: rgba(0, 0, 0, 0.03);
   --inputBgColor: rgba(0, 0, 0, 0.06);
-  --focusColor: var(--themeColor);
+  --focusColor: var(--mc-ui-accent, var(--themeColor));
 
   --buttonFontColor: var(--editorColor);
   --buttonBgColor: #ffffff;
@@ -43,7 +43,7 @@
   --buttonFocusBorder: 1px solid var(--themeColor);
 
   --buttonPrimaryFontColor: #ffffff;
-  --buttonPrimaryBgColor: var(--themeColor);
+  --buttonPrimaryBgColor: rgb(11, 127, 171);
   --buttonPrimaryBorder: none;
   --buttonPrimaryShadow: 0 0 8px 0 rgba(0, 0, 0, 0.1);
   --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
@@ -71,15 +71,15 @@
   --emColor: #1a9f7f;
   --listMarkerColor: rgb(12, 139, 186);
 
-  --sideBarColor: rgba(101, 101, 101, 0.6);
+  --sideBarColor: rgb(112, 112, 112);
   --sideBarIconColor: var(--iconColor);
   --sideBarTitleColor: rgba(101, 101, 101, 1);
-  --sideBarTextColor: rgba(101, 101, 101, 0.4);
+  --sideBarTextColor: rgb(112, 112, 112);
   --sideBarBgColor: rgba(245, 245, 245, 0.95);
   --sideBarItemHoverBgColor: rgba(101, 101, 101, 0.03);
   --itemBgColor: rgba(245, 245, 245, 0.6);
 
-  --floatFontColor: rgba(101, 101, 101, 0.7);
+  --floatFontColor: rgb(118, 118, 118);
   --floatBgColor: #ffffff;
   --floatHoverColor: rgba(101, 101, 101, 0.04);
   --floatBorderColor: rgba(0, 0, 0, 0.03);
@@ -128,6 +128,9 @@
   --em-color: var(--emColor);
   --list-marker-color: var(--listMarkerColor);
   --hr-color: var(--hrColor);
+  --mc-line-number-color: rgb(105, 108, 109);
+  --mc-ui-accent: rgb(10, 119, 160);
+  --mc-accent-strong: rgb(11, 127, 171);
 }
 
 .editor-tabs {

@@ -134,6 +134,6 @@ onBeforeUnmount(() => {
   transition: all 0.3s ease-in-out;
 }
 .search-wrapper svg:hover {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 </style>

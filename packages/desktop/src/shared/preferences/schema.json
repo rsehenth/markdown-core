@@ -138,6 +138,11 @@
     "type": "boolean",
     "default": true
   },
+  "codeBlockLanguageDetection": {
+    "description": "Editor--Automatically detect the language of unlabeled code blocks",
+    "type": "boolean",
+    "default": true
+  },
   "sourceCodeLineNumbers": {
     "description": "Editor--Show line numbers in source code mode",
     "type": "boolean",

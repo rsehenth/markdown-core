@@ -15,8 +15,8 @@
   --selectionColor: #67769660;
   --editorColor: #9da5b4;
   --editorColor80: #9da5b4;
-  --editorColor60: rgba(157, 165, 180, 0.6);
-  --editorColor50: rgba(157, 165, 180, 0.5);
+  --editorColor60: rgb(141, 147, 156);
+  --editorColor50: rgb(142, 147, 155);
   --editorColor40: rgba(157, 165, 180, 0.4);
   --editorColor30: rgba(157, 165, 180, 0.3);
   --editorColor10: rgba(157, 165, 180, 0.1);
@@ -31,7 +31,7 @@
   --inputBgColor: rgba(0, 0, 0, 0.1);
   --focusColor: #568af2;
 
-  --buttonFontColor: #9da5b4;
+  --buttonFontColor: #a3abb9;
   --buttonBgColor: linear-gradient(#3a3f4b, #353b45);
   --buttonBorder: 1px solid #181a1f;
   --buttonShadow: none;
@@ -44,11 +44,11 @@
   --buttonFocusBorder: 1px solid #568af2;
 
   --buttonPrimaryFontColor: #ffffff;
-  --buttonPrimaryBgColor: linear-gradient(#557ecf, #4d78cc);
+  --buttonPrimaryBgColor: linear-gradient(#4f74bf, #4b74c6);
   --buttonPrimaryBorder: 1px solid #181a1f;
   --buttonPrimaryShadow: none;
   --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
-  --buttonPrimaryBgColorHover: linear-gradient(#6187d2, #5981d0);
+  --buttonPrimaryBgColorHover: linear-gradient(#5475b7, #5075bc);
   --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
   --buttonPrimaryFontColorActive: var(--buttonPrimaryFontColor);
   --buttonPrimaryBgColorActive: #3d6bc8;
@@ -130,6 +130,9 @@
   --em-color: var(--emColor);
   --list-marker-color: var(--listMarkerColor);
   --hr-color: var(--hrColor);
+  --mc-line-number-color: rgb(166, 170, 176);
+  --mc-ui-accent: rgb(111, 146, 214);
+  --mc-accent-strong: rgb(75, 117, 198);
 }
 
 ::-webkit-scrollbar,

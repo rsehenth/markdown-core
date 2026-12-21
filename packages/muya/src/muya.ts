@@ -39,9 +39,11 @@ import { isAnyListState, isAtxHeadingState, isCodeBlockState, isSetextHeadingSta
 import { ChangeSource } from './types';
 import { Ui } from './ui/ui';
 import { deepClone } from './utils';
+import { LineNumberLayoutManager } from './utils/codeBlockLineNumbers';
 import { getBlock } from './utils/dom';
 import { GITHUB_ALERT_TYPES, githubAlertBlockType, githubAlertMarker } from './utils/githubAlerts';
 import { imageToMarkdown } from './utils/image';
+import { CodeLanguageDetectionScheduler } from './utils/languageDetection/scheduler';
 import { toListDelimiter } from './utils/listMarker';
 import './assets/styles/blockSyntax.css';
 import './assets/styles/index.css';
@@ -161,6 +163,8 @@ export class Muya {
     public editor: Editor;
     public ui: Ui;
     public i18n: I18n;
+    public lineNumberLayout: LineNumberLayoutManager;
+    public codeLanguageDetection: CodeLanguageDetectionScheduler;
 
     private _uiPlugins: Record<string, unknown> = {};
     private _documentUpdateDepth = 0;
@@ -209,6 +213,8 @@ export class Muya {
         this.options = Object.assign({}, MUYA_DEFAULT_OPTIONS, options ?? {});
         this.eventCenter = new EventCenter();
         this.domNode = getContainer(element, this.options);
+        this.lineNumberLayout = new LineNumberLayoutManager();
+        this.codeLanguageDetection = new CodeLanguageDetectionScheduler();
         this.editor = new Editor(this);
         this.ui = new Ui(this);
         this.i18n = new I18n(this, this.options.locale);
@@ -443,8 +449,13 @@ export class Muya {
         }
 
         applyAppearance(this.domNode, options);
-        if (!forceRender)
+        if (!forceRender) {
+            if ('wrapCodeBlocks' in options)
+                this._refreshCodeBlockLineNumbers();
+            if ('codeBlockLanguageDetection' in options)
+                this._syncCodeBlockLanguageDetection(!!this.options.codeBlockLanguageDetection);
             return;
+        }
 
         if (reparse) {
             const { jsonState } = this.editor;
@@ -452,6 +463,26 @@ export class Muya {
         }
 
         this._forceRender();
+    }
+
+    private _refreshCodeBlockLineNumbers() {
+        this.editor.scrollPage?.breadthFirstTraverse((node) => {
+            if (node.isContent() && node.blockName === 'codeblock.content') {
+                const content = node as typeof node & { refreshLineNumbers?: () => void };
+                content.refreshLineNumbers?.();
+            }
+        });
+    }
+
+    private _syncCodeBlockLanguageDetection(enabled: boolean) {
+        this.editor.scrollPage?.breadthFirstTraverse((node) => {
+            if (node.isParent() && node.blockName === 'code-block') {
+                const block = node as typeof node & { setDetectionEnabled?: (enabled: boolean) => void };
+                block.setDetectionEnabled?.(enabled);
+            }
+        });
+        if (!enabled)
+            this.codeLanguageDetection.reset();
     }
 
     private _prepareDocumentRebuild() {
@@ -1603,6 +1634,8 @@ export class Muya {
     }
 
     destroy() {
+        this.lineNumberLayout.destroy();
+        this.codeLanguageDetection.destroy();
         this.editor.inlineEngine.dispose();
         this.editor.textDrag?.destroy();
         this.editor.selection.cancel();

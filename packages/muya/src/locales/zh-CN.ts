@@ -88,6 +88,9 @@ export const zhCN = {
         // Code block
         'Copy content': '复制内容',
         'Input Language Identifier...': '输入程序语言标识...',
+        'Auto': '自动',
+        'Plain Text': '纯文本',
+        'Detected language. Click to set manually.': '已检测到语言。点击可手动设置。',
         // emojiPicker
         'Smileys & Emotion': '笑脸 & 情绪',
         'People & Body': '人物 & 身体',

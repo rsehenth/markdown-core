@@ -87,6 +87,8 @@ export class ScrollPage extends Parent {
     updateState(state: TState[]) {
         const { muya } = this;
         muya.ui.hideAllFloatTools();
+        muya.lineNumberLayout.reset();
+        muya.codeLanguageDetection.reset();
         this.empty();
         this.append(
             ...state.map((block) => {

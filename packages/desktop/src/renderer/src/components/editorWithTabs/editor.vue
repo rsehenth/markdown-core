@@ -207,6 +207,7 @@ const {
   codeFontSize,
   codeFontFamily,
   codeBlockLineNumbers,
+  codeBlockLanguageDetection,
   trimUnnecessaryCodeBlockEmptyLines,
   editorFontFamily,
   hideQuickInsertHint,
@@ -670,6 +671,12 @@ watch(codeFontSize, (value, oldValue) => {
 watch(codeBlockLineNumbers, (value, oldValue) => {
   if (value !== oldValue && editor.value) {
     editor.value.setOptions({ codeBlockLineNumbers: value }, true)
+  }
+})
+
+watch(codeBlockLanguageDetection, (value, oldValue) => {
+  if (value !== oldValue && editor.value) {
+    editor.value.setOptions({ codeBlockLanguageDetection: value })
   }
 })
 
@@ -1765,6 +1772,7 @@ onMounted(() => {
     codeFontFamily: resolveCodeFont(codeFontFamily.value),
     wrapCodeBlocks: wrapCodeBlocks.value,
     codeBlockLineNumbers: codeBlockLineNumbers.value,
+    codeBlockLanguageDetection: codeBlockLanguageDetection.value,
     listIndentation: listIndentation.value,
     frontmatterType: frontmatterType.value,
     cjkEmphasis: cjkEmphasis.value,
@@ -2194,31 +2202,7 @@ onBeforeUnmount(() => {
   margin-top: 1.8em;
 }
 
-/* Code blocks with a declared language keep it visible in a header strip. */
-.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) {
-  padding-top: 2.8em;
-}
-.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty))::before {
-  content: '';
-  position: absolute;
-  top: 2.2em;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--editorColor10);
-}
-.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) .mu-language-input {
-  top: 0.55em;
-  left: 1.2em;
-  z-index: 1;
-  opacity: 0.75;
-}
-.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) .mu-line-numbers-rows {
-  top: 2.8em;
-}
-.editor-component .mu-fenced-code:has(.mu-language-input:not(:empty)) .mu-code-copy {
-  top: 0.35em;
-  opacity: 0.6;
-}
+/* Code block header styles live in the Muya stylesheet so every host matches. */
 
 .editor-component .mu-container {
   padding-top: 20px;

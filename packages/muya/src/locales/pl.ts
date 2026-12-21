@@ -88,6 +88,9 @@ export const pl = {
         // Code block
         'Copy content': 'Kopiuj zawartość',
         'Input Language Identifier...': 'Wpisz identyfikator języka…',
+        'Auto': 'Auto',
+        'Plain Text': 'Zwykły tekst',
+        'Detected language. Click to set manually.': 'Wykryto język. Kliknij, aby ustawić go ręcznie.',
         // emojiPicker
         'Smileys & Emotion': 'Buźki i emocje',
         'People & Body': 'Ludzie i ciało',

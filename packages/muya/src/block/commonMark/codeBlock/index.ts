@@ -1,9 +1,12 @@
 import type { Muya } from '../../../muya';
 import type { ICodeBlockState } from '../../../state/types';
+import type Content from '../../base/content';
 import type { TBlockPath } from '../../types';
 import diff from 'fast-diff';
+import { ChangeSource } from '../../../types';
 import { diffToTextOp, firstWordOfInfo } from '../../../utils';
 import { operateClassName } from '../../../utils/dom';
+import { labelForLanguage } from '../../../utils/languageDetection';
 import logger from '../../../utils/logger';
 import { loadedLanguages, loadLanguage, transformAliasToOrigin } from '../../../utils/prism';
 import Parent from '../../base/parent';
@@ -26,9 +29,11 @@ class CodeBlock extends Parent {
     static override blockName = 'code-block';
 
     // The grammar the content was last rendered with, so a language change that
-    // does not change the rendering skips the rebuild. Undefined until the
-    // first render, which therefore always happens.
+    // does not change the rendering skips the rebuild.
     private _renderedGrammar: string | undefined;
+    private _detectedLanguage: string | null = null;
+    private _languageLabel: HTMLElement | null = null;
+    private _lastContentTextForDetection: string | null = null;
 
     static create(muya: Muya, state: ICodeBlockState) {
         const codeBlock = new CodeBlock(muya, state);
@@ -50,11 +55,13 @@ class CodeBlock extends Parent {
         const lnWrapper = (code as { lineNumbersWrapper?: HTMLElement | null }).lineNumbersWrapper;
         if (lnWrapper) {
             codeBlock.domNode!.appendChild(lnWrapper);
-            // Seed gutters after attachment: unknown or absent languages never trigger a language-load render.
-            requestAnimationFrame(() => {
-                codeBlock.lastContentInDescendant()?.update();
-            });
+            // Seed the gutter from the initial text; no second Prism pass is needed.
+            const content = code.lastContentInDescendant() as (Content & { refreshLineNumbers?: () => void }) | null;
+            content?.refreshLineNumbers?.();
         }
+
+        codeBlock._updateLanguageHeader();
+        codeBlock.onContentChanged(codeBlock.getDetectionText(), true);
 
         if (lang) {
             requestAnimationFrame(() => {
@@ -65,6 +72,132 @@ class CodeBlock extends Parent {
         return codeBlock;
     }
 
+    get detectedLanguage(): string | null {
+        return this._detectedLanguage;
+    }
+
+    get displayLanguage(): string {
+        const explicit = firstWordOfInfo(this.meta.lang ?? '');
+        return explicit || this._detectedLanguage || '';
+    }
+
+    getDetectionText(): string {
+        return this.lastContentInDescendant()?.text ?? '';
+    }
+
+    isDetectionEligible(): boolean {
+        return !this.meta.lang
+            && !!this.muya.options.codeBlockLanguageDetection
+            && this.getDetectionText().length > 0;
+    }
+
+    onContentChanged(text: string, immediate = false): void {
+        if (this.meta.lang)
+            return;
+        if (this._lastContentTextForDetection === text)
+            return;
+        this._lastContentTextForDetection = text;
+        if (this.muya.options.codeBlockLanguageDetection)
+            this.muya.codeLanguageDetection.schedule(this, immediate ? 0 : 250);
+    }
+
+    scheduleDetection(delay = 0): void {
+        if (this.muya.options.codeBlockLanguageDetection && !this.meta.lang)
+            this.muya.codeLanguageDetection.schedule(this, delay);
+    }
+
+    applyDetectedLanguage(detection: { language: string | null }): void {
+        if (this.meta.lang)
+            return;
+        if (detection.language === this._detectedLanguage)
+            return;
+        this._detectedLanguage = detection.language;
+        this._updateLanguageHeader();
+        this._renderLanguage();
+    }
+
+    setDetectionEnabled(enabled: boolean): void {
+        if (!enabled) {
+            this.muya.codeLanguageDetection?.unwatch(this);
+            if (this._detectedLanguage !== null) {
+                this._detectedLanguage = null;
+                this._updateLanguageHeader();
+                this._renderLanguage();
+            }
+            else {
+                this._updateLanguageHeader();
+            }
+            return;
+        }
+        this._updateLanguageHeader();
+        if (!this.meta.lang)
+            this.scheduleDetection(0);
+    }
+
+    private _ensureLanguageLabel(): HTMLElement {
+        if (this._languageLabel)
+            return this._languageLabel;
+        const label = document.createElement('span');
+        label.className = 'mu-code-language-label mu-code-language-auto';
+        label.setAttribute('contenteditable', 'false');
+        label.setAttribute('role', 'button');
+        label.setAttribute('tabindex', '0');
+        label.addEventListener('mousedown', event => event.preventDefault());
+        label.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            this._activateLanguageInput();
+        });
+        label.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                this._activateLanguageInput();
+            }
+        });
+        this.domNode!.appendChild(label);
+        this._languageLabel = label;
+        return label;
+    }
+
+    private _activateLanguageInput() {
+        const input = this.firstContentInDescendant();
+        if (!input || input.blockName !== 'language-input')
+            return;
+        const offset = input.text.length;
+        input.setCursor(offset, offset, true);
+    }
+
+    private _updateLanguageHeader() {
+        const pre = this.domNode;
+        if (!pre)
+            return;
+        const isFenced = this.meta.type === 'fenced';
+        const explicit = firstWordOfInfo(this.meta.lang ?? '');
+        const detected = this._detectedLanguage;
+        const { i18n } = this.muya;
+
+        pre.classList.toggle('mu-has-code-header', isFenced && (!!explicit || !!detected));
+        if (explicit || !isFenced || !detected) {
+            pre.classList.remove('mu-auto-language');
+            delete pre.dataset.detectedLanguage;
+            this._languageLabel?.remove();
+            this._languageLabel = null;
+            return;
+        }
+
+        pre.classList.add('mu-auto-language');
+        pre.dataset.detectedLanguage = detected;
+        const label = this._ensureLanguageLabel();
+        const tip = i18n.t('Detected language. Click to set manually.');
+        label.className = 'mu-code-language-label mu-code-language-auto';
+        label.setAttribute('role', 'button');
+        label.setAttribute('tabindex', '0');
+        label.setAttribute('aria-label', `${labelForLanguage(detected)}. ${tip}`);
+        label.title = tip;
+        label.textContent = `${labelForLanguage(detected)} · ${i18n.t('Auto')}`;
+    }
+
     get lang() {
         return this.meta.lang;
     }
@@ -73,6 +206,13 @@ class CodeBlock extends Parent {
         if (!this.muya.canMutate)
             return;
         this.meta.lang = value;
+        if (value) {
+            this._detectedLanguage = null;
+            this.muya.codeLanguageDetection?.unwatch(this);
+        }
+        else {
+            this._lastContentTextForDetection = null;
+        }
 
         if (this.meta.type !== 'fenced') {
             this.meta.type = 'fenced';
@@ -91,35 +231,60 @@ class CodeBlock extends Parent {
             operateClassName(this.domNode!, 'add', 'mu-fenced-code');
         }
 
+        this._updateLanguageHeader();
         this._renderLanguage();
+        if (!value)
+            this.scheduleDetection(0);
     }
 
     private _renderLanguage() {
         // Rerender only when the displayed grammar changes, including to plain text (#5515).
         // Load status cannot detect this; every unknown language prefix should not rebuild the DOM.
         const rerenderIfGrammarChanged = () => {
-            const grammar = renderedGrammarFor(this.meta.lang ?? '');
+            const grammar = renderedGrammarFor(this.displayLanguage);
             if (grammar === this._renderedGrammar)
                 return;
-
-            this._renderedGrammar = grammar;
-            this.lastContentInDescendant()?.update();
+            this._rerenderForGrammar(grammar);
         };
 
-        // The full info string may include attributes; Prism uses only its first word.
-        const language = firstWordOfInfo(this.meta.lang ?? '');
+        const language = this.displayLanguage;
         if (!language) {
             rerenderIfGrammarChanged();
 
             return;
         }
 
-        loadLanguage(language)
+        const loadKey = transformAliasToOrigin([language])[0] ?? language;
+        loadLanguage(loadKey)
             .then(rerenderIfGrammarChanged)
             .catch((err) => {
                 debug.warn(err);
                 rerenderIfGrammarChanged();
             });
+    }
+
+    private _rerenderForGrammar(grammar: string) {
+        const content = this.lastContentInDescendant();
+        if (!content) {
+            this._renderedGrammar = grammar;
+            return;
+        }
+        // Automatic language changes can land while the caret is inside the block.
+        const selectionState = this.muya.editor.activeContentBlock === content
+            ? this.muya.getSelectionState()
+            : null;
+        this._renderedGrammar = grammar;
+        content.update();
+        if (selectionState)
+            this.muya.setSelection(selectionState);
+    }
+
+    override remove(source: ChangeSource = ChangeSource.User) {
+        this.muya.codeLanguageDetection?.unwatch(this);
+        const content = this.lastContentInDescendant()?.domNode;
+        if (content)
+            this.muya.lineNumberLayout.unobserve(content);
+        return super.remove(source);
     }
 
     override get path(): TBlockPath {
@@ -139,6 +304,7 @@ class CodeBlock extends Parent {
         if (muya.options.codeBlockLineNumbers)
             this.classList.push('mu-line-numbers');
         this.createDomNode();
+        this._renderedGrammar = renderedGrammarFor(meta.lang ?? '');
     }
 
     queryBlock(path: TBlockPath) {

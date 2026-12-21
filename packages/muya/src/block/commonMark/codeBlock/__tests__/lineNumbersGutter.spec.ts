@@ -54,50 +54,55 @@ describe('code-block line-numbers gutter', () => {
             expect(wrapper.getAttribute('aria-hidden')).toBe('true');
         });
 
-        it('fills the wrapper with one span per visible row after the rAF flush', async () => {
+        it('renders one text node with a line number per visible row', async () => {
             const muya = bootMuya(THREE_LINE_FENCE, { codeBlockLineNumbers: true });
             const wrapper = muya.domNode.querySelector<HTMLElement>('.mu-line-numbers-rows')!;
             await nextFrame();
             await nextFrame();
-            expect(wrapper.childElementCount).toBe(3);
-            expect(wrapper.querySelectorAll('span').length).toBe(3);
+            expect(wrapper.childElementCount).toBe(1);
+            expect(wrapper.querySelector('.mu-line-numbers-text')!.textContent).toBe('1\n2\n3');
         });
 
-        it('renders one span per line for a single-line block', async () => {
+        it('renders one line number for a single-line block', async () => {
             const muya = bootMuya('```js\nsolo\n```\n', { codeBlockLineNumbers: true });
             const wrapper = muya.domNode.querySelector<HTMLElement>('.mu-line-numbers-rows')!;
             await nextFrame();
             await nextFrame();
-            expect(wrapper.childElementCount).toBe(1);
+            expect(wrapper.querySelector('.mu-line-numbers-text')!.textContent).toBe('1');
         });
 
-        // The lazy fill only runs from CodeBlockContent.update(). During the
-        // initial tree build that fires once per code-block via the
-        // language-load callback — but a fenced block with no info string, an
-        // unknown language, or an indented block never loads a language, so the
-        // gutter must be seeded on first render independent of the language.
-        it('fills spans on first render for a fenced block with no language', async () => {
-            const muya = bootMuya('```\nconst a = 1\nconst b = 2\nconst c = 3\n```\n', { codeBlockLineNumbers: true });
+        it('fills line numbers on first render for a fenced block with no language', async () => {
+            const muya = bootMuya('```\nconst a = 1\nconst b = 2\nconst c = 3\n```\n', { codeBlockLineNumbers: true, codeBlockLanguageDetection: false });
             const wrapper = muya.domNode.querySelector<HTMLElement>('.mu-line-numbers-rows')!;
             await nextFrame();
             await nextFrame();
-            expect(wrapper.childElementCount).toBe(3);
+            expect(wrapper.querySelector('.mu-line-numbers-text')!.textContent).toBe('1\n2\n3');
         });
 
-        it('fills spans on first render for an unknown language', async () => {
+        it('fills line numbers on first render for an unknown language', async () => {
             const muya = bootMuya('```not-a-real-language\none\ntwo\n```\n', { codeBlockLineNumbers: true });
             const wrapper = muya.domNode.querySelector<HTMLElement>('.mu-line-numbers-rows')!;
             await nextFrame();
             await nextFrame();
-            expect(wrapper.childElementCount).toBe(2);
+            expect(wrapper.querySelector('.mu-line-numbers-text')!.textContent).toBe('1\n2');
         });
 
-        it('fills spans on first render for an indented code block', async () => {
+        it('fills line numbers on first render for an indented code block', async () => {
             const muya = bootMuya('    const a = 1\n    const b = 2\n', { codeBlockLineNumbers: true });
             const wrapper = muya.domNode.querySelector<HTMLElement>('.mu-line-numbers-rows')!;
             await nextFrame();
             await nextFrame();
-            expect(wrapper.childElementCount).toBe(2);
+            expect(wrapper.querySelector('.mu-line-numbers-text')!.textContent).toBe('1\n2');
+        });
+
+        it('uses per-line spans only when wrapping is enabled', async () => {
+            const muya = bootMuya(THREE_LINE_FENCE, { codeBlockLineNumbers: true, wrapCodeBlocks: true });
+            const wrapper = muya.domNode.querySelector<HTMLElement>('.mu-line-numbers-rows')!;
+            await nextFrame();
+            await nextFrame();
+            expect(wrapper.classList.contains('mu-line-numbers-span-mode')).toBe(true);
+            expect(wrapper.childElementCount).toBe(3);
+            expect(wrapper.querySelectorAll('span').length).toBe(3);
         });
     });
 

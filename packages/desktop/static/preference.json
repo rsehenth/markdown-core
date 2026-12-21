@@ -25,6 +25,7 @@
   "codeFontSize": 14,
   "codeFontFamily": "DejaVu Sans Mono",
   "codeBlockLineNumbers": true,
+  "codeBlockLanguageDetection": true,
   "sourceCodeLineNumbers": true,
   "trimUnnecessaryCodeBlockEmptyLines": true,
   "wrapCodeBlocks": false,

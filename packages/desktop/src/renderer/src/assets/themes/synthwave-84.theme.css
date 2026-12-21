@@ -29,7 +29,7 @@
   --footnoteBgColor: rgba(52, 41, 74, 0.3);
   --inputBgColor: #1e1a29;
 
-  --focusColor: var(--themeColor);
+  --focusColor: var(--mc-ui-accent, var(--themeColor));
 
   --buttonFontColor: rgba(255, 255, 255, 0.6);
   --buttonBgColor: #34294a;
@@ -74,7 +74,7 @@
   --sideBarColor: rgba(255, 255, 255, 0.6);
   --sideBarIconColor: var(--iconColor);
   --sideBarTitleColor: rgba(255, 255, 255, 0.8);
-  --sideBarTextColor: rgba(255, 255, 255, 0.4);
+  --sideBarTextColor: rgb(136, 134, 143);
   --sideBarBgColor: #221e2f;
   --sideBarItemHoverBgColor: rgba(255, 255, 255, 0.03);
   --itemBgColor: #34294a;
@@ -129,6 +129,9 @@
   --em-color: var(--emColor);
   --list-marker-color: var(--listMarkerColor);
   --hr-color: var(--hrColor);
+  --mc-line-number-color: rgb(152, 147, 163);
+  --mc-ui-accent: rgb(255, 126, 219);
+  --mc-accent-strong: rgb(176, 87, 152);
 }
 
 ::-webkit-scrollbar {

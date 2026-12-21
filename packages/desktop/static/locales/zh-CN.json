@@ -533,7 +533,8 @@
         "title": "代码块",
         "fontSize": "代码块字体大小",
         "showLineNumbers": "显示行号",
-        "removeEmptyLines": "删除空行"
+        "removeEmptyLines": "删除空行",
+        "autoDetectLanguage": "自动检测未声明语言的代码块的语言"
       },
       "writingBehavior": {
         "title": "写作偏好",

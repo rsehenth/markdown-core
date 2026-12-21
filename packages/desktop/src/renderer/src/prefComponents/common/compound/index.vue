@@ -40,11 +40,10 @@ defineProps<{
     margin-bottom: 10px;
     & i {
       cursor: pointer;
-      opacity: 0.7;
       color: var(--iconColor);
     }
     & i:hover {
-      color: var(--themeColor);
+      color: var(--mc-ui-accent, var(--themeColor));
     }
   }
 }

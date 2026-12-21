@@ -51,7 +51,7 @@ const dotSize = computed(() => {
   animation: 3s infinite linear;
 }
 .loader span:nth-child(1) {
-  background: var(--themeColor);
+  background: var(--mc-ui-accent, var(--themeColor));
   animation: kiri 1.2s infinite linear;
 }
 .loader span:nth-child(2) {

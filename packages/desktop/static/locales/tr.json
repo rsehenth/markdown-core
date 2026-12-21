@@ -533,7 +533,8 @@
         "title": "Kod Bloğu",
         "fontSize": "Kod bloğu yazı tipi boyutu",
         "showLineNumbers": "Satır numaralarını göster",
-        "removeEmptyLines": "Boş satırları kaldır"
+        "removeEmptyLines": "Boş satırları kaldır",
+        "autoDetectLanguage": "Dili belirtilmemiş kod bloklarının dilini otomatik algıla"
       },
       "writingBehavior": {
         "title": "Yazım tercihleri",

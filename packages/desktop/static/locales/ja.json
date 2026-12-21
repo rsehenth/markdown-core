@@ -533,7 +533,8 @@
         "title": "コードブロック",
         "fontSize": "コードブロックのフォントサイズ",
         "showLineNumbers": "行番号を表示",
-        "removeEmptyLines": "空行を削除"
+        "removeEmptyLines": "空行を削除",
+        "autoDetectLanguage": "言語が宣言されていないコードブロックの言語を自動検出する"
       },
       "writingBehavior": {
         "title": "執筆設定",

@@ -37,7 +37,7 @@ const { t } = useI18n()
 }
 .selected-theme:focus-visible,
 .selected-theme:hover {
-  outline: 2px solid var(--themeColor);
+  outline: 2px solid var(--mc-ui-accent, var(--themeColor));
   outline-offset: 2px;
 }
 .selected-theme-label {

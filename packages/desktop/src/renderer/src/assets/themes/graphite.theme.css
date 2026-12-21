@@ -14,21 +14,21 @@
   --selectionColor: rgba(0, 0, 0, 0.1);
   --editorColor: rgba(43, 48, 50, 0.7);
   --editorColor80: rgba(43, 48, 50, 0.8);
-  --editorColor60: rgba(43, 48, 50, 0.6);
-  --editorColor50: rgba(43, 48, 50, 0.5);
+  --editorColor60: rgb(112, 114, 116);
+  --editorColor50: rgb(112, 114, 115);
   --editorColor40: rgba(43, 48, 50, 0.4);
   --editorColor30: rgba(150, 150, 150, 0.8);
   --editorColor10: rgba(43, 48, 50, 0.1);
   --editorColor04: rgba(43, 48, 50, 0.04);
   --editorBgColor: #f7f7f7;
   --deleteColor: #ff6969;
-  --iconColor: rgba(150, 150, 150, 0.8);
+  --iconColor: rgb(136, 136, 136);
   --codeBgColor: #d8d8d869;
   --codeBlockBgColor: rgba(104, 134, 170, 0.05);
   --codeBlockColor: #505558;
   --footnoteBgColor: rgba(0, 0, 0, 0.03);
   --inputBgColor: rgba(0, 0, 0, 0.06);
-  --focusColor: var(--themeColor);
+  --focusColor: var(--mc-ui-accent, var(--themeColor));
 
   --buttonFontColor: var(--editorColor);
   --buttonBgColor: #ffffff;
@@ -43,7 +43,7 @@
   --buttonFocusBorder: 1px solid var(--themeColor);
 
   --buttonPrimaryFontColor: #ffffff;
-  --buttonPrimaryBgColor: var(--themeColor);
+  --buttonPrimaryBgColor: rgb(94, 120, 153);
   --buttonPrimaryBorder: none;
   --buttonPrimaryShadow: 0 0 8px 0 rgba(0, 0, 0, 0.1);
   --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
@@ -74,7 +74,7 @@
   --sideBarColor: rgba(43, 48, 50, 0.8);
   --sideBarIconColor: rgba(43, 48, 50, 0.6);
   --sideBarTitleColor: rgba(43, 48, 50, 1);
-  --sideBarTextColor: rgba(43, 48, 50, 0.6);
+  --sideBarTextColor: rgb(105, 107, 109);
   --sideBarBgColor: #ececec;
   --sideBarItemHoverBgColor: rgba(255, 255, 255, 0.03);
   --itemBgColor: #e5e5e5;
@@ -128,6 +128,9 @@
   --em-color: var(--emColor);
   --list-marker-color: var(--listMarkerColor);
   --hr-color: var(--hrColor);
+  --mc-line-number-color: rgb(110, 110, 111);
+  --mc-ui-accent: rgb(85, 109, 139);
+  --mc-accent-strong: rgb(94, 120, 153);
 }
 
 .editor-tabs {

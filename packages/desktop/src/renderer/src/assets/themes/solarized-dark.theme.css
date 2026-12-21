@@ -13,25 +13,25 @@
   --highlightColor: rgba(38, 139, 210, 0.6);
   --selectionColor: rgba(7, 54, 66, 0.8);
   --editorColor: #839496;
-  --editorColor80: rgba(131, 148, 150, 0.8);
-  --editorColor60: rgba(131, 148, 150, 0.6);
-  --editorColor50: rgba(131, 148, 150, 0.5);
+  --editorColor80: rgb(125, 145, 148);
+  --editorColor60: rgb(124, 145, 149);
+  --editorColor50: rgb(124, 145, 149);
   --editorColor40: rgba(131, 148, 150, 0.4);
   --editorColor30: rgba(131, 148, 150, 0.3);
   --editorColor10: rgba(131, 148, 150, 0.1);
   --editorColor04: rgba(131, 148, 150, 0.04);
   --editorBgColor: #002b36;
   --deleteColor: #dc322f;
-  --iconColor: rgba(131, 148, 150, 0.56);
+  --iconColor: rgb(90, 116, 121);
   --codeBgColor: #073642;
   --codeBlockBgColor: #073642;
-  --codeBlockColor: #839496;
+  --codeBlockColor: rgb(139, 155, 157);
   --footnoteBgColor: rgba(7, 54, 66, 0.3);
   --inputBgColor: #001e26;
 
-  --focusColor: var(--themeColor);
+  --focusColor: var(--mc-ui-accent, var(--themeColor));
 
-  --buttonFontColor: rgba(131, 148, 150, 0.6);
+  --buttonFontColor: rgb(163, 179, 182);
   --buttonBgColor: #073642;
   --buttonBorder: 1px solid rgba(0, 0, 0, 0.2);
   --buttonShadow: none;
@@ -43,14 +43,14 @@
   --buttonBorderActive: var(--buttonBorder);
 
   --buttonPrimaryFontColor: #002b36;
-  --buttonPrimaryBgColor: var(--themeColor);
+  --buttonPrimaryBgColor: rgb(54, 148, 213);
   --buttonPrimaryBorder: none;
   --buttonPrimaryShadow: none;
   --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
   --buttonPrimaryBgColorHover: #2aa198;
   --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
   --buttonPrimaryFontColorActive: var(--buttonPrimaryFontColor);
-  --buttonPrimaryBgColorActive: #1a6fb0;
+  --buttonPrimaryBgColorActive: rgb(82, 147, 195);
   --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
   --buttonPrimaryFocusBorder: none;
   --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(24, 26, 31, 0.5), 0 0 0 1px var(--themeColor);
@@ -71,15 +71,15 @@
   --emColor: #b58900;
   --listMarkerColor: #cb4b16;
 
-  --sideBarColor: rgba(131, 148, 150, 0.6);
+  --sideBarColor: rgb(120, 138, 142);
   --sideBarIconColor: var(--iconColor);
-  --sideBarTitleColor: rgba(131, 148, 150, 0.8);
-  --sideBarTextColor: rgba(131, 148, 150, 0.4);
+  --sideBarTitleColor: rgb(120, 138, 142);
+  --sideBarTextColor: rgb(119, 138, 143);
   --sideBarBgColor: #00242e;
   --sideBarItemHoverBgColor: rgba(131, 148, 150, 0.03);
   --itemBgColor: #073642;
 
-  --floatFontColor: rgba(131, 148, 150, 0.7);
+  --floatFontColor: rgb(136, 156, 159);
   --floatBgColor: #073642;
   --floatHoverColor: rgba(131, 148, 150, 0.04);
   --floatBorderColor: rgba(0, 0, 0, 0.05);
@@ -129,6 +129,9 @@
   --em-color: var(--emColor);
   --list-marker-color: var(--listMarkerColor);
   --hr-color: var(--hrColor);
+  --mc-line-number-color: rgb(134, 156, 161);
+  --mc-ui-accent: rgb(54, 148, 213);
+  --mc-accent-strong: rgb(34, 123, 187);
 }
 
 ::-webkit-scrollbar {

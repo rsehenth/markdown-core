@@ -88,6 +88,9 @@ export const it = {
         'Document': 'Documento',
         'Read-only document': 'Documento in sola lettura',
         'Input Language Identifier...': 'Inserisci l\'identificatore della lingua…',
+        'Auto': 'Auto',
+        'Plain Text': 'Testo semplice',
+        'Detected language. Click to set manually.': 'Linguaggio rilevato. Fai clic per impostarlo manualmente.',
         // emojiPicker
         'Smileys & Emotion': 'Faccine ed emozioni',
         'People & Body': 'Persone e corpo',

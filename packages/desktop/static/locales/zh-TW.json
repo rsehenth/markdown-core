@@ -533,7 +533,8 @@
         "title": "程式碼區塊",
         "fontSize": "程式碼區塊字型大小",
         "showLineNumbers": "顯示行號",
-        "removeEmptyLines": "移除空行"
+        "removeEmptyLines": "移除空行",
+        "autoDetectLanguage": "自動偵測未宣告語言的程式碼區塊語言"
       },
       "writingBehavior": {
         "title": "寫作偏好",

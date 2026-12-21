@@ -258,7 +258,7 @@ const dumpKeyboardInformation = (): void => {
 .shortcut-accelerator.is-unbound { color: var(--editorColor50); }
 .shortcut-accelerator:not(:disabled):hover { background: var(--editorColor10); }
 .shortcut-accelerator:focus-visible {
-  outline: 2px solid var(--themeColor);
+  outline: 2px solid var(--mc-ui-accent, var(--themeColor));
   outline-offset: 2px;
 }
 .shortcut-accelerator:disabled { opacity: 0.5; cursor: default; }

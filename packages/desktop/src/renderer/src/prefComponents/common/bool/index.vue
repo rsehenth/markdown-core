@@ -69,7 +69,7 @@ span.el-switch__label {
 }
 
 .el-switch.is-checked .el-switch__core {
-  border-color: var(--themeColor);
-  background-color: var(--themeColor);
+  border-color: var(--mc-accent-strong, var(--themeColor));
+  background-color: var(--mc-accent-strong, var(--themeColor));
 }
 </style>

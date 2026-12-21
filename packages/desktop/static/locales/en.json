@@ -533,7 +533,8 @@
         "title": "Code Block",
         "fontSize": "Code block font size",
         "showLineNumbers": "Show line numbers",
-        "removeEmptyLines": "Remove empty lines"
+        "removeEmptyLines": "Remove empty lines",
+        "autoDetectLanguage": "Automatically detect the language of unlabeled code blocks"
       },
       "writingBehavior": {
         "title": "Writing preferences",

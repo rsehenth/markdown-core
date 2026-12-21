@@ -227,7 +227,7 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
 .theme-option.active,
 .theme-option:focus-visible,
 .theme-option:hover {
-  outline: 2px solid var(--themeColor);
+  outline: 2px solid var(--mc-ui-accent, var(--themeColor));
   outline-offset: 1px;
 }
 </style>

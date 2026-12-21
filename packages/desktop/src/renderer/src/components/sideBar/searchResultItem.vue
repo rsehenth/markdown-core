@@ -166,7 +166,7 @@ const handleSearchResultClick = (searchMatch: SearchMatch): void => {
 </script>
 
 <style scoped>
-.source-path { font-size: 11px; opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-path { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-result-item {
   position: relative;
   user-select: none;
@@ -228,7 +228,7 @@ const handleSearchResultClick = (searchMatch: SearchMatch): void => {
   font-weight: 600;
 }
 .search-result-item.active .title {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 .search-result-item.active::before {
   height: 100%;

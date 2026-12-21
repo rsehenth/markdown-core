@@ -533,7 +533,8 @@
         "title": "Блок кода",
         "fontSize": "Размер шрифта блоков кода",
         "showLineNumbers": "Показывать номера строк",
-        "removeEmptyLines": "Удалять пустые строки"
+        "removeEmptyLines": "Удалять пустые строки",
+        "autoDetectLanguage": "Автоматически определять язык блоков кода без указанного языка"
       },
       "writingBehavior": {
         "title": "Настройки написания",

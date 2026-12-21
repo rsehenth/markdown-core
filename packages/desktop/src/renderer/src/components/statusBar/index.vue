@@ -118,8 +118,8 @@ const showCharacters = computed(
   color: var(--editorColor);
 }
 .save-state.unsaved .state-dot {
-  border-color: var(--themeColor);
-  background: var(--themeColor);
+  border-color: var(--mc-ui-accent, var(--themeColor));
+  background: var(--mc-ui-accent, var(--themeColor));
 }
 .status-bar :deep(.document-statistics-trigger) {
   height: 20px;

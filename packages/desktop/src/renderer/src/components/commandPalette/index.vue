@@ -478,7 +478,6 @@ ul.commands {
   padding: 14px 8px;
   font-size: 13px;
   text-align: center;
-  opacity: 0.6;
 }
 ul.commands li {
   position: relative;
@@ -496,7 +495,6 @@ ul.commands li {
 }
 ul.commands li:hover {
   background: var(--floatHoverColor);
-  opacity: 0.9;
 }
 ul.commands li.active {
   background: var(--floatHoverColor);
@@ -506,7 +504,6 @@ ul.commands li.group-header {
   padding-top: 4px;
   font-size: 12px;
   line-height: 24px;
-  opacity: 0.6;
   cursor: default;
 }
 ul.commands li.group-header:hover {
@@ -520,7 +517,6 @@ ul.commands li span {
 ul.commands li span.detail {
   margin-left: 8px;
   font-size: 12px;
-  opacity: 0.6;
 }
 ul.commands li span.right {
   display: flex;
@@ -538,7 +534,7 @@ ul.commands li button.remove {
 }
 ul.commands li:hover button.remove,
 ul.commands li.active button.remove {
-  opacity: 0.7;
+  opacity: 1;
 }
 ul.commands li span.shortcut {
   font-size: 12px;

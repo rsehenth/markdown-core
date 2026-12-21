@@ -123,6 +123,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "editor",
     "label": "preferences.editor.codeBlock.showLineNumbers"
   },
+  "codeBlockLanguageDetection": {
+    "category": "editor",
+    "label": "preferences.editor.codeBlock.autoDetectLanguage"
+  },
   "trimUnnecessaryCodeBlockEmptyLines": {
     "category": "editor",
     "label": "preferences.editor.codeBlock.removeEmptyLines"

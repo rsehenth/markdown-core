@@ -533,7 +533,8 @@
         "title": "Bloque de Código",
         "fontSize": "Tamaño de fuente de los bloques de código",
         "showLineNumbers": "Mostrar números de línea",
-        "removeEmptyLines": "Eliminar líneas vacías"
+        "removeEmptyLines": "Eliminar líneas vacías",
+        "autoDetectLanguage": "Detectar automáticamente el lenguaje de bloques de código sin lenguaje declarado"
       },
       "writingBehavior": {
         "title": "Preferencias de escritura",

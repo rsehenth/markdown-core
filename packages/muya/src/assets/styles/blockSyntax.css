@@ -250,6 +250,20 @@
     opacity: 0;
 }
 
+/* content */
+.mu-content {
+    display: block;
+
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+
+    outline: none;
+}
+
+.mu-content:empty::after {
+    content: '\200B';
+}
+
 /* code block */
 .mu-code-block,
 .mu-frontmatter,
@@ -294,8 +308,8 @@
 
 .mu-code-block .mu-code::-webkit-scrollbar {
     display: block;
-    height: 6px;
     width: 3px;
+    height: 6px;
 }
 
 .mu-code-block .mu-content {
@@ -319,7 +333,7 @@
 }
 
 .mu-code.mu-active .mu-code-copy {
-    opacity: 0.5;
+    opacity: 0.85;
 }
 
 code.mu-code .mu-code-copy:hover {
@@ -327,7 +341,7 @@ code.mu-code .mu-code-copy:hover {
 }
 
 .mu-code:not(.mu-active):hover .mu-code-copy {
-    opacity: 0.5;
+    opacity: 0.85;
 }
 
 .mu-code-copy i.icon {
@@ -365,11 +379,11 @@ code.mu-code .mu-code-copy:hover {
     bottom: 0;
     z-index: 1;
 
-    color: var(--editor-color-30);
+    color: var(--editor-color-50);
 }
 
 /* code block line numbers (option: codeBlockLineNumbers) */
-.mu-code-block:has(.mu-line-numbers-rows) {
+.mu-code-block.mu-line-numbers {
     padding-left: 2.5em;
 }
 
@@ -382,32 +396,48 @@ code.mu-code .mu-code-copy:hover {
     width: 2.5em;
 
     font-size: 100%;
-    letter-spacing: -1px;
-
-    counter-reset: mu-linenumber;
 
     user-select: none;
 
     pointer-events: none;
 }
 
-.mu-line-numbers-rows > span {
+.mu-line-numbers-rows > span.mu-line-numbers-text {
+    display: block;
+
+    padding-right: 0.8em;
+
+    color: var(--mc-line-number-color, var(--editor-color-50));
+    font-size: 0.8em;
+    line-height: 2;
+    white-space: pre;
+    text-align: right;
+}
+
+.mu-line-numbers-rows.mu-line-numbers-span-mode {
+    letter-spacing: -1px;
+
+    counter-reset: mu-linenumber;
+}
+
+.mu-line-numbers-rows.mu-line-numbers-span-mode > span {
     position: absolute;
     left: 0;
+
     width: 100%;
 
     counter-increment: mu-linenumber;
     pointer-events: none;
 }
 
-.mu-line-numbers-rows > span::before {
+.mu-line-numbers-rows.mu-line-numbers-span-mode > span::before {
     position: relative;
     top: 0.05em;
 
     display: block;
     padding-right: 0.8em;
 
-    color: var(--editor-color-30);
+    color: var(--mc-line-number-color, var(--editor-color-50));
     text-align: right;
 
     transform: scale(0.8);
@@ -423,6 +453,7 @@ span.mu-language-input {
 
     min-width: 20em;
 
+    color: var(--editor-color);
     font-weight: 600;
     font-size: 0.8em;
 
@@ -438,13 +469,84 @@ span.mu-language-input {
 }
 
 .mu-code-block.mu-active .mu-language-input:empty::after {
-    color: var(--editor-color-10);
+    color: var(--editor-color-50);
 
     content: attr(hint);
 }
 
-.mu-code-block.mu-fenced-code .mu-language-input {
+.mu-code-block.mu-fenced-code:not(.mu-has-code-header) .mu-language-input {
     left: 30px;
+}
+
+/* code block header: declared language or auto-detected language */
+.mu-code-block.mu-fenced-code.mu-has-code-header {
+    padding-top: 2.8em;
+}
+
+.mu-code-block.mu-fenced-code.mu-has-code-header::before {
+    position: absolute;
+    top: 2.2em;
+    right: 0;
+    left: 0;
+
+    border-top: 1px solid var(--editor-color-10);
+
+    content: '';
+}
+
+.mu-code-block.mu-fenced-code.mu-has-code-header .mu-language-input {
+    top: 0.55em;
+    left: 1.2em;
+    z-index: 1;
+
+    color: var(--editor-color);
+
+    opacity: 1;
+}
+
+.mu-code-block.mu-fenced-code.mu-has-code-header .mu-line-numbers-rows {
+    top: 2.8em;
+}
+
+.mu-code-block.mu-fenced-code.mu-has-code-header .mu-code-copy {
+    top: 0.35em;
+
+    opacity: 0.85;
+}
+
+.mu-code-language-label {
+    position: absolute;
+    top: 0.55em;
+    left: 1.2em;
+    z-index: 1;
+
+    color: var(--editor-color-50);
+    font-weight: 400;
+    font-size: 0.8em;
+    line-height: 1.4;
+
+    user-select: none;
+}
+
+.mu-code-language-label.mu-code-language-auto {
+    color: var(--editor-color);
+
+    cursor: pointer;
+}
+
+.mu-code-language-label.mu-code-language-auto:hover,
+.mu-code-language-label.mu-code-language-auto:focus-visible {
+    color: var(--mc-ui-accent, var(--theme-color));
+
+    outline: none;
+}
+
+.mu-code-language-label.mu-code-language-auto:focus-visible {
+    text-decoration: underline;
+}
+
+.mu-code-block.mu-active .mu-code-language-label {
+    display: none;
 }
 
 /* loose tight list */
@@ -765,7 +867,6 @@ li.mu-task-list-item > span.mu-checkbox-checked::before {
 .mu-table-inner tr th::before,
 .mu-table-inner tr td::before {
     position: absolute;
-    inset: 0;
 
     box-sizing: border-box;
     width: calc(100% + 1px);
@@ -775,6 +876,7 @@ li.mu-task-list-item > span.mu-checkbox-checked::before {
 
     content: '';
     pointer-events: none;
+    inset: 0;
 }
 
 .mu-table-inner tr th:first-child,
@@ -1099,18 +1201,6 @@ pre.mu-active.mu-fenced-code::after {
 }
 
 /* content */
-.mu-content {
-    display: block;
-
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-
-    outline: none;
-}
-
-.mu-content:empty::after {
-    content: '\200B';
-}
 
 /* `placeholder` is only set while the quick-insert menu is open. Match on it
    rather than generating an empty ::after the rest of the time: the box still

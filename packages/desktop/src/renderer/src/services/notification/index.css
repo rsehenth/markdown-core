@@ -94,7 +94,7 @@
 .mt-notification__action {
   display: block;
   margin-top: 8px;
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
   text-decoration: underline;
   font: inherit;
   text-align: left;

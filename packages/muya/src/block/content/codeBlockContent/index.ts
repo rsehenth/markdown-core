@@ -6,12 +6,13 @@ import type {
     IDiagramState,
     IFrontmatterState,
 } from '../../../state/types';
+import type CodeBlock from '../../commonMark/codeBlock';
 import type Code from '../../commonMark/codeBlock/code';
 import type HTMLPreview from '../../commonMark/html/htmlPreview';
 import { CLASS_NAMES, HTML_TAGS, VOID_HTML_TAGS } from '../../../config';
 import { ChangeSource } from '../../../types';
 import { adjustOffset, escapeHTML, firstGraphemeLength, firstWordOfInfo, lastGraphemeLength, lineBounds } from '../../../utils';
-import { computeLineCount, repositionLineNumberSpans, syncLineNumbersSpans } from '../../../utils/codeBlockLineNumbers';
+import { computeLineCount, LINE_NUMBERS_SPAN_MODE_CLASS, syncLineNumbersSpans, syncLineNumbersText } from '../../../utils/codeBlockLineNumbers';
 import { getHighlightHtml, MARKER_HASH } from '../../../utils/highlightHTML';
 import prism, { loadedLanguages, transformAliasToOrigin, walkTokens } from '../../../utils/prism/index';
 import { tabText } from '../../../utils/tab';
@@ -98,11 +99,20 @@ class CodeBlockContent extends Content {
         return content;
     }
 
+    private get _codeBlock(): CodeBlock | null {
+        const owner = this.parent?.parent;
+        return owner?.blockName === 'code-block' ? owner as CodeBlock : null;
+    }
+
     // Info strings can include attributes; highlighting uses only their first word.
+    // An explicit language always wins over the automatic detection.
     private get _lang() {
         const { _codeContainer: codeContainer } = this;
+        const explicit = firstWordOfInfo(codeContainer ? codeContainer.lang : this._initialLang);
+        if (explicit)
+            return explicit;
 
-        return firstWordOfInfo(codeContainer ? codeContainer.lang : this._initialLang);
+        return this._codeBlock?.detectedLanguage ?? '';
     }
 
     private get _codeContainer() {
@@ -197,40 +207,53 @@ class CodeBlockContent extends Content {
         }
 
         this._updateLineNumbers(text);
+        this._notifyCodeBlockContentChanged(text);
         // Re-render the math/diagram/html preview too; undo/redo reaches this
         // block only through update(), not inputHandler (#1632).
         this._updatePreviewIfHave(text);
     }
 
     private _lastLineCount = -1;
-    private _lineNumberResizeObserver: ResizeObserver | null = null;
+    private _lineNumberMode: 'text' | 'spans' | null = null;
 
-    private _updateLineNumbers(text: string) {
+    private _notifyCodeBlockContentChanged(text: string, immediate = false) {
+        const codeBlock = this.parent?.parent;
+        if (codeBlock?.blockName === 'code-block') {
+            const target = codeBlock as typeof codeBlock & {
+                onContentChanged?: (text: string, immediate?: boolean) => void;
+            };
+            target.onContentChanged?.(text, immediate);
+        }
+    }
+
+    public refreshLineNumbers(): void {
+        this._updateLineNumbers(this.text, true);
+    }
+
+    private _updateLineNumbers(text: string, forceMode = false) {
         if (!this.muya.options.codeBlockLineNumbers)
             return;
         const wrapper = this.parent?.lineNumbersWrapper;
         if (wrapper == null)
             return;
+        const wrap = !!this.muya.options.wrapCodeBlocks;
+        const mode = wrap ? 'spans' : 'text';
+        if (forceMode || this._lineNumberMode !== mode) {
+            wrapper.textContent = '';
+            wrapper.classList.toggle(LINE_NUMBERS_SPAN_MODE_CLASS, wrap);
+            this._lineNumberMode = mode;
+            this._lastLineCount = -1;
+        }
         const count = computeLineCount(text);
         if (count !== this._lastLineCount) {
-            syncLineNumbersSpans(wrapper, count);
+            if (mode === 'text')
+                syncLineNumbersText(wrapper, count);
+            else
+                syncLineNumbersSpans(wrapper, count);
             this._lastLineCount = count;
         }
-        this._observeLineNumberResize(wrapper);
-    }
-
-    // Measure after layout so code gutters follow content, wrapping and font changes.
-    private _observeLineNumberResize(wrapper: HTMLElement) {
-        if (this._lineNumberResizeObserver != null || typeof ResizeObserver === 'undefined')
-            return;
-        const codeEl = this.domNode!;
-        this._lineNumberResizeObserver = new ResizeObserver(() => {
-            if (codeEl.isConnected && wrapper.isConnected)
-                repositionLineNumberSpans(wrapper, codeEl);
-            else
-                this._lineNumberResizeObserver?.disconnect();
-        });
-        this._lineNumberResizeObserver.observe(codeEl);
+        if (mode === 'spans')
+            this.muya.lineNumberLayout.schedule(this.domNode!, wrapper);
     }
 
     override inputHandler(event: Event): void {
@@ -249,6 +272,7 @@ class CodeBlockContent extends Content {
             'codeblock.content',
         );
         this.text = text;
+        this._notifyCodeBlockContentChanged(text);
 
         this._updatePreviewIfHave(text);
 

@@ -34,6 +34,18 @@ it('finds smooth scrolling in Appearance by its label and motion preference', ()
   }
 })
 
+it('indexes automatic code-block language detection by key, label and description', () => {
+  const entry = getTranslatedSearchContent().find(entry => entry.key === 'codeBlockLanguageDetection')
+  expect(entry).toMatchObject({
+    routeCategory: 'editor',
+    categoryEn: 'Editor',
+    description: expect.stringContaining('unlabeled')
+  })
+  if (!entry) return
+  for (const query of ['codeBlockLanguageDetection', 'Automatically detect the language', 'unlabeled code blocks'])
+    expect(matchesSearch(entry, query)).toBe(true)
+})
+
 it('routes the fancy-list search result to Markdown preferences', () => {
   const entry = getTranslatedSearchContent().find(entry => entry.key === 'fancyLists')
   expect(entry).toMatchObject({

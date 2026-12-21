@@ -93,10 +93,10 @@ const updatePatterns = (value: string[] | undefined): void => {
   --el-fill-color-blank: transparent;
   --el-fill-color-light: transparent;
   --el-border-color: var(--editorColor10);
-  --el-border-color-hover: var(--editorColor30);
-  --el-color-primary: var(--themeColor);
+  --el-border-color-hover: var(--editorColor50);
+  --el-color-primary: var(--mc-ui-accent, var(--themeColor));
   --el-text-color-regular: var(--editorColor);
-  --el-text-color-placeholder: var(--editorColor30);
+  --el-text-color-placeholder: var(--editorColor50);
 
   margin: 8px 0;
 }

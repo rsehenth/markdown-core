@@ -82,6 +82,12 @@
           :on-change="(value) => onSelectChange('codeBlockLineNumbers', value)"
         />
         <bool
+          id="setting-codeBlockLanguageDetection"
+          :description="preferenceLabel('codeBlockLanguageDetection')"
+          :bool="codeBlockLanguageDetection"
+          :on-change="(value) => onSelectChange('codeBlockLanguageDetection', value)"
+        />
+        <bool
           id="setting-trimUnnecessaryCodeBlockEmptyLines"
           :description="preferenceLabel('trimUnnecessaryCodeBlockEmptyLines')"
           :bool="trimUnnecessaryCodeBlockEmptyLines"
@@ -268,6 +274,7 @@ const {
   codeFontSize,
   codeFontFamily,
   codeBlockLineNumbers,
+  codeBlockLanguageDetection,
   trimUnnecessaryCodeBlockEmptyLines,
   hideQuickInsertHint,
   hideLinkPopup,

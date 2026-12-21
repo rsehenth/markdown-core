@@ -67,7 +67,7 @@ li.el-select-dropdown__item:hover {
 }
 li.el-select-dropdown__item.selected,
 li.el-select-dropdown__item.is-selected {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
   background: var(--themeColor10);
 }
 div.el-select-dropdown {
@@ -75,6 +75,6 @@ div.el-select-dropdown {
   border-color: var(--floatBorderColor);
 }
 .el-select__wrapper.is-focused {
-  box-shadow: 0 0 0 1px var(--themeColor) inset;
+  box-shadow: 0 0 0 1px var(--mc-ui-accent, var(--themeColor)) inset;
 }
 </style>

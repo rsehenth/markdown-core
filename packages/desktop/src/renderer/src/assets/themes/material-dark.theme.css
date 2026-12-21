@@ -12,7 +12,7 @@
 
   --highlightColor: rgba(244, 130, 55, 0.4);
   --selectionColor: rgba(255, 255, 255, 0.2);
-  --editorColor: rgba(171, 178, 191, 0.8);
+  --editorColor: rgb(155, 162, 172);
   --editorColor80: rgba(171, 178, 191, 1);
   --editorColor60: rgba(171, 178, 191, 0.9);
   --editorColor50: rgba(171, 178, 191, 0.9);
@@ -28,9 +28,9 @@
   --codeBlockColor: #f8f8f2;
   --footnoteBgColor: rgba(66, 67, 68, 0.5);
   --inputBgColor: rgba(0, 0, 0, 0.1);
-  --focusColor: var(--themeColor);
+  --focusColor: var(--mc-ui-accent, var(--themeColor));
 
-  --buttonFontColor: rgba(255, 255, 255, 0.6);
+  --buttonFontColor: rgb(237, 238, 239);
   --buttonBgColor: #58606a;
   --buttonBorder: 1px solid #383d44;
   --buttonShadow: none;
@@ -42,14 +42,14 @@
   --buttonBorderActive: var(--buttonBorder);
 
   --buttonPrimaryFontColor: #ffffff;
-  --buttonPrimaryBgColor: var(--themeColor);
+  --buttonPrimaryBgColor: rgb(180, 96, 41);
   --buttonPrimaryBorder: none;
   --buttonPrimaryShadow: none;
   --buttonPrimaryFontColorHover: var(--buttonPrimaryFontColor);
-  --buttonPrimaryBgColorHover: #f5914f;
+  --buttonPrimaryBgColorHover: rgb(171, 101, 55);
   --buttonPrimaryBorderHover: var(--buttonPrimaryBorder);
   --buttonPrimaryFontColorActive: var(--buttonPrimaryFontColor);
-  --buttonPrimaryBgColorActive: #f3731f;
+  --buttonPrimaryBgColorActive: rgb(190, 90, 24);
   --buttonPrimaryBorderActive: var(--buttonPrimaryBorder);
   --buttonPrimaryFocusBorder: none;
   --buttonPrimaryFocusShadow: inset 0 0 0 1px rgba(145, 75, 29, 0.6), 0 0 0 1px var(--themeColor);
@@ -73,12 +73,12 @@
   --sideBarColor: rgba(255, 255, 255, 0.6);
   --sideBarIconColor: var(--iconColor);
   --sideBarTitleColor: rgba(255, 255, 255, 1);
-  --sideBarTextColor: rgba(255, 255, 255, 0.4);
+  --sideBarTextColor: rgb(144, 148, 151);
   --sideBarBgColor: rgba(39, 45, 52, 0.95);
   --sideBarItemHoverBgColor: rgba(255, 255, 255, 0.03);
   --itemBgColor: rgba(71, 78, 86, 0.6);
 
-  --floatFontColor: rgba(171, 178, 191, 0.8);
+  --floatFontColor: rgb(172, 178, 187);
   --floatBgColor: #3c4650;
   --floatHoverColor: rgba(255, 255, 255, 0.04);
   --floatBorderColor: rgba(0, 0, 0, 0.03);
@@ -128,6 +128,9 @@
   --em-color: var(--emColor);
   --list-marker-color: var(--listMarkerColor);
   --hr-color: var(--hrColor);
+  --mc-line-number-color: rgb(172, 177, 186);
+  --mc-ui-accent: rgb(244, 131, 56);
+  --mc-accent-strong: rgb(180, 96, 41);
 }
 
 .mu-front-menu,

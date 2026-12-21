@@ -228,7 +228,7 @@ watch(
 }
 
 .document-statistics-trigger.el-button.is-text:focus-visible {
-  outline: 1px solid var(--themeColor);
+  outline: 1px solid var(--mc-ui-accent, var(--themeColor));
   outline-offset: 1px;
 }
 

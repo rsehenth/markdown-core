@@ -23,9 +23,39 @@ Markdown Core is an Electron + Vue 3 Markdown editor and viewer derived from Mar
 8. Create Git commits only when explicitly requested.
 9. Keep documentation for Markdown Core in English.
 
-## Test policy (mandatory)
+## Testing and Validation Policy (mandatory, all stages)
 
-Run only tests relevant to the files and behavior you changed. The goal is meaningful validation without wasting time, RAM or CPU.
+1. **Quality over quantity.** Prioritize meaningful tests that validate real functionality, critical behavior, security boundaries, and regression risks.
+2. **Scope-aware testing.** Run only tests directly related to modified components and their relevant integration points.
+3. **No redundant testing.** Do not repeatedly execute tests that have already passed unless subsequent changes can invalidate their results.
+4. **No unnecessary full suites.** Full unit, integration, conformance, and E2E test suites must be reserved for release candidates, significant architectural changes, or explicitly authorized audits.
+5. **Reuse existing tests.** Prefer extending relevant existing test cases instead of creating redundant test files or overlapping coverage.
+6. **Meaningful assertions.** Every new test must verify a relevant behavior, requirement, edge case, or regression. Do not create tests solely to increase test counts or coverage percentages.
+7. **Targeted regression validation.** When fixing a defect, execute the affected tests and the minimum necessary integration checks before considering broader validation.
+8. **Avoid repeated builds.** Group related changes and perform builds at meaningful validation checkpoints rather than after every minor modification.
+9. **Efficient E2E testing.** End-to-end tests must cover critical user workflows. Avoid repetitive scenarios that can be reliably validated through unit or integration tests.
+10. **Controlled benchmarking.** Use a consistent methodology and the minimum number of repetitions needed to obtain reliable measurements. Additional runs require a documented reason.
+11. **No artificial success.** Never weaken assertions, disable security protections, hide failures, or skip genuine regressions merely to obtain passing results.
+12. **Pre-existing failures.** Document confirmed pre-existing failures without repeatedly investigating unrelated defects outside the current scope.
+13. **Resource efficiency.** Avoid unnecessary CPU, GPU, memory, disk, network, and AI token consumption during development and validation.
+14. **Final validation.** At the end of each stage, run the minimum sufficient combination of type checking, targeted linting, relevant tests, build validation, and smoke testing.
+15. **Transparent reporting.** Report what was tested, why it was tested, the results, and what was not tested. Do not present unverified behavior as validated.
+
+## Performance and Architecture Policy
+
+- Keep the application lightweight and responsive.
+- Prefer simple and maintainable implementations.
+- Reuse existing architecture and dependencies whenever possible.
+- Avoid unnecessary abstractions, dependencies, background services, and duplicated processing engines.
+- Use lazy loading, caching, incremental processing, and efficient rendering when justified.
+- Avoid repeated parsing or rendering of unchanged content.
+- Do not sacrifice correctness, accessibility, document integrity, or security for performance.
+- Measure performance before claiming improvements.
+- Do not introduce complexity without a demonstrated technical benefit.
+
+These rules are mandatory for all present and future development stages. Technology choices must be justified by measurable benefits, not popularity or unnecessary architectural complexity. The objective is a fast, reliable, maintainable Markdown editor, not a large or unnecessarily complex IDE.
+
+## Test commands and rules
 
 - Use targeted Vitest specs for changed code, e.g.:
   `pnpm -C packages/desktop exec vitest run test/unit/specs/titlebar-window-title.spec.ts`

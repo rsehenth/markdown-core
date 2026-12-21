@@ -141,6 +141,6 @@ onBeforeUnmount(() => clearTimeout(timer))
 .recent-item.active {
   background: var(--themeColor10);
   color: var(--sideBarTitleColor);
-  box-shadow: inset 2px 0 0 var(--themeColor);
+  box-shadow: inset 2px 0 0 var(--mc-ui-accent, var(--themeColor));
 }
 </style>

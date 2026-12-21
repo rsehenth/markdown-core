@@ -536,7 +536,7 @@ const replace = (isSingle = true) => {
   }
 }
 .button.active {
-  color: var(--themeColor);
+  color: var(--mc-ui-accent, var(--themeColor));
 }
 .search-bar .button > svg {
   width: 16px;

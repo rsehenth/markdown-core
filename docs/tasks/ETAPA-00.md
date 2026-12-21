@@ -24,7 +24,7 @@ No future-stage features were implemented and no installer was produced.
 - `upstream` → `https://github.com/marktext/marktext.git` (original repository, full history preserved).
 - `origin` → placeholder during Stage 00; replaced by the official repository `https://github.com/rsehenth/markdown-core.git` in Stage 00B (`docs/tasks/ETAPA-00B.md`).
 - The cloned `develop` branch remains available for reference.
-- Stage 00 changes are left uncommitted in the working tree for owner homologation.
+- Stage 00 changes were left uncommitted in the working tree for owner homologation; they were committed in the Stage 00B initial integration commit (`e4e7a585cd12777fa226e0689b76743c457cdb38`).
 
 ## 3. Environment
 

@@ -93,9 +93,9 @@ The existing `.git` history was preserved; no reinitialization occurred. No forc
 
 ## 7. Commits and synchronization
 
-- Local commit message: `chore: initialize Markdown Core from MarkText v0.24.0` (contains the homologated Stage 00 changes and Stage 00B sanitation/integration).
-- Branch `main` pushed to `origin` with upstream tracking (`origin/main`).
-- Local and remote commit hashes and final tracking state are verified after push and reported to the owner.
+- Initial integration commit: `e4e7a585cd12777fa226e0689b76743c457cdb38` — `chore: initialize Markdown Core from MarkText v0.24.0` (contains the homologated Stage 00 changes and Stage 00B sanitation/integration).
+- Branch `main` was pushed to `origin` and tracks `origin/main`; the remote `refs/heads/main` matched the pushed commit.
+- A follow-up documentation commit records the final Git verification; no force push or history rewrite was used.
 
 ## 8. Pending items and recommendations
 

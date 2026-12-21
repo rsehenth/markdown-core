@@ -21,7 +21,7 @@ Markdown Core is an Electron + Vue 3 Markdown editor and viewer derived from Mar
 6. Never hide errors, failing tests or limitations.
 7. Do not push, create remote repositories, publish releases or create installers unless explicitly authorized.
 8. Create Git commits only when explicitly requested.
-9. Keep documentation for Markdown Core in English.
+9. Follow the Documentation and Language Policy below (project-owned documentation is in English).
 
 ## Testing and Validation Policy (mandatory, all stages)
 
@@ -54,6 +54,24 @@ Markdown Core is an Electron + Vue 3 Markdown editor and viewer derived from Mar
 - Do not introduce complexity without a demonstrated technical benefit.
 
 These rules are mandatory for all present and future development stages. Technology choices must be justified by measurable benefits, not popularity or unnecessary architectural complexity. The objective is a fast, reliable, maintainable Markdown editor, not a large or unnecessarily complex IDE.
+
+## Documentation and Language Policy
+
+- English is the official language of Markdown Core's technical documentation.
+- All project-owned documentation, architecture records, development reports, roadmaps, technical comments, commit messages, issue templates, pull request templates, changelogs, and release notes must be written in English.
+- Preserve original third-party licenses, copyright notices, and upstream attribution.
+- User-facing application strings must use the existing internationalization system.
+- English and Brazilian Portuguese must remain supported in the application interface.
+- Never hardcode user-facing strings when localization is available.
+- Technical reports must remain accurate, concise, objective, and consistent.
+- Avoid redundant documentation and unnecessary duplication of information.
+- Documentation must be updated whenever relevant functionality or architecture changes.
+
+This policy is mandatory for all future development stages and AI agents working on Markdown Core.
+
+The owner's conversations and progress reports may remain in Brazilian Portuguese.
+
+Do not execute builds or automated test suites solely because documentation files were translated. Perform only relevant documentation checks.
 
 ## Test commands and rules
 

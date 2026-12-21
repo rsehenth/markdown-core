@@ -27,6 +27,7 @@ const MAX_TASKS_PER_SLICE = 8;
 // debounced, and work runs in idle slices with one shared observer.
 export class CodeLanguageDetectionScheduler {
     private _entries = new Map<IDetectableCodeBlock, IDetectionEntry>();
+    private _byElement = new Map<Element, IDetectionEntry>();
     private _queue: IDetectionEntry[] = [];
     private _observer: IntersectionObserver | null = null;
     private _idleHandle: number | null = null;
@@ -61,11 +62,16 @@ export class CodeLanguageDetectionScheduler {
                 lastDetectedText: null,
             };
             this._entries.set(block, entry);
+            this._byElement.set(element, entry);
             if (this._observer)
                 this._observer.observe(element);
         }
-        else {
+        else if (entry.element !== element) {
+            this._observer?.unobserve(entry.element);
+            this._byElement.delete(entry.element);
             entry.element = element;
+            this._byElement.set(element, entry);
+            this._observer?.observe(element);
         }
         this.schedule(block, delay);
     }
@@ -77,6 +83,7 @@ export class CodeLanguageDetectionScheduler {
         if (entry.timer !== null)
             window.clearTimeout(entry.timer);
         this._observer?.unobserve(entry.element);
+        this._byElement.delete(entry.element);
         this._entries.delete(block);
     }
 
@@ -125,6 +132,7 @@ export class CodeLanguageDetectionScheduler {
             this._observer?.unobserve(entry.element);
         }
         this._entries.clear();
+        this._byElement.clear();
         this._queue.length = 0;
         this._cancelIdle();
     }
@@ -137,14 +145,7 @@ export class CodeLanguageDetectionScheduler {
 
     private _onIntersect(entries: IntersectionObserverEntry[]): void {
         for (const intersection of entries) {
-            const element = intersection.target as HTMLElement;
-            let targetEntry: IDetectionEntry | null = null;
-            for (const entry of this._entries.values()) {
-                if (entry.element === element) {
-                    targetEntry = entry;
-                    break;
-                }
-            }
+            const targetEntry = this._byElement.get(intersection.target);
             if (!targetEntry)
                 continue;
             if (intersection.isIntersecting) {

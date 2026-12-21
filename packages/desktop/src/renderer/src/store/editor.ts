@@ -1,4 +1,3 @@
-import equal from 'deep-equal'
 import { adjustTrailingNewlines } from '@/util/markdown'
 import { prepareReading, applyReadOnly } from '../services/documentMode'
 import bus from '../bus'
@@ -14,6 +13,7 @@ import {
   TrailingNewlineCommand
 } from '../commands'
 import { defineStore } from 'pinia'
+import { toRaw } from 'vue'
 import { usePreferencesStore } from './preferences'
 import { useProjectStore } from './project'
 
@@ -46,6 +46,17 @@ interface TocItem extends ListItem {
 }
 
 type TocTreeNode = TreeNode<TocItem>
+
+// TOC items are flat records, so a per-item shallow comparison is exact. It runs on
+// every keystroke; deep-equal over the reactive proxy cost ~12 ms per key on a large file.
+const sameToc = (a: TocItem[], b: TocItem[]): boolean =>
+  a.length === b.length &&
+  a.every((item, i) => {
+    const left = item as unknown as Record<string, unknown>
+    const right = b[i] as unknown as Record<string, unknown>
+    const keys = Object.keys(left)
+    return keys.length === Object.keys(right).length && keys.every((key) => left[key] === right[key])
+  })
 
 interface PushTabNotificationPayload {
   tabId: string
@@ -1150,7 +1161,7 @@ export const useEditorStore = defineStore('editor', {
       if (history) tab.history = history
       if (blocks) tab.blocks = blocks
 
-      if (id === this.currentFile?.id && toc && !equal(toc, this.listToc)) {
+      if (id === this.currentFile?.id && toc && !sameToc(toc, toRaw(this.listToc))) {
         this.listToc = toc
         this.toc = listToTree<TocItem>(toc)
       }

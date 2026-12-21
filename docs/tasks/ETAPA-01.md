@@ -20,15 +20,15 @@ Design guidance: `no-ai-design-slop` from [MengTo/Skills](https://github.com/Men
 
 | File (in `docs/assets/etapa-01/`) | Shows |
 | --- | --- |
-| `01-edicao-claro-1280x720.png` | Editing, light theme, outline, code headers |
-| `02-codigo-fonte-claro-1280x720.png` | Source mode |
-| `03-leitura-claro-1280x720.png` | Reading mode with unsaved changes |
-| `04-leitura-claro-1920x1080.png` | Reading mode |
-| `05-edicao-escuro-barra-lateral-2560x1440.png` | Dark theme, side bar, recent documents |
-| `06-edicao-escuro-barra-lateral-1280x720.png` | Same at 1280×720 |
-| `07-seletor-de-temas.png` | Toolbar theme menu |
-| `08-tema-dark-padrao-1280x720.png` | Default Dark theme |
-| `09-sobre.png` | About dialog |
+| `01-editing-light-1280x720.png` | Editing, light theme, outline, code headers |
+| `02-source-light-1280x720.png` | Source mode |
+| `03-reading-light-1280x720.png` | Reading mode with unsaved changes |
+| `04-reading-light-1920x1080.png` | Reading mode |
+| `05-editing-dark-sidebar-2560x1440.png` | Dark theme, side bar, recent documents |
+| `06-editing-dark-sidebar-1280x720.png` | Same at 1280×720 |
+| `07-theme-picker.png` | Toolbar theme menu |
+| `08-default-dark-theme-1280x720.png` | Default Dark theme |
+| `09-about.png` | About dialog |
 
 ## 3. Implemented features
 

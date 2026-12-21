@@ -1,6 +1,6 @@
 # Stage 02 — Smart Syntax Engine
 
-Status: **implemented, awaiting owner approval.** Stage 03 has not started.
+Status: **complete, approved by the owner** (commit `1e557a59`). Stage 03 has not started.
 
 Base commit: `17b1a74741e290d26c25e410d7cd8986fde1380e`. Environment: Windows 11, Node `24.24.0`, pnpm `10.33.4`. No dependency was added, removed or upgraded; `pnpm-lock.yaml` is unchanged.
 
@@ -141,8 +141,8 @@ Directory: `docs/assets/etapa-02/`.
 
 | File | Shows |
 | --- | --- |
-| `01-linguagens-claro.png` | Light theme, auto-detected JSON, TypeScript, Python, YAML and SQL headers, line numbers, per-block copy button |
-| `02-linguagens-escuro.png` | Dark theme, same code-heavy document |
+| `01-languages-light.png` | Light theme, auto-detected JSON, TypeScript, Python, YAML and SQL headers, line numbers, per-block copy button |
+| `02-languages-dark.png` | Dark theme, same code-heavy document |
 | `03-ulysses.png` | Ulysses theme with corrected contrast |
 
 The UI language in the screenshots is Portuguese because the test profile inherited the system locale; the project documentation remains English.
@@ -163,4 +163,4 @@ The UI language in the screenshots is Portuguese because the test profile inheri
 - New detached UI strings were translated in the 14 locales (machine-written beyond English/Portuguese) and were not natively reviewed.
 - macOS, Linux, screen readers and HiDPI scaling were not tested; no installer or release was built, and no commit or push was made.
 
-Awaiting owner homologation.
+Approved by the owner.

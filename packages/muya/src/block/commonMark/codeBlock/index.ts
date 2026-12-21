@@ -63,7 +63,12 @@ class CodeBlock extends Parent {
         codeBlock._updateLanguageHeader();
         codeBlock.onContentChanged(codeBlock.getDetectionText(), true);
 
-        if (lang) {
+        // Offscreen blocks stay plain text until they near the viewport: Prism token
+        // DOM is the largest per-block cost in code-heavy documents.
+        if (muya.visibilityGate?.enabled) {
+            muya.visibilityGate.whenVisible(codeBlock.domNode!, () => codeBlock._revealHighlight());
+        }
+        else if (lang) {
             requestAnimationFrame(() => {
                 codeBlock._renderLanguage();
             });
@@ -237,6 +242,13 @@ class CodeBlock extends Parent {
             this.scheduleDetection(0);
     }
 
+    private _revealHighlight() {
+        const content = this.lastContentInDescendant() as (Content & { highlightDeferred?: boolean }) | null;
+        if (content)
+            content.highlightDeferred = false;
+        this._renderLanguage();
+    }
+
     private _renderLanguage() {
         // Rerender only when the displayed grammar changes, including to plain text (#5515).
         // Load status cannot detect this; every unknown language prefix should not rebuild the DOM.
@@ -264,7 +276,10 @@ class CodeBlock extends Parent {
     }
 
     private _rerenderForGrammar(grammar: string) {
-        const content = this.lastContentInDescendant();
+        const content = this.lastContentInDescendant() as (Content & { highlightDeferred?: boolean }) | null;
+        // Still offscreen: _revealHighlight() renders the final grammar once.
+        if (content?.highlightDeferred)
+            return;
         if (!content) {
             this._renderedGrammar = grammar;
             return;
@@ -281,6 +296,8 @@ class CodeBlock extends Parent {
 
     override remove(source: ChangeSource = ChangeSource.User) {
         this.muya.codeLanguageDetection?.unwatch(this);
+        if (this.domNode)
+            this.muya.visibilityGate?.cancel(this.domNode);
         const content = this.lastContentInDescendant()?.domNode;
         if (content)
             this.muya.lineNumberLayout.unobserve(content);
@@ -304,7 +321,8 @@ class CodeBlock extends Parent {
         if (muya.options.codeBlockLineNumbers)
             this.classList.push('mu-line-numbers');
         this.createDomNode();
-        this._renderedGrammar = renderedGrammarFor(meta.lang ?? '');
+        // A gated block first renders as plain text (see CodeBlockContent.highlightDeferred).
+        this._renderedGrammar = muya.visibilityGate?.enabled ? '' : renderedGrammarFor(meta.lang ?? '');
     }
 
     queryBlock(path: TBlockPath) {

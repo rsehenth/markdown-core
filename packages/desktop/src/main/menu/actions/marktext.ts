@@ -1,5 +1,5 @@
 import path from 'path'
-import { autoUpdater } from 'electron-updater'
+import type { AppUpdater } from 'electron-updater'
 import { BrowserWindow, Menu, ipcMain } from 'electron'
 import { isFile } from 'common/filesystem'
 import { COMMANDS } from '../../commands'
@@ -21,49 +21,70 @@ const notifyUpdatesUnavailable = (browserWindow: BrowserWindow | null): void => 
   }
 }
 
-autoUpdater.autoDownload = false
+// electron-updater costs about 4 MiB of heap and 0.1 s at startup, and only a
+// build that ships app-update.yml can use it, so it loads on first use.
+let updaterPromise: Promise<AppUpdater> | null = null
 
-autoUpdater.on('error', (error: Error) => {
-  if (win) {
-    // Preserve the JS behavior: it tolerated `null` here; the typed event
-    // shape doesn't, but the same defensive code below stays in place.
-    const err = error as Error | null
-    win.webContents.send(
-      'mt::UPDATE_ERROR',
-      err === null ? 'Error: unknown' : (err.message || err).toString()
-    )
-  }
-})
+const loadUpdater = (): Promise<AppUpdater> => {
+  updaterPromise ??= import('electron-updater').then((mod) => {
+    // Node exposes electron-updater's getter-based CommonJS exports only on `default`.
+    const { autoUpdater } = mod.default ?? mod
+    configureUpdater(autoUpdater)
+    return autoUpdater
+  })
+  return updaterPromise
+}
 
-autoUpdater.on('update-available', (_info) => {
-  if (win) {
-    win.webContents.send(
-      'mt::UPDATE_AVAILABLE',
-      'Found an update, do you want download and install now?'
-    )
-  }
+const reportUpdaterError = (error: unknown): void => {
   runningUpdate = false
-})
+  if (win) win.webContents.send('mt::UPDATE_ERROR', String(error))
+}
 
-autoUpdater.on('update-not-available', (_info) => {
-  if (win) {
-    win.webContents.send('mt::UPDATE_NOT_AVAILABLE', 'Current version is up-to-date.')
-  }
-  runningUpdate = false
-})
+const configureUpdater = (autoUpdater: AppUpdater): void => {
+  autoUpdater.autoDownload = false
 
-autoUpdater.on('update-downloaded', (_event) => {
-  // TODO: We should ask the user, so that the user can save all documents and
-  // not just force close the application.
+  autoUpdater.on('error', (error: Error) => {
+    if (win) {
+      // Preserve the JS behavior: it tolerated `null` here; the typed event
+      // shape doesn't, but the same defensive code below stays in place.
+      const err = error as Error | null
+      win.webContents.send(
+        'mt::UPDATE_ERROR',
+        err === null ? 'Error: unknown' : (err.message || err).toString()
+      )
+    }
+  })
 
-  if (win) {
-    win.webContents.send(
-      'mt::UPDATE_DOWNLOADED',
-      'Update downloaded, application will be quit for update...'
-    )
-  }
-  setImmediate(() => autoUpdater.quitAndInstall())
-})
+  autoUpdater.on('update-available', (_info) => {
+    if (win) {
+      win.webContents.send(
+        'mt::UPDATE_AVAILABLE',
+        'Found an update, do you want download and install now?'
+      )
+    }
+    runningUpdate = false
+  })
+
+  autoUpdater.on('update-not-available', (_info) => {
+    if (win) {
+      win.webContents.send('mt::UPDATE_NOT_AVAILABLE', 'Current version is up-to-date.')
+    }
+    runningUpdate = false
+  })
+
+  autoUpdater.on('update-downloaded', (_event) => {
+    // TODO: We should ask the user, so that the user can save all documents and
+    // not just force close the application.
+
+    if (win) {
+      win.webContents.send(
+        'mt::UPDATE_DOWNLOADED',
+        'Update downloaded, application will be quit for update...'
+      )
+    }
+    setImmediate(() => autoUpdater.quitAndInstall())
+  })
+}
 
 ipcMain.on('mt::NEED_UPDATE', (_e, { needUpdate }: { needUpdate: boolean }) => {
   if (!hasUpdateConfiguration()) {
@@ -71,7 +92,9 @@ ipcMain.on('mt::NEED_UPDATE', (_e, { needUpdate }: { needUpdate: boolean }) => {
     return
   }
   if (needUpdate) {
-    autoUpdater.downloadUpdate()
+    loadUpdater()
+      .then((autoUpdater) => autoUpdater.downloadUpdate())
+      .catch(reportUpdaterError)
   } else {
     runningUpdate = false
   }
@@ -81,7 +104,6 @@ ipcMain.on('mt::check-for-update', (e) => {
   const senderWin = BrowserWindow.fromWebContents(e.sender)
   checkUpdates(senderWin)
 })
-
 
 export const userSetting = (): void => {
   ipcMain.emit('app-create-settings-window')
@@ -96,7 +118,9 @@ export const checkUpdates = (browserWindow: BrowserWindow | null): void => {
   if (!runningUpdate) {
     runningUpdate = true
     win = browserWindow
-    autoUpdater.checkForUpdates()
+    loadUpdater()
+      .then((autoUpdater) => autoUpdater.checkForUpdates())
+      .catch(reportUpdaterError)
   }
 }
 
@@ -117,7 +141,6 @@ export const osxShowAll = (): void => {
     Menu.sendActionToFirstResponder('unhideAllApplications:')
   }
 }
-
 
 export const loadMarktextCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.MT_HIDE, osxHide)

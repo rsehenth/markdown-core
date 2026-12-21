@@ -63,8 +63,9 @@ Root `package.json` orchestrates desktop scripts via `pnpm --filter markdown-cor
 - Code blocks are `packages/muya/src/block/commonMark/codeBlock` + `code.ts` + `content/codeBlockContent`.
 - Syntax highlighting uses **PrismJS** (`packages/muya/src/utils/prism`), with grammars loaded lazily on demand (`prism-${lang}.js` dynamic imports) and alias resolution. `loadedLanguages` starts with markup/css/clike/javascript; LaTeX/YAML loaded at startup.
 - Language selection: info string first word; UI language input uses Fuse.js search over Prism languages; unknown languages render as plain text.
-- **No automatic programming-language detection** exists. `ced` and `autoGuessEncoding` detect file character encoding only.
-- **Line numbers in code blocks** exist as an option: `codeBlockLineNumbers` (default `false`, persisted in `preferences.json`). Gutter is built by `utils/codeBlockLineNumbers.ts`, attached in `code.ts`/`codeBlock/index.ts`.
+- Automatic language detection for unlabeled fences was added in Stage 02 (`utils/languageDetection`, visible-only and cached; see `docs/tasks/ETAPA-02.md`). `ced` and `autoGuessEncoding` detect file character encoding only.
+- **Line numbers in code blocks**: `codeBlockLineNumbers` (enabled by default since Stage 01, persisted in `preferences.json`). Gutter is built by `utils/codeBlockLineNumbers.ts`, attached in `code.ts`/`codeBlock/index.ts`.
+- Since Stage 02B, Prism highlighting of a code block is deferred until the block first comes within 800 px of the viewport (`utils/visibilityGate.ts`, one shared `IntersectionObserver` per Muya instance); offscreen blocks render as plain text with line numbers. Without layout support (tests) highlighting runs immediately.
 - **Copy per code block** exists: `.mu-code-copy` button rendered per code block; copies raw code via Muya clipboard (`CopyType.COPY_CODE_CONTENT`) or `clipboardWriteText`, with success/failure feedback and accessible labels. Hidden for empty blocks and non-code-block reuse (frontmatter/math/diagrams).
 - Wrapping and code typography preferences: `wrapCodeBlocks`, `codeFontFamily`, `codeFontSize`.
 
@@ -143,13 +144,14 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 ## 14. Auto-update
 
 - Upstream flow: `electron-updater` in `main/menu/actions/marktext.ts`; events forwarded to renderer (`mt::UPDATE_*`), renderer store `autoUpdates.ts` shows notifications and sends `mt::NEED_UPDATE`; help menu only shows “Check for Updates” when `app-update.yml` exists; `bootInfo.isUpdatable` checks `app-update.yml`.
+- Since Stage 02B `electron-updater` is imported on first use, so normal startup does not load it.
 - Stage 00/00B isolation: `electron-builder.yml` has `publish: null` (no `app-update.yml` generated); repository metadata points to the official Markdown Core repository (`https://github.com/rsehenth/markdown-core`); `checkUpdates` and `mt::NEED_UPDATE` refuse to contact any feed unless `resources/app-update.yml` exists and report that update checks are not configured. No MarkText update server is referenced or contacted. Upstream release/website/sponsor publishing workflows were removed in Stage 00B.
 
 ## 15. Build and packaging
 
 - Scripts: root proxies to `packages/desktop`; `setup` (`pnpm install --frozen-lockfile --ignore-scripts` + `pnpm tsx scripts/postinstall.ts`), `dev` (`electron-vite dev`), `build` (`electron-vite build`), `build:unpack` (`minify-locales` + `electron-vite build`), `build:win:x64` (minify-locales + electron-rebuild + electron-vite build + electron-builder `--win --x64 --publish never`), plus mac/linux targets.
 - Supported environment (Stage 00B): Node `24.24.0` LTS validated (`^22.12.0 || ^24.0.0`), pnpm `10.33.4` pinned by `packageManager`, `.nvmrc` set to `24.24.0`. `.npmrc` does not pin `msvs_version`; `node-gyp` auto-detects VS 2022/2026. Windows requires the matching Spectre-mitigated libraries (VS 2026 / MSVC 14.51: `Microsoft.VisualStudio.Component.VC.14.51.x86.x64.Spectre`). The official install uses `--ignore-scripts` plus the explicit postinstall so `electron-rebuild` uses its project-local `node-gyp` instead of relying on a global `node-gyp` in PATH.
-- `packages/desktop/electron.vite.config.ts` defines `MARKTEXT_VERSION` / `MARKTEXT_VERSION_STRING` from package.json and path aliases.
+- `packages/desktop/electron.vite.config.ts` defines `MARKTEXT_VERSION` / `MARKTEXT_VERSION_STRING` from package.json and path aliases. Since Stage 02B the renderer JavaScript is minified (`build.minify: true`); CSS minification stays off because lightningcss rejects an invalid upstream rule.
 - `postinstall` (`scripts/postinstall.ts`): ensures native-keymap source, downloads Electron binary, runs patch-package, electron-rebuild, minifies locales, emits Muya typings.
 - GitHub automation (Stage 00B): upstream release, website deploy and sponsor workflows were removed; remaining workflows are PR validation (`build`, `lint`, `test`, `e2e`, Muya checks) plus `validate-licenses` (push `main`). No automatic publishing workflow exists; `.github/actions/setup` defaults to Node `24.24.0`.
 - `electron-builder.yml` (Stage 00 identity): `appId: com.markdowncore.app`, `productName: Markdown Core`, `win.executableName: MarkdownCore`, artifact names `markdown-core-*`, file association ProgId `MarkdownCore.Document`, NSIS script updated to `MarkdownCore.exe` and own uninstall settings folder.

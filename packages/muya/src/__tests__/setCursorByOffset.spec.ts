@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Muya } from '../muya';
-import { injectSentinels, resolveSentinelCursor } from '../selection/offsetCursor';
+import { injectSentinels, isSameState, resolveSentinelCursor, resolveStateSentinelCursor } from '../selection/offsetCursor';
 
 // PARITY (gap PG2): the source-code -> WYSIWYG handoff carries only a
 // CodeMirror `{ line, ch }` index cursor. `setCursorByOffset` reproduces the
@@ -134,5 +134,49 @@ describe('muya.setCursorByOffset() (PG2)', () => {
         // have cleared it).
         const after = muya.getHistory();
         expect(after.stack.undo.length).toBe(before.stack.undo.length);
+    });
+
+    it('resolves cursors from parsed state exactly like the rebuilt tree', () => {
+        const markdown = '# Title\n\nPara with **bold** text\n\n```js\nconst a = 1\n```\n\n- item one\n- item two\n\n> quoted line\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n';
+        const muya = bootMuya(markdown);
+        const cursors = [
+            // Line start: the marker turns the heading into a paragraph in the sentinel parse.
+            { anchor: { line: 0, ch: 0 }, focus: { line: 0, ch: 0 } },
+            { anchor: { line: 0, ch: 3 }, focus: { line: 0, ch: 3 } },
+            { anchor: { line: 2, ch: 2 }, focus: { line: 2, ch: 9 } },
+            { anchor: { line: 4, ch: 4 }, focus: { line: 4, ch: 4 } },
+            { anchor: { line: 5, ch: 6 }, focus: { line: 5, ch: 6 } },
+            { anchor: { line: 9, ch: 4 }, focus: { line: 8, ch: 3 } },
+            { anchor: { line: 11, ch: 5 }, focus: { line: 11, ch: 5 } },
+            { anchor: { line: 15, ch: 2 }, focus: { line: 15, ch: 2 } },
+        ];
+        const clean = muya.getMarkdown();
+        let compared = 0;
+        for (const cursor of cursors) {
+            const sentinelMarkdown = injectSentinels(clean, cursor)!;
+            const fromState = resolveStateSentinelCursor(muya.editor.jsonState.markdownToState(sentinelMarkdown));
+            muya.editor.setContent(sentinelMarkdown);
+            const fromTree = resolveSentinelCursor(muya.editor.scrollPage!);
+            muya.editor.setContent(clean);
+            expect(fromState).toEqual(fromTree);
+            compared++;
+        }
+        expect(compared).toBe(cursors.length);
+    });
+
+    it('keeps the rendered blocks when the state path resolves the cursor', () => {
+        const muya = bootMuya('first\n\nsecond\n');
+        const firstBlock = muya.editor.scrollPage!.firstChild;
+        expect(muya.setCursorByOffset({ anchor: { line: 2, ch: 3 }, focus: { line: 2, ch: 3 } })).toBe(true);
+        expect(muya.editor.scrollPage!.firstChild).toBe(firstBlock);
+        expect(muya.getSelectionState()).toMatchObject({ anchor: { offset: 3 }, focus: { offset: 3 } });
+    });
+
+    it('compares state trees structurally', () => {
+        const muya = bootMuya('text\n');
+        const { jsonState } = muya.editor;
+        expect(isSameState(jsonState.markdownToState(muya.getMarkdown()), jsonState.getState())).toBe(true);
+        expect(isSameState(jsonState.markdownToState('text\n\nextra paragraph\n'), jsonState.getState())).toBe(false);
+        expect(isSameState(jsonState.markdownToState('# text\n'), jsonState.getState())).toBe(false);
     });
 });

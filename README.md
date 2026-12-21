@@ -4,7 +4,7 @@ Markdown Core is an open-source Markdown editor and viewer derived from [MarkTex
 
 ## Status
 
-Stage 00 (fork, initial integration and technical audit) and Stage 00B (build environment sanitation and GitHub integration) are complete. The application builds and runs with an independent Markdown Core identity. Planned product features are not implemented yet; see [ROADMAP.md](ROADMAP.md).
+Markdown Core is developed in owner-approved stages. The application builds and runs with an independent Markdown Core identity. Stage status and planned work are tracked in [ROADMAP.md](ROADMAP.md).
 
 Official repository: <https://github.com/rsehenth/markdown-core>
 
@@ -122,8 +122,7 @@ Preferences, logs, recovery/session state and Chromium profile data live under t
 
 - [ROADMAP.md](ROADMAP.md) — planned product direction
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — confirmed technical architecture and audit
-- [docs/tasks/ETAPA-00.md](docs/tasks/ETAPA-00.md) — Stage 00 execution record
-- [docs/tasks/ETAPA-00B.md](docs/tasks/ETAPA-00B.md) — Stage 00B execution record
+- [docs/tasks/](docs/tasks/) — one execution report per stage (`ETAPA-<stage>.md`)
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — third-party licenses
 - [AGENTS.md](AGENTS.md) — development and testing rules for contributors and AI agents
 

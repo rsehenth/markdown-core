@@ -89,6 +89,7 @@ export class ScrollPage extends Parent {
         muya.ui.hideAllFloatTools();
         muya.lineNumberLayout.reset();
         muya.codeLanguageDetection.reset();
+        muya.visibilityGate.reset();
         this.empty();
         this.append(
             ...state.map((block) => {

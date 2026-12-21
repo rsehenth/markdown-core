@@ -364,6 +364,11 @@ code.mu-code .mu-code-copy:hover {
     filter: drop-shadow(16px 0 var(--icon-color));
 }
 
+.mu-code-copy i.icon > i.icon-inner {
+    background: url('../icons/copy/2.png') no-repeat;
+    background-size: 100%;
+}
+
 .mu-fenced-code.mu-active .mu-code::after {
     content: 'fenced';
 }

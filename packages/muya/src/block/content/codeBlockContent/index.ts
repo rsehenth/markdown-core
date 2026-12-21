@@ -89,6 +89,8 @@ function hasStateMeta(
 
 class CodeBlockContent extends Content {
     private _initialLang: string;
+    // True until the owning code block first nears the viewport; renders plain text meanwhile.
+    public highlightDeferred = false;
     public override parent: Code | null = null;
 
     static override blockName = 'codeblock.content';
@@ -141,6 +143,7 @@ class CodeBlockContent extends Content {
         this.classList = [...this.classList, 'mu-codeblock-content'];
         this.attributes.frontMatter = muya.i18n.t('Input Front Matter...');
         this.attributes.math = muya.i18n.t('Input Mathematical Formula...');
+        this.highlightDeferred = state.name === 'code-block' && !!muya.visibilityGate?.enabled;
         this.createDomNode();
     }
 
@@ -191,7 +194,8 @@ class CodeBlockContent extends Content {
             : '';
 
         if (
-            fullLengthLang
+            !this.highlightDeferred
+            && fullLengthLang
             && /\S/.test(code)
             && loadedLanguages.has(fullLengthLang)
         ) {

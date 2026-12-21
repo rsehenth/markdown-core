@@ -43,7 +43,7 @@ Stages are indicative; each one requires owner approval before implementation. E
 - Duplicated reading and settings controls removed; contrast of the new chrome reviewed across the 33 themes.
 - Display scaling checked at 100%, 125% and 150%. See `docs/tasks/ETAPA-01B.md`.
 
-### Stage 02 — Smart Syntax Engine (implemented, awaiting owner approval)
+### Stage 02 — Smart Syntax Engine (complete, approved by the owner)
 
 **Priority requirement: reduce the cost of line numbers on code blocks.** They stay enabled by default. Stage 02 measured about −1.89 s and −139 MiB on a 220.5 KiB document with 1,400 code blocks versus the Stage 01 base commit, with line numbers still enabled. Remaining cost versus disabled is +1.70 s and +42 MiB (reduced from +3.53 s and +176 MiB). See `docs/tasks/ETAPA-02.md`.
 
@@ -53,6 +53,17 @@ Stages are indicative; each one requires owner approval before implementation. E
 - Fixed insufficient contrast across all 33 themes, including Ulysses (body/sidebar/toolbar/status), small interface text, icons, controls, notification colours and primary buttons.
 - New preference: automatic code-block language detection (enabled by default, live toggle, persisted with schema/defaults/search entry); line-number and wrap preferences reused.
 - Independent interface/document/code theme architecture, custom skins, independent code palette and log/error visual semantics remain reserved for a later authorized stage (Stage 04 architecture as directed).
+
+### Stage 02B — Advanced performance and memory optimization (complete, approved by the owner)
+
+Measured on the same machine, documents and harness before and after (medians; see `docs/tasks/ETAPA-02B.md`). Stress document: 225.6 KiB, 1,400 code blocks, line numbers on.
+
+- Stress document: ready 2.89 s → 1.44 s; aggregate working set 877 → 587 MiB (634 → 527 MiB after a forced GC); live DOM nodes 74.5k → 41.4k; keystroke latency in a code block 93 → 66 ms.
+- Cost of line numbers on the stress document: +0.06 s and +13–25 MiB (Stage 02: +1.70 s and +42 MiB).
+- Small document: ready 0.94 s → 0.78 s; working set 426 → 412 MiB (private 151 → 138 MiB). Time to window 0.49 s → 0.39 s.
+- Opening a document rendered it three times (`setCursorByOffset` rebuilt the tree twice); it now renders once.
+- Offscreen code blocks stay plain text until they near the viewport; `electron-updater` loads on demand; renderer JavaScript is minified; per-keystroke TOC comparison and content hashing no longer allocate per character or walk reactive proxies.
+- The 250–350 MiB small-document target is not reachable while Electron runs four processes: about 274 MiB of the aggregate figure is shared binary pages counted once per process. Private working set is about 138 MiB.
 
 ### Stage 03 — Reading, editing, export and offline
 
@@ -71,9 +82,14 @@ Stages are indicative; each one requires owner approval before implementation. E
 
 Objective: reduce memory usage, startup time and package size without removing features.
 
-- Establish reproducible performance baselines (startup, memory, small/large documents, bundle sizes).
-- Reduce memory consumption and rendering time for large documents; the Stage 00 baseline used ~1.1 GiB and ~3.7 s for a ~196 KB document.
-- Lazy-load heavy capabilities and libraries on demand: Mermaid, Vega/Vega-Lite, KaTeX, Prism grammars, CodeMirror modes and other large dependencies.
+- Baselines, large-document memory/rendering work and the first lazy-loading pass were done in Stage 02B. Mermaid, Vega/Vega-Lite, PlantUML, flowchart, export fonts and Prism grammars were already loaded on demand.
+- Future optimizations identified in Stage 02B (not implemented; see `docs/tasks/ETAPA-02B.md` §9):
+  - Index Muya sibling offsets (`LinkedList.offset`); selection-path computation costs ~7 ms per keystroke on 1,400-block documents.
+  - Lazy-load CodeMirror (source mode), with E2E coverage for starting in source mode.
+  - Make KaTeX inline rendering asynchronous so KaTeX can leave the startup bundle.
+  - Remove the now-unused `deep-equal` and `@types/deep-equal` dependencies (lockfile change; needs approval).
+  - Fix the invalid upstream `var(sideBarTitleColor)` rule in `titleBar/index.vue` (visible hover change), then enable CSS minification.
+  - Optionally debounce the per-keystroke `json-change` pipeline (Markdown serialization, word count, TOC, state snapshot) for very large documents.
 - Evaluate code-splitting and on-demand renderer chunks; avoid eagerly loading every grammar/library.
 - Improve startup time and cold-start behavior.
 - Reduce application/package size (Electron packaging, asar contents, unused assets/locales).

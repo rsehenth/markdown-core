@@ -52,11 +52,11 @@ Forced device scale factors 100%, 125% and 150%, with window sizes corresponding
 
 | File | Shows |
 | --- | --- |
-| `01-claro.png` | Light theme, editing |
-| `02-escuro.png` | Dark theme |
-| `03-leitura.png` | Reading mode |
-| `04-codigo-fonte.png` | Source mode |
-| `05-escala-100.png`, `-125.png`, `-150.png` | Scaling on the 1366×768 size |
+| `01-light.png` | Light theme, editing |
+| `02-dark.png` | Dark theme |
+| `03-reading.png` | Reading mode |
+| `04-source.png` | Source mode |
+| `05-scale-100.png`, `-125.png`, `-150.png` | Scaling on the 1366×768 size |
 
 ## 6. Tests
 

@@ -131,6 +131,71 @@ export function resolveSentinelCursor(scrollPage: ScrollPage): ITextSelectionSta
     };
 }
 
+// Structural equality of plain state trees; undefined-valued keys count as absent.
+export function isSameState(a: unknown, b: unknown): boolean {
+    if (a === b)
+        return true;
+    if (Array.isArray(a))
+        return Array.isArray(b) && a.length === b.length && a.every((item, i) => isSameState(item, b[i]));
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(b))
+        return false;
+    const left = a as Record<string, unknown>;
+    const right = b as Record<string, unknown>;
+    const keys = Object.keys(left).filter(key => left[key] !== undefined);
+    return keys.length === Object.keys(right).filter(key => right[key] !== undefined).length
+        && keys.every(key => isSameState(left[key], right[key]));
+}
+
+interface IStateSentinelHit {
+    path: (string | number)[];
+    offset: number;
+}
+
+function _findStateSentinel(node: unknown, sentinel: string, path: (string | number)[]): IStateSentinelHit | null {
+    if (typeof node === 'string') {
+        const offset = node.indexOf(sentinel);
+        return offset > -1 ? { path: [...path], offset } : null;
+    }
+    if (!node || typeof node !== 'object')
+        return null;
+    const isArray = Array.isArray(node);
+    for (const [key, child] of Object.entries(node)) {
+        path.push(isArray ? Number(key) : key);
+        const hit = _findStateSentinel(child, sentinel, path);
+        path.pop();
+        if (hit)
+            return hit;
+    }
+    return null;
+}
+
+/**
+ * State-only twin of resolveSentinelCursor(): state paths are the selection
+ * paths the rendered sentinel tree would report, so no DOM rebuild is needed.
+ */
+export function resolveStateSentinelCursor(sentinelState: TState[]): ITextSelectionState | null {
+    const anchorHit = _findStateSentinel(sentinelState, ANCHOR_SENTINEL, []);
+    const focusHit = _findStateSentinel(sentinelState, FOCUS_SENTINEL, []);
+    if (!anchorHit && !focusHit)
+        return null;
+    const anchor = anchorHit ?? focusHit!;
+    const focus = focusHit ?? anchorHit!;
+    let anchorOffset = anchor.offset;
+    let focusOffset = focus.offset;
+    // Same normalisation as resolveSentinelCursor(): offsets exclude the other marker.
+    if (anchorHit && focusHit && anchor.path.join('/') === focus.path.join('/')) {
+        if (anchorOffset <= focusOffset)
+            focusOffset = Math.max(focusOffset - ANCHOR_SENTINEL.length, anchorOffset);
+        else
+            anchorOffset = Math.max(anchorOffset - FOCUS_SENTINEL.length, focusOffset);
+    }
+    return {
+        kind: SelectionType.TEXT,
+        anchor: { offset: anchorOffset, path: anchor.path },
+        focus: { offset: focusOffset, path: focus.path },
+    };
+}
+
 // Mutate the supplied state at a text path with a clamped offset.
 // Return false when the path has no string text; callers must supply a throwaway clone.
 function _injectSentinelAtPath(

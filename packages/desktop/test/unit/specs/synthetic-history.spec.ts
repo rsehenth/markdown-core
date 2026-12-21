@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { SyntheticHistory } from '@/components/editorWithTabs/syntheticHistory'
+import { SyntheticHistory, hashContent } from '@/components/editorWithTabs/syntheticHistory'
 
 // Mirror of the store's PG15 dirty/clean decision (store/editor.ts): a tab is
 // clean iff the current synthetic history entry id equals the saved id. We feed
@@ -123,5 +123,30 @@ describe('SyntheticHistory (saved/clean indicator id allocator)', () => {
     })
     expect(hist.stack).toHaveLength(1)
     expect(typeof hist.stack[0].id).toBe('number')
+  })
+})
+
+// Reference FNV-1a 64 with BigInt, as implemented before the limb rewrite.
+const referenceHash = (content: string): bigint => {
+  const normalized = content.replace(/[\r\n]+$/, '')
+  let hash = 0xcbf29ce484222325n
+  for (let i = 0; i < normalized.length; i++) {
+    hash ^= BigInt(normalized.charCodeAt(i))
+    hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn
+  }
+  return hash
+}
+
+describe('hashContent', () => {
+  it('matches the BigInt FNV-1a 64 reference', () => {
+    const samples = [
+      '',
+      '\n\r\n',
+      'a',
+      '# Title\n\nbody\r\n',
+      'emoji 😀 and CJK 中文 and \uffff\u0000',
+      'x'.repeat(5000) + '\n'
+    ]
+    for (const sample of samples) expect(hashContent(sample)).toBe(referenceHash(sample))
   })
 })

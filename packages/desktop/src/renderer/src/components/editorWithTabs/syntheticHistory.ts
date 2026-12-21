@@ -4,22 +4,39 @@
 
 // Ignore trailing newlines: save normalizes them and engine round-trips may change them
 // without an edit, which would otherwise prevent undo-to-saved from reading as clean.
-const stripTrailingNewlines = (content: string): string =>
-  content.replace(/[\r\n]+$/, '')
+const contentEnd = (content: string): number => {
+  let end = content.length
+  while (end > 0) {
+    const code = content.charCodeAt(end - 1)
+    if (code !== 10 && code !== 13) break
+    end--
+  }
+  return end
+}
 
 // Use compact 64-bit content keys instead of retaining every document snapshot.
 // The wider hash reduces collisions that could incorrectly mark divergent content clean.
-const FNV64_OFFSET = 0xcbf29ce484222325n
-const FNV64_PRIME = 0x100000001b3n
-const MASK64 = 0xffffffffffffffffn
-const hashContent = (content: string): bigint => {
-  const normalized = stripTrailingNewlines(content)
-  let hash = FNV64_OFFSET
-  for (let i = 0; i < normalized.length; i++) {
-    hash ^= BigInt(normalized.charCodeAt(i))
-    hash = (hash * FNV64_PRIME) & MASK64
+// FNV-1a 64 over UTF-16 code units, in four 16-bit limbs: a BigInt per character
+// made each keystroke allocate hundreds of thousands of objects on large files.
+// The prime 0x100000001b3 is 0x1b3 at limb 0 plus 0x100 at limb 2.
+export const hashContent = (content: string): bigint => {
+  const end = contentEnd(content)
+  let h0 = 0x2325
+  let h1 = 0x8422
+  let h2 = 0x9ce4
+  let h3 = 0xcbf2
+  for (let i = 0; i < end; i++) {
+    h0 ^= content.charCodeAt(i)
+    const t0 = h0 * 0x1b3
+    const t1 = h1 * 0x1b3 + (t0 >>> 16)
+    const t2 = h2 * 0x1b3 + h0 * 0x100 + (t1 >>> 16)
+    const t3 = h3 * 0x1b3 + h1 * 0x100 + (t2 >>> 16)
+    h0 = t0 & 0xffff
+    h1 = t1 & 0xffff
+    h2 = t2 & 0xffff
+    h3 = t3 & 0xffff
   }
-  return hash
+  return (BigInt(h3 * 0x10000 + h2) << 32n) | BigInt(h1 * 0x10000 + h0)
 }
 
 export interface IFileHistoryLike {

@@ -29,8 +29,10 @@ import { selectedReadingText } from './inline/readingText';
 import {
     injectSentinels,
     injectStateSentinels,
+    isSameState,
     locateSentinelOffsets,
     resolveSentinelCursor,
+    resolveStateSentinelCursor,
 } from './selection/offsetCursor';
 import { createTextSelectionState } from './selection/state';
 import { SelectionType } from './selection/types';
@@ -45,6 +47,7 @@ import { GITHUB_ALERT_TYPES, githubAlertBlockType, githubAlertMarker } from './u
 import { imageToMarkdown } from './utils/image';
 import { CodeLanguageDetectionScheduler } from './utils/languageDetection/scheduler';
 import { toListDelimiter } from './utils/listMarker';
+import { VisibilityGate } from './utils/visibilityGate';
 import './assets/styles/blockSyntax.css';
 import './assets/styles/index.css';
 import './assets/styles/inlineSyntax.css';
@@ -165,6 +168,7 @@ export class Muya {
     public i18n: I18n;
     public lineNumberLayout: LineNumberLayoutManager;
     public codeLanguageDetection: CodeLanguageDetectionScheduler;
+    public visibilityGate: VisibilityGate;
 
     private _uiPlugins: Record<string, unknown> = {};
     private _documentUpdateDepth = 0;
@@ -215,6 +219,7 @@ export class Muya {
         this.domNode = getContainer(element, this.options);
         this.lineNumberLayout = new LineNumberLayoutManager();
         this.codeLanguageDetection = new CodeLanguageDetectionScheduler();
+        this.visibilityGate = new VisibilityGate();
         this.editor = new Editor(this);
         this.ui = new Ui(this);
         this.i18n = new I18n(this, this.options.locale);
@@ -1167,6 +1172,15 @@ export class Muya {
         if (sentinelMarkdown == null)
             return false;
 
+        // The rebuild below leaves the tree as a fresh parse of cleanMarkdown. When the
+        // live state already equals that parse, resolving on parsed state gives the
+        // same selection without two full DOM rebuilds (the common case).
+        const { jsonState } = this.editor;
+        if (isSameState(jsonState.markdownToState(cleanMarkdown), jsonState.getState())) {
+            const stateCursor = resolveStateSentinelCursor(jsonState.markdownToState(sentinelMarkdown));
+            return stateCursor ? this.setSelection(stateCursor) : false;
+        }
+
         // The tree has no source-line map; a synchronous sentinel rebuild resolves it
         // without an intermediate paint. setContent clears history, so preserve it here.
         const savedHistory = this.getHistory();
@@ -1636,6 +1650,7 @@ export class Muya {
     destroy() {
         this.lineNumberLayout.destroy();
         this.codeLanguageDetection.destroy();
+        this.visibilityGate.destroy();
         this.editor.inlineEngine.dispose();
         this.editor.textDrag?.destroy();
         this.editor.selection.cancel();

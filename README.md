@@ -6,7 +6,7 @@ Markdown Core is an open-source Markdown editor and viewer derived from [MarkTex
 
 Markdown Core is developed in owner-approved stages. The application builds and runs with an independent Markdown Core identity. Stage status and planned work are tracked in [ROADMAP.md](ROADMAP.md).
 
-Markdown Core 1.0.0 is the first planned stable Windows x64 release. Release qualification and distribution status are recorded in the [Stage 08C report](docs/tasks/ETAPA-08C.md). Stages [08D](docs/tasks/ETAPA-08D.md) (first-run experience and usability) and 08E (performance and memory audit) precede the release.
+Markdown Core 1.0.0 is the first planned stable Windows x64 release. Release qualification and distribution status are recorded in the [Stage 08C report](docs/tasks/ETAPA-08C.md). The definitive candidate comes from [Stage 08D](docs/tasks/ETAPA-08D.md) (first-run experience and usability); the owner waived the planned Stage 08E memory audit.
 
 Official repository: <https://github.com/rsehenth/markdown-core>
 

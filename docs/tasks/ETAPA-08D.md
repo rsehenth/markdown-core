@@ -1,6 +1,6 @@
 # Stage 08D — First-run experience, project identity and usability
 
-**Status: awaiting owner approval.** Base commit: `e572890b5a85aac2c935d3df19e30ad938094f7c` (1.0.0 candidate). No commit, push, tag, release, signature or manifest was produced. Previous candidates under `dist/` were not modified.
+**Status: approved by the owner and closed on 2026-12-22.** Base commit: `e572890b5a85aac2c935d3df19e30ad938094f7c` (previous 1.0.0 candidate). The definitive candidate below is built from local commit `1b53d9ca8bd2c7222da40e8d2c6e350f795b541b`; its manifest signature is pending the owner. No push, tag or release was made. Earlier candidates under `dist/` were not modified.
 
 ## Delivered
 
@@ -52,10 +52,43 @@ Screenshots for visual review are in [docs/assets/etapa-08d/](../assets/etapa-08
 - The taskbar icon on the owner's desktop; only the loading of the icon file was checked.
 - When the first start opens a document, `Welcome.md` is not created later, so that it never replaces a restored session.
 - A physical print, the content of the system print dialog, screen readers and Windows 10.
-- Memory use; it belongs to Stage 08E.
+- Dependency advisories were not audited again; the lockfile is unchanged since Stage 08C.
+- The definitive packages were inspected and compared, but not installed, and no virtual machine was started.
 
 ## Known limits
 
-- The Editor and Reading sub-tab labels (Editing, Files and Encoding, Images and Tools) are in English in the twelve locales other than English and Portuguese. This predates the stage and is not fixed.
-- The twelve locales other than English and Portuguese use English for the new strings.
-- Definitive installers, manifest and signature follow the approval of Stages 08D and 08E.
+- The twelve locales other than English and Portuguese use English for the strings added in this stage.
+
+## Closure
+
+The owner approved the stage and the earlier test repairs, and waived Stage 08E: the observed 180-190 MB is satisfactory for the Electron architecture. No optimization or migration work was done.
+
+- The three Editor and Reading tab labels are now translated in the twelve affected locales; English and Portuguese are unchanged. Locale parity passed (14 locales, 1012 keys; 76 locale tests).
+- Typecheck passed. ESLint on the files changed since the base commit found one indentation error in the welcome guide spec, which earlier validation had missed; it is fixed. One existing non-null assertion warning remains. Git hooks are not installed in this worktree.
+- Features, test repairs, the indentation fix and the translations are separate local commits.
+
+### Memory regression check
+
+Previous signed candidate against the definitive build, both packaged, with temporary profiles. Private working set summed over four processes, 20 seconds after launch, median of three runs.
+
+| Case | Previous | Definitive |
+| --- | ---: | ---: |
+| Existing profile, small document | 182.5 MB | 181.5 MB |
+| First run (blank document before; guide and `Welcome.md` now) | 173.3 MB | 202.6 MB |
+| Existing profile, `Welcome.md` content, no guide | - | 197.6 MB |
+
+No regression for an existing profile. On the first run the increase comes mostly from rendering the demonstration document; the guide adds about 5 MB, within the spread between runs (191-214 MB across the last two cases).
+
+## Definitive 1.0.0 candidate
+
+Built once from a clean detached checkout with Node.js 24.24.0, pnpm 10.33.4, Electron 45.8.2, electron-builder 26.18.1, the checksum-verified NSIS 1.2.1 and 7-Zip 26.05 tools, and `--publish never`. Lockfile SHA-256: `6ca4a33d5b5e1117cdfc82b75dfd846ada725de220d81cdf8ae649ab62033eda`.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `markdown-core-win-x64-1.0.0-setup.exe` | 153,970,530 | `16bdd6fd00e51c921fc2124b89aff5b362718049565390eef4c543e5e8c8eec1` |
+| `markdown-core-win-x64-1.0.0-portable.exe` | 131,976,428 | `dcae2a0d7a71b081ec6ebeb9be50248b816875ea6fc7a39c0a48df921a367fd1` |
+| `markdown-core-win-x64-1.0.0.zip` | 193,641,298 | `169848a12193dcd5e35d3a6b66cb38693f29137a77851df873bb5845d681a54c` |
+| `markdown-core-update.json` | 1,003 | `6fe0e3410832f95167193d160eaf0e2f4fa9b89b7632978c34e947ce36a7e1b9` |
+| `markdown-core-update.json.sig` | 64 | Pending owner signature |
+
+Verification: the ZIP test passed; the setup, portable and ZIP payloads match the unpacked build in 113 files each; 18,941 ASAR file hashes (55 unpacked) and the executable's ASAR header record match; the fuse settings are as required; the embedded public key matches the approved fingerprint `e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059`; the MIT license and third-party notices ship under `resources/licenses`; Authenticode is `NotSigned`, as intended; `--version` reports 1.0.0. ASAR SHA-256: `55252e75be4e7e90af6207713623b1ee05d3dc787deed636d3200392b9755f4c`.

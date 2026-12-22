@@ -17,23 +17,25 @@
   <main>
     <h1>Markdown Core 1.0.0</h1>
     <p>Windows x64 release manual · Developer: <a href="https://github.com/rsehenth">Lucas Sehnem</a> · <a href="https://github.com/rsehenth/markdown-core">Repository</a> · MIT license</p>
-    <p class="status"><strong>Awaiting owner qualification.</strong> Windows 10 compatibility has not been qualified. Additional VM tests were waived by the owner; unexecuted scenarios are not approved.</p>
+    <p class="status"><strong>Approved build; manifest signature pending.</strong> Windows 10 compatibility has not been qualified. Additional VM tests were waived by the owner; unexecuted scenarios are not approved.</p>
     <h2>Candidate and integrity</h2>
-    <p>The candidate consists of the NSIS installer, portable executable, ZIP, signed update manifest and detached signature. The replacement was built from source commit <code>e572890b5a85aac2c935d3df19e30ad938094f7c</code>. The prior candidate is retained as historical evidence. The owner signed the manifest locally; the signature and all three artifact digests were verified. See the <a href="tasks/ETAPA-08C.md">qualification report</a>.</p>
-    <table><thead><tr><th>File</th><th>SHA-256</th></tr></thead><tbody>
-      <tr><td>Installer</td><td><code>92c93f17a5e264ae235a8037fd6d08830c58d96fa28dc5b6c98c6a74ac7db81e</code></td></tr>
-      <tr><td>Portable</td><td><code>50a7d0c963a7f8fa6900480e46e18ea2638db418c21b8cf898b79fe96897e8c6</code></td></tr>
-      <tr><td>ZIP</td><td><code>0ef1fd6923aa758ada8a7cdce8b6e51b0595726335467196fee45b9d5b48b47b</code></td></tr>
-      <tr><td>Manifest</td><td><code>f89c738a93c7bfac5affa5fc9937f0c2a38e6a1cf38234c85d0fc5fac0981424</code></td></tr>
-      <tr><td>Detached signature</td><td><code>eb0d3e82585c9b8b5220d61ea1dc167065cfb6273a48f7726b6fc8f4ba6f28af</code></td></tr>
+    <p>The candidate consists of the NSIS installer, portable executable, ZIP, signed update manifest and detached signature. It was built from source commit <code>1b53d9ca8bd2c7222da40e8d2c6e350f795b541b</code>. Earlier candidates are retained as historical evidence. The owner must sign the manifest locally before publication. See the <a href="tasks/ETAPA-08D.md">stage report</a>.</p>
+    <table><thead><tr><th>File</th><th>Bytes</th><th>SHA-256</th></tr></thead><tbody>
+      <tr><td><code>markdown-core-win-x64-1.0.0-setup.exe</code></td><td>153,970,530</td><td><code>16bdd6fd00e51c921fc2124b89aff5b362718049565390eef4c543e5e8c8eec1</code></td></tr>
+      <tr><td><code>markdown-core-win-x64-1.0.0-portable.exe</code></td><td>131,976,428</td><td><code>dcae2a0d7a71b081ec6ebeb9be50248b816875ea6fc7a39c0a48df921a367fd1</code></td></tr>
+      <tr><td><code>markdown-core-win-x64-1.0.0.zip</code></td><td>193,641,298</td><td><code>169848a12193dcd5e35d3a6b66cb38693f29137a77851df873bb5845d681a54c</code></td></tr>
+      <tr><td><code>markdown-core-update.json</code></td><td>1,003</td><td><code>6fe0e3410832f95167193d160eaf0e2f4fa9b89b7632978c34e947ce36a7e1b9</code></td></tr>
+      <tr><td><code>markdown-core-update.json.sig</code></td><td>64</td><td>Pending owner signature</td></tr>
     </tbody></table>
+    <h2>First run</h2>
+    <p>A new profile opens a skippable welcome guide and a demonstration document. The guide can be reopened from <strong>Help</strong>. The toolbar has a print button beside Save.</p>
     <h2>Install and use</h2>
     <p>Run the installer and choose a user scope, installation directory and desired optional file formats. Windows controls the default application; use Windows Settings to change defaults. On uninstall, retain settings unless you explicitly choose to remove them. Keep documents separately.</p>
     <h2>Portable and ZIP</h2>
     <p>The portable executable stores its profile in a <code>markdown-core-user-data</code> folder alongside the executable. For ZIP, create that folder beside <code>MarkdownCore.exe</code> before launching to use a separate profile. Close the app and back up documents and the profile before manually replacing a verified download.</p>
     <h2>Updates and release</h2>
     <p>Automatic checks are opt-in. The updater verifies the signed manifest and the downloaded artifact digest. The Windows executables do not use Authenticode and may trigger SmartScreen.</p>
-    <p>Publication, tags and Stage 09 require separate owner authorization. Retain the original MIT license and MarkText and contributor attribution.</p>
+    <p>The planned Stage 08E memory audit was waived by the owner. Publication, tags and Stage 09 require separate owner authorization. Retain the original MIT license and MarkText and contributor attribution.</p>
   </main>
 </body>
 </html>

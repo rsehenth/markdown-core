@@ -4,6 +4,8 @@
 
 **Production decision: awaiting owner qualification.** A replacement candidate was built after the association-status corrections. Its manifest signature and artifact digests have been verified after the owner-controlled local signing step. The owner waived additional VM testing; unexecuted scenarios are not approved. Windows 10 compatibility remains unverified.
 
+**Superseded:** the definitive 1.0.0 candidate is the one recorded in the [Stage 08D report](ETAPA-08D.md#definitive-100-candidate). The results below are historical.
+
 ## Replacement candidate - 2026-12-22
 
 The owner authorized the targeted association corrections and About attribution, requested a replacement 1.0.0 candidate, and waived additional virtual-machine qualification. Source commit `e572890b5a85aac2c935d3df19e30ad938094f7c` changes the unnamed registry value parser to rely on the `/ve` result rather than a localized label. Association status uses the Windows HKCR merged class view, while installation selections fall back from HKCU to HKLM. UserChoice remains read-only and registration is distinguished from the selected default. The About page identifies Lucas Sehnem and links to the developer's GitHub profile and the repository; upstream credits remain present.

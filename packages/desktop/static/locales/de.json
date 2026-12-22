@@ -791,10 +791,10 @@
       "failed": "Erkennung fehlgeschlagen. Bitte erneut prüfen."
     },
     "editorSubTabs": {
-      "editing": "Editing",
+      "editing": "Bearbeitung",
       "markdown": "Markdown",
-      "files": "Files and Encoding",
-      "tools": "Images and Tools"
+      "files": "Dateien und Kodierung",
+      "tools": "Bilder und Werkzeuge"
     },
     "fileAssociations": {
       "description": "Choose which file formats Markdown Core should register as an available handler. Registering a handler makes Markdown Core appear in Open With and Windows Default Apps without forcing your default application.",

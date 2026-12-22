@@ -791,10 +791,10 @@
       "failed": "检测失败，请重新检测。"
     },
     "editorSubTabs": {
-      "editing": "Editing",
+      "editing": "编辑",
       "markdown": "Markdown",
-      "files": "Files and Encoding",
-      "tools": "Images and Tools"
+      "files": "文件与编码",
+      "tools": "图片与工具"
     },
     "fileAssociations": {
       "description": "Choose which file formats Markdown Core should register as an available handler. Registering a handler makes Markdown Core appear in Open With and Windows Default Apps without forcing your default application.",

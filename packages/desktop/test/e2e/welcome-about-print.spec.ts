@@ -110,7 +110,7 @@ test('a new profile is welcomed once, keeps its choices and can reopen the guide
     await page.locator('[data-action="welcome-demo"]').click()
     await expect(page.locator('.welcome-dialog')).toBeHidden()
     await waitForEditor(page)
-        await expectNoRendererErrors(app)
+    await expectNoRendererErrors(app)
   } finally {
     await app.close()
   }

@@ -7,9 +7,13 @@ import { join } from 'node:path'
 const { emit, environment } = vi.hoisted(() => ({ emit: vi.fn(), environment: { directory: '' } }))
 vi.mock('electron', () => ({
   app: { getPath: () => tmpdir(), getVersion: () => '0.24.0' },
-  ipcMain: { on: vi.fn(), handle: vi.fn(), emit },
+  ipcMain: { on: vi.fn(), handle: vi.fn() },
   BrowserWindow: { fromWebContents: vi.fn() },
   dialog: { showOpenDialog: vi.fn() }
+}))
+vi.mock('main_renderer/utils/internalIpc', () => ({
+  emitInternalChannel: emit,
+  onInternalChannel: vi.fn()
 }))
 vi.mock('keytar', () => ({ default: { getPassword: vi.fn(), setPassword: vi.fn() } }))
 vi.mock('electron-log', () => ({ default: { error: vi.fn(), warn: vi.fn() } }))

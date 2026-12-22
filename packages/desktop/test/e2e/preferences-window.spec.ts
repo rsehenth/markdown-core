@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import en from '../../static/locales/en.json'
+import zh from '../../static/locales/zh-CN.json'
 import type { ElectronApplication, Page } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -14,7 +15,12 @@ const openSettings = async(app: ElectronApplication, editor: Page): Promise<Page
   return settings
 }
 
-const closeSettings = async(app: ElectronApplication, settings: Page): Promise<void> => {
+const openEditorTab = async(settings: Page, tab: keyof typeof en.preferences.editorSubTabs, locale = en): Promise<void> => {
+  await settings.getByRole('button', { name: locale.preferences.categories.editor, exact: true }).click()
+  await settings.getByRole('tab', { name: locale.preferences.editorSubTabs[tab], exact: true }).click()
+}
+
+const closeSettings =async(app: ElectronApplication, settings: Page): Promise<void> => {
   const window = await app.browserWindow(settings)
   const closed = settings.waitForEvent('close')
   await window.evaluate(window => window.close())
@@ -166,7 +172,7 @@ test('Pandoc and PicGo share explicit checking, found, missing and failed states
       return state
     })
     const settings = await openSettings(app, page)
-    await settings.getByRole('button', { name: 'Images & export', exact: true }).click()
+    await openEditorTab(settings, 'tools')
     const pandoc = settings.locator('.pref-general .command-detection')
     const picgo = settings.locator('.picgo .command-detection')
     await expect(pandoc).toHaveAttribute('data-state', 'not-found')
@@ -237,7 +243,7 @@ test('image insertion behavior switches its related settings and preserves searc
   })
   try {
     const settings = await openSettings(app, page)
-    await settings.getByRole('button', { name: 'Images & export', exact: true }).click()
+    await openEditorTab(settings, 'tools')
     await expect(settings.getByRole('heading', { name: 'Image', exact: true })).toBeVisible()
     const folder = settings.locator('.image-folder')
     const uploader = settings.locator('#setting-imageUploader')
@@ -316,7 +322,7 @@ test('actual settings clicks persist autosave and language and update the editor
   })
   try {
     const settings = await openSettings(app, page)
-    await settings.getByRole('button', { name: 'Files & saving', exact: true }).click()
+    await openEditorTab(settings, 'files')
     const autoSave = settings.getByRole('switch', { name: 'Auto save', exact: true })
     await expect(autoSave).not.toBeChecked()
     await autoSave.locator('..').click()
@@ -331,7 +337,7 @@ test('actual settings clicks persist autosave and language and update the editor
     await settings.getByRole('option', { name: '简体中文', exact: true }).click()
     await expect(settings.locator('.pref-general h4')).toHaveText('通用')
     await expect.poll(async() => (await preferences(app)).language).toBe('zh-CN')
-    await settings.getByRole('button', { name: '文件与保存', exact: true }).click()
+    await openEditorTab(settings, 'files', zh)
     await expect(settings.getByRole('switch', { name: '自动保存', exact: true })).toBeChecked()
 
     await page.locator('[contenteditable=true]').first().fill('Saved after enabling autosave')
@@ -350,7 +356,7 @@ test('startup settings use shared controls and persist policy, switches and fold
   })
   try {
     const settings = await openSettings(app, page)
-    await settings.getByRole('button', { name: 'Files & saving', exact: true }).click()
+    await openEditorTab(settings, 'files')
     const startup = settings.locator('.recovery-settings')
     await expect(startup.locator('h6.title')).toHaveText('Startup and recovery')
     await expect(startup.locator('.el-switch')).toHaveCount(3)

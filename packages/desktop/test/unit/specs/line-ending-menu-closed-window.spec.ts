@@ -36,6 +36,8 @@ vi.mock('main_renderer/menu/actions/format', () => ({ updateFormatMenu: vi.fn() 
 vi.mock('main_renderer/menu/actions/paragraph', () => ({ updateSelectionMenus: vi.fn() }))
 vi.mock('main_renderer/menu/actions/view', () => ({ viewLayoutChanged: vi.fn() }))
 vi.mock('main_renderer/utils/internalIpc', () => ({ onInternalChannel: vi.fn() }))
+// Sender validation is pinned by renderer-security.spec.ts; here the listener is driven directly.
+vi.mock('main_renderer/ipc/trusted', () => ({ onRendererMessage: ipcOn, handleRendererMessage: vi.fn() }))
 vi.mock('main_renderer/i18n.js', () => ({ setLanguage: vi.fn() }))
 vi.mock('main_renderer/menu/templates', () => ({
   default: vi.fn(() => []),

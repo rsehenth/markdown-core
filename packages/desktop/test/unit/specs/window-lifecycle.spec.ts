@@ -15,8 +15,12 @@ vi.mock('electron', async() => {
     setSheetOffset = vi.fn()
     destroy = (): void => { this.emit('closed') }
   }
-  return { BrowserWindow, ipcMain: { emit: vi.fn() } }
+  return { BrowserWindow }
 })
+vi.mock('main_renderer/utils/internalIpc', () => ({
+  emitInternalChannel: vi.fn(),
+  onInternalChannel: vi.fn()
+}))
 vi.mock('electron-log', () => ({ default: { error: vi.fn() } }))
 vi.mock('common/localShortcut', () => ({ electronLocalshortcut: { register: vi.fn() } }))
 vi.mock('main_renderer/config', () => ({
@@ -34,7 +38,7 @@ vi.mock('main_renderer/windows/utils', () => ({
 vi.mock('main_renderer/contextMenu/editor', () => ({ showEditorContextMenu: vi.fn() }))
 vi.mock('main_renderer/spellchecker', () => ({ switchLanguage: vi.fn() }))
 
-import { ipcMain } from 'electron'
+import { emitInternalChannel } from 'main_renderer/utils/internalIpc'
 import EditorWindow from 'main_renderer/windows/editor'
 import SettingWindow from 'main_renderer/windows/setting'
 
@@ -123,7 +127,7 @@ describe('settings window lifetime', () => {
     expect(native.webContents.send).toHaveBeenNthCalledWith(1, 'mt::window-active-status', { status: true })
     expect(native.webContents.send).toHaveBeenNthCalledWith(2, 'mt::window-active-status', { status: false })
     expect(preventDefault).toHaveBeenCalledOnce()
-    expect(ipcMain.emit).toHaveBeenCalledWith('window-close-by-id', native.id)
+    expect(emitInternalChannel).toHaveBeenCalledWith('window-close-by-id', native.id)
     settings.destroy()
   })
 

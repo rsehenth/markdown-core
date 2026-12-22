@@ -19,6 +19,10 @@
     <section class="info-panel">
       <dl class="info-list">
         <div class="info-row">
+          <dt>{{ t('preferences.about.developer') }}</dt>
+          <dd>Lucas Sehnem</dd>
+        </div>
+        <div class="info-row">
           <dt>{{ t('preferences.about.version') }}</dt>
           <dd>{{ appVersion }}</dd>
         </div>
@@ -53,6 +57,12 @@
     <div class="about-links">
       <el-button
         size="small"
+        @click="openDeveloper"
+      >
+        GitHub: rsehenth
+      </el-button>
+      <el-button
+        size="small"
         @click="openRepository"
       >
         {{ t('preferences.about.repository') }}
@@ -77,6 +87,10 @@ const appVersion = window.electron?.process?.env?.MARKDOWN_CORE_VERSION_STRING
   ?? '—'
 const versions: Record<string, string | undefined> = window.electron?.process?.versions ?? {}
 const copyright = t('about.copyright', { year: new Date().getFullYear() })
+
+const openDeveloper = (): void => {
+  void window.electron.ipcRenderer.invoke('mt::shell::open-external', 'https://github.com/rsehenth')
+}
 
 const openRepository = (): void => {
   void window.electron.ipcRenderer.invoke(

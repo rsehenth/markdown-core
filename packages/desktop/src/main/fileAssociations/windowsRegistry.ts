@@ -75,13 +75,14 @@ export interface FileAssociationEnvironment {
 }
 
 /**
- * Parses `reg.exe query` output for the requested value name (or `(Default)` when null).
+ * Parses `reg.exe query` output for a named value or the single `/ve` result.
  * Returns `{ exists: false, value: null }` if the value line is absent.
  */
 export const parseRegQueryValue = (stdout: string, valueName: string | null): RegistryQueryResult => {
-  const target = valueName === null ? '(Default)' : valueName
-  const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const lineRe = new RegExp(`^\\s*${escaped}\\s+(REG_[A-Z_]+)\\s*(.*)$`, 'im')
+  const escaped = valueName?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // `/ve` returns only the unnamed value; its displayed label is localized by Windows.
+  const label = valueName === null ? '\\S.*?' : escaped
+  const lineRe = new RegExp(`^[ \\t]*${label}[ \\t]+(REG_[A-Z_]+)(?:[ \\t]+(.*))?\\r?$`, 'im')
   const match = lineRe.exec(stdout)
   if (!match) return { exists: false, value: null }
   const type = match[1].toUpperCase()
@@ -232,7 +233,10 @@ export const queryFileAssociations = async(
   const runner = env.runner ?? createWindowsRegistryRunner()
   const progIdCommandExists = new Map<string, boolean>()
 
-  const configuredQuery = await runner.queryValue(CAPABILITIES_KEY, CONFIGURED_EXTENSIONS_VALUE)
+  let configuredQuery = await runner.queryValue(CAPABILITIES_KEY, CONFIGURED_EXTENSIONS_VALUE)
+  if (!configuredQuery.exists) {
+    configuredQuery = await runner.queryValue('HKLM\\Software\\MarkdownCore\\Capabilities', CONFIGURED_EXTENSIONS_VALUE)
+  }
   const installerSelection = configuredQuery.exists
     ? parseConfiguredExtensions(configuredQuery.value)
     : null
@@ -240,7 +244,7 @@ export const queryFileAssociations = async(
   await Promise.all(
     Object.values(FILE_ASSOCIATION_PROGIDS).map(async(progId) => {
       const cmd = await runner.queryValue(
-        `HKCU\\Software\\Classes\\${progId}\\shell\\open\\command`,
+        `HKCR\\${progId}\\shell\\open\\command`,
         null
       )
       progIdCommandExists.set(progId, cmd.exists && !!cmd.value)
@@ -249,7 +253,8 @@ export const queryFileAssociations = async(
 
   const items: FileAssociationStatusItem[] = await Promise.all(
     FILE_ASSOCIATION_CATALOG.map(async(descriptor) => {
-      const extKey = `HKCU\\Software\\Classes\\.${descriptor.ext}`
+      // HKCR is the Windows merged view of per-user and machine class registration.
+      const extKey = `HKCR\\.${descriptor.ext}`
       const [openWith, userChoice, classDefault] = await Promise.all([
         runner.queryValue(`${extKey}\\OpenWithProgids`, descriptor.progId),
         runner.queryValue(

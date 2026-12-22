@@ -23,7 +23,11 @@ function createMemoryRegistry() {
 
   const runner: RegistryRunner = {
     async queryValue(key, name): Promise<RegistryQueryResult> {
-      const entry = keys.get(keyName(key))?.get(valName(name))
+      const path = keyName(key)
+      const sources = path.startsWith('hkcr\\')
+        ? [path, path.replace('hkcr\\', 'hkcu\\software\\classes\\'), path.replace('hkcr\\', 'hklm\\software\\classes\\')]
+        : [path]
+      const entry = sources.map((source) => keys.get(source)?.get(valName(name))).find(Boolean)
       if (!entry) return { exists: false, value: null }
       return { exists: true, value: entry.type === 'REG_NONE' ? '' : entry.data }
     },
@@ -75,6 +79,10 @@ describe('Windows file association registry service (mocked)', () => {
       exists: true,
       value: 'MarkdownCore.Document'
     })
+    expect(parseRegQueryValue('    (padrão)    REG_SZ    C:\\Program Files\\MarkdownCore.exe\r\n', null)).toEqual({
+      exists: true,
+      value: 'C:\\Program Files\\MarkdownCore.exe'
+    })
     expect(parseRegQueryValue('    MarkdownCore.Document    REG_NONE\r\n', 'MarkdownCore.Document')).toEqual({
       exists: true,
       value: ''
@@ -84,6 +92,20 @@ describe('Windows file association registry service (mocked)', () => {
       value: 'VSCode.md'
     })
     expect(parseRegQueryValue('', 'ProgId')).toEqual({ exists: false, value: null })
+  })
+
+  it('reports effective machine registrations separately from user defaults', async() => {
+    const reg = createMemoryRegistry()
+    reg.seed('HKLM\\Software\\MarkdownCore\\Capabilities', CONFIGURED_EXTENSIONS_VALUE, 'REG_SZ', 'md')
+    reg.seed('HKLM\\Software\\Classes\\.md\\OpenWithProgids', 'MarkdownCore.Document', 'REG_NONE', '')
+    reg.seed('HKLM\\Software\\Classes\\MarkdownCore.Document\\shell\\open\\command', null, 'REG_SZ', 'machine command')
+    reg.seed('HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.md\\UserChoice', 'ProgId', 'REG_SZ', 'Other.Editor')
+    const env = { platform: 'win32' as const, isPackaged: true, executablePath: 'app.exe', resourcesPath: 'resources', runner: reg.runner }
+    const status = await queryFileAssociations(env)
+    expect(status.installerSelection).toEqual(['md'])
+    expect(status.items.find((item) => item.ext === 'md')).toMatchObject({ registered: true, defaultState: 'other', currentDefaultProgId: 'Other.Editor' })
+    reg.seed('HKCU\\Software\\Classes\\MarkdownCore.Document\\shell\\open\\command', null, 'REG_SZ', '')
+    expect((await queryFileAssociations(env)).items.find((item) => item.ext === 'md')?.registered).toBe(false)
   })
 
   it('registers selected handlers with quoted paths without modifying UserChoice or other apps', async() => {

@@ -908,6 +908,7 @@
     },
     "about": {
       "version": "Versão",
+      "developer": "Desenvolvedor",
       "license": "Licença",
       "repository": "Abrir repositório no GitHub"
     }

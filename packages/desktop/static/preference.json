@@ -26,6 +26,7 @@
   "codeFontFamily": "DejaVu Sans Mono",
   "codeBlockLineNumbers": true,
   "codeBlockLanguageDetection": true,
+  "semanticHighlighting": true,
   "sourceCodeLineNumbers": true,
   "trimUnnecessaryCodeBlockEmptyLines": true,
   "wrapCodeBlocks": false,

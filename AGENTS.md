@@ -41,6 +41,13 @@ Markdown Core is an Electron + Vue 3 Markdown editor and viewer derived from Mar
 14. **Final validation.** At the end of each stage, run the minimum sufficient combination of type checking, targeted linting, relevant tests, build validation, and smoke testing.
 15. **Transparent reporting.** Report what was tested, why it was tested, the results, and what was not tested. Do not present unverified behavior as validated.
 
+## Clipboard Protection Policy (mandatory, all stages)
+
+- Never overwrite, inspect or expose the owner's real clipboard without explicit authorization.
+- Prefer mocked clipboard operations and isolated testing.
+- Never log or store personal clipboard contents.
+- If real clipboard testing is explicitly authorized, minimize side effects and explain any data that cannot be restored safely.
+
 ## Performance and Architecture Policy
 
 - Keep the application lightweight and responsive.

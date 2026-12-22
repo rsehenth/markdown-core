@@ -527,7 +527,8 @@
         "maxWidthNotes": "Düzenleyici içeriğinin maksimum genişliği. Bir sayının ardından px, ch (karakter) veya % girin, örneğin 800px, 80ch veya 60%. Varsayılan genişliği kullanmak için boş bırakın.",
         "maxWidthInvalid": "Bir sayının ardından px, ch veya % girin, örneğin 800px.",
         "codeFontFamily": "Kod yazı tipi",
-        "codeFontFamilyNotes": "Satır içi kod ve kod blokları için geçerlidir."
+        "codeFontFamilyNotes": "Satır içi kod ve kod blokları için geçerlidir.",
+        "semanticHighlighting": "Okuma modunda PASS, WARN ve ERROR gibi durum sözcüklerini vurgula"
       },
       "codeBlock": {
         "title": "Kod Bloğu",

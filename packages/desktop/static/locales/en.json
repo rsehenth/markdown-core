@@ -527,7 +527,8 @@
         "maxWidthNotes": "Maximum width of editor content. Enter a number followed by px, ch (characters) or %, e.g. 800px, 80ch or 60%. Leave empty to use the default width.",
         "maxWidthInvalid": "Enter a number followed by px, ch or %, e.g. 800px.",
         "codeFontFamily": "Code font family",
-        "codeFontFamilyNotes": "Applies to inline code and code blocks."
+        "codeFontFamilyNotes": "Applies to inline code and code blocks.",
+        "semanticHighlighting": "Highlight status words such as PASS, WARN and ERROR in reading mode"
       },
       "codeBlock": {
         "title": "Code Block",

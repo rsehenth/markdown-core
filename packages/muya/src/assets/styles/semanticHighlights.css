@@ -1,0 +1,36 @@
+/* Status colours follow the local text colour, so they fit any document or code
+   theme: dark text means a light surface and selects a dark tone, and vice versa.
+   The lightness values keep 4.5:1 on every bundled theme. */
+.mu-content::highlight(mu-semantic-success) {
+    color: oklch(from var(--editor-color) clamp(0.4, (l - 0.6) * 1000, 0.88) 0.12 150deg / 100%);
+
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+.mu-content::highlight(mu-semantic-warning) {
+    color: oklch(from var(--editor-color) clamp(0.4, (l - 0.6) * 1000, 0.88) 0.11 75deg / 100%);
+
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+.mu-content::highlight(mu-semantic-error) {
+    color: oklch(from var(--editor-color) clamp(0.4, (l - 0.6) * 1000, 0.88) 0.14 25deg / 100%);
+
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+.mu-content::highlight(mu-semantic-info) {
+    color: oklch(from var(--editor-color) clamp(0.4, (l - 0.6) * 1000, 0.88) 0.12 250deg / 100%);
+
+    background-color: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+/* Search matches keep their own appearance. */
+.mu-content :is(.mu-highlight, .mu-selection)::highlight(mu-semantic-success),
+.mu-content :is(.mu-highlight, .mu-selection)::highlight(mu-semantic-warning),
+.mu-content :is(.mu-highlight, .mu-selection)::highlight(mu-semantic-error),
+.mu-content :is(.mu-highlight, .mu-selection)::highlight(mu-semantic-info) {
+    color: currentcolor;
+
+    background-color: transparent;
+}

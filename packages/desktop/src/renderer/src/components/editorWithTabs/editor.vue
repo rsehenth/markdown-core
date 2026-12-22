@@ -208,6 +208,7 @@ const {
   codeFontFamily,
   codeBlockLineNumbers,
   codeBlockLanguageDetection,
+  semanticHighlighting,
   trimUnnecessaryCodeBlockEmptyLines,
   editorFontFamily,
   hideQuickInsertHint,
@@ -682,6 +683,10 @@ watch(codeBlockLanguageDetection, (value, oldValue) => {
   if (value !== oldValue && editor.value) {
     editor.value.setOptions({ codeBlockLanguageDetection: value })
   }
+})
+
+watch(semanticHighlighting, (value) => {
+  editor.value?.setOptions({ semanticHighlighting: value })
 })
 
 watch(codeFontFamily, (value, oldValue) => {
@@ -1777,6 +1782,7 @@ onMounted(() => {
     wrapCodeBlocks: wrapCodeBlocks.value,
     codeBlockLineNumbers: codeBlockLineNumbers.value,
     codeBlockLanguageDetection: codeBlockLanguageDetection.value,
+    semanticHighlighting: semanticHighlighting.value,
     listIndentation: listIndentation.value,
     frontmatterType: frontmatterType.value,
     cjkEmphasis: cjkEmphasis.value,

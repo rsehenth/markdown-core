@@ -143,6 +143,11 @@
     "type": "boolean",
     "default": true
   },
+  "semanticHighlighting": {
+    "description": "Editor--Highlight status words such as PASS, WARN and ERROR in reading mode",
+    "type": "boolean",
+    "default": true
+  },
   "sourceCodeLineNumbers": {
     "description": "Editor--Show line numbers in source code mode",
     "type": "boolean",

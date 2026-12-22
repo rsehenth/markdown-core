@@ -121,6 +121,40 @@ const pair = (
   return Math.min(...bgs.map((bg) => contrast(effective(fgRaw, bg), bg)))
 }
 
+const oklabLightness = (color: Rgb): number => {
+  const [r, g, b] = color.map((c) => {
+    const s = c / 255
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  })
+  return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) +
+    0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) -
+    0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+}
+
+const oklchToRgb = (lightness: number, chroma: number, hue: number): Rgb => {
+  const a = chroma * Math.cos((hue * Math.PI) / 180)
+  const b = chroma * Math.sin((hue * Math.PI) / 180)
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
+  const encode = (value: number): number => {
+    const x = Math.min(1, Math.max(0, value))
+    return 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)
+  }
+  return [
+    encode(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    encode(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    encode(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+  ]
+}
+
+const SEMANTIC_CSS = resolve(__dirname, '../../../../muya/src/assets/styles/semanticHighlights.css')
+const semanticColors = [
+  ...readFileSync(SEMANTIC_CSS, 'utf8').matchAll(
+    /mu-semantic-(\w+)\) \{\s*color: oklch\(from var\(--editor-color\) clamp\(([\d.]+), \(l - ([\d.]+)\) \* 1000, ([\d.]+)\) ([\d.]+) (\d+)deg \/ 100%\);\s*background-color: color-mix\(in srgb, currentcolor (\d+)%/g
+  )
+].map(([, kind, ...numbers]) => ({ kind, numbers: numbers.map(Number) }))
+
 const baseCss = readFileSync(BASE_CSS, 'utf8')
 const baseVars = parseVars(baseCss.slice(baseCss.indexOf(':root {'), baseCss.indexOf('\n}')))
 const themeFiles = readdirSync(THEME_DIR).filter(f => f.endsWith('.theme.css')).sort()
@@ -177,6 +211,22 @@ describe('built-in theme contrast', () => {
       }
     })
   }
+
+  it('semantic status colours are readable on every document and code surface', () => {
+    expect(semanticColors.map(({ kind }) => kind)).toEqual(['success', 'warning', 'error', 'info'])
+    for (const { name, vars } of themeCases) {
+      const text = must(resolveColor('--editorColor', vars), `${name} text`)
+      const page = effective(must(resolveColor('--editorBgColor', vars), `${name} page`), [255, 255, 255])
+      for (const { kind, numbers: [low, threshold, high, chroma, hue, tint] } of semanticColors) {
+        const lightness = oklabLightness([text[0], text[1], text[2]]) > threshold ? high : low
+        const color = oklchToRgb(lightness, chroma, hue)
+        for (const surface of [page, ...backgroundVariants('--codeBlockBgColor', page, vars)]) {
+          const background = over([...color, tint / 100], surface)
+          expect(contrast(color, background), `${name} ${kind}`).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    }
+  })
 
   it('Ulysses no longer has the low-contrast text reported in Stage 01B', () => {
     const ulysses = must(themeCases.find(t => t.name === 'ulysses'), 'ulysses theme')

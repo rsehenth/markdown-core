@@ -527,7 +527,8 @@
         "maxWidthNotes": "Larghezza massima del contenuto dell’editor. Inserire un numero seguito da: px (pixel), ch (caratteri) o % (percentuale). Per esempio: 800px, 80ch o 60%. Se la casella rimane vuota, viene usata la larghezza predefinita.",
         "maxWidthInvalid": "Inserisci un numero seguito da px, ch o %. Per esempio: 800px.",
         "codeFontFamily": "Famiglia di caratteri per la rappresentazione di codice",
-        "codeFontFamilyNotes": "Si applica sia al codice in linea che a blocchi di codice."
+        "codeFontFamilyNotes": "Si applica sia al codice in linea che a blocchi di codice.",
+        "semanticHighlighting": "Evidenzia le parole di stato come PASS, WARN ed ERROR in modalità lettura"
       },
       "codeBlock": {
         "title": "Blocco di codice",

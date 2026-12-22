@@ -527,7 +527,8 @@
         "maxWidthNotes": "エディターコンテンツの最大幅。数値の後に単位 px、ch (文字数)、% のいずれかを付けて入力します (例 : 800px、80ch、60%)。空欄の場合は既定の幅を使用します。",
         "maxWidthInvalid": "数値の後に px、ch、% のいずれかを付けて入力してください (例 : 800px)。",
         "codeFontFamily": "コードのフォント",
-        "codeFontFamilyNotes": "インラインコードとコードブロックに適用されます。"
+        "codeFontFamilyNotes": "インラインコードとコードブロックに適用されます。",
+        "semanticHighlighting": "閲覧モードで PASS、WARN、ERROR などのステータス語を強調表示する"
       },
       "codeBlock": {
         "title": "コードブロック",

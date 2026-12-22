@@ -1,6 +1,6 @@
 # Stage 03 — Advanced Reading Experience
 
-Status: **complete, pending owner acceptance**. Base: `2f8cd72f1faaffd32261f3f87fa7494a9847ed44`. The local branch was clean and three commits ahead of `origin/main` before this work.
+Status: **complete, approved by the owner**. Base: `2f8cd72f1faaffd32261f3f87fa7494a9847ed44`. The local branch was clean and three commits ahead of `origin/main` before this work.
 
 ## Findings and changes
 

@@ -127,6 +127,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "editor",
     "label": "preferences.editor.codeBlock.autoDetectLanguage"
   },
+  "semanticHighlighting": {
+    "category": "appearance",
+    "label": "preferences.editor.textEditor.semanticHighlighting"
+  },
   "trimUnnecessaryCodeBlockEmptyLines": {
     "category": "editor",
     "label": "preferences.editor.codeBlock.removeEmptyLines"

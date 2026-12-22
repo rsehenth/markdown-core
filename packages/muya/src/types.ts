@@ -25,6 +25,7 @@ export interface IMuyaOptions {
     tabSize: number | 'tab';
     codeBlockLineNumbers: boolean;
     codeBlockLanguageDetection: boolean;
+    semanticHighlighting: boolean;
     listIndentation: number | 'dfm' | 'tab';
     frontMatter: boolean;
     frontmatterType: string; // '-' | '+' | ';' | '{';

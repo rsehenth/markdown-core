@@ -65,6 +65,12 @@
           :error-message="t('preferences.editor.textEditor.maxWidthInvalid')"
           :on-change="(value) => onSelectChange('editorLineWidth', value)"
         />
+        <bool
+          id="setting-semanticHighlighting"
+          :description="preferenceLabel('semanticHighlighting')"
+          :bool="semanticHighlighting"
+          :on-change="(value) => onSelectChange('semanticHighlighting', value)"
+        />
       </template>
     </compound>
 
@@ -275,6 +281,7 @@ const {
   codeFontFamily,
   codeBlockLineNumbers,
   codeBlockLanguageDetection,
+  semanticHighlighting,
   trimUnnecessaryCodeBlockEmptyLines,
   hideQuickInsertHint,
   hideLinkPopup,

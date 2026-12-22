@@ -527,7 +527,8 @@
         "maxWidthNotes": "Maksymalna szerokość treści edytora. Wpisz liczbę z jednostką px, ch (znaki) lub %, np. 800px, 80ch lub 60%. Pozostaw puste, aby użyć domyślnej szerokości.",
         "maxWidthInvalid": "Wpisz liczbę z jednostką px, ch lub %, np. 800px.",
         "codeFontFamily": "Czcionka kodu",
-        "codeFontFamilyNotes": "Dotyczy kodu w linii i bloków kodu."
+        "codeFontFamilyNotes": "Dotyczy kodu w linii i bloków kodu.",
+        "semanticHighlighting": "Wyróżniaj słowa statusu, takie jak PASS, WARN i ERROR, w trybie czytania"
       },
       "codeBlock": {
         "title": "Blok kodu",

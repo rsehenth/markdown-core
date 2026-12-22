@@ -527,7 +527,8 @@
         "maxWidthNotes": "Largeur maximale du contenu de l'éditeur. Saisissez un nombre suivi de px, ch (caractères) ou %, par exemple 800px, 80ch ou 60%. Laissez vide pour utiliser la largeur par défaut.",
         "maxWidthInvalid": "Saisissez un nombre suivi de px, ch ou %, par exemple 800px.",
         "codeFontFamily": "Police du code",
-        "codeFontFamilyNotes": "S’applique au code en ligne et aux blocs de code."
+        "codeFontFamilyNotes": "S’applique au code en ligne et aux blocs de code.",
+        "semanticHighlighting": "Mettre en évidence les mots d’état comme PASS, WARN et ERROR en mode lecture"
       },
       "codeBlock": {
         "title": "Bloc de code",

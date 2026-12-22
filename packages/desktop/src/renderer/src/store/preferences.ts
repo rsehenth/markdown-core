@@ -45,6 +45,7 @@ export interface PreferencesState {
   codeFontFamily: string
   codeBlockLineNumbers: boolean
   codeBlockLanguageDetection: boolean
+  semanticHighlighting: boolean
   sourceCodeLineNumbers: boolean
   trimUnnecessaryCodeBlockEmptyLines: boolean
   wrapCodeBlocks: boolean
@@ -175,6 +176,7 @@ export const usePreferencesStore = defineStore('preferences', {
     codeFontFamily: 'DejaVu Sans Mono',
     codeBlockLineNumbers: true,
     codeBlockLanguageDetection: true,
+    semanticHighlighting: true,
     sourceCodeLineNumbers: true,
     trimUnnecessaryCodeBlockEmptyLines: true,
     wrapCodeBlocks: false,

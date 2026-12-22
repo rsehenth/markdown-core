@@ -51,6 +51,7 @@ export interface UserPreferences extends RecoveryPreferences {
   codeFontFamily: string
   codeBlockLineNumbers: boolean
   codeBlockLanguageDetection: boolean
+  semanticHighlighting: boolean
   sourceCodeLineNumbers: boolean
   trimUnnecessaryCodeBlockEmptyLines: boolean
   autoPairBracket: boolean

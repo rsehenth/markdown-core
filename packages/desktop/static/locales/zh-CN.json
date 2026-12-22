@@ -527,7 +527,8 @@
         "maxWidthNotes": "编辑器内容的最大宽度。数字后需带单位 px、ch（字符数）或 %，例如 800px、80ch、60%。留空则使用默认宽度。",
         "maxWidthInvalid": "请输入数字并带上单位 px、ch 或 %，例如 800px。",
         "codeFontFamily": "代码字体",
-        "codeFontFamilyNotes": "适用于行内代码和代码块。"
+        "codeFontFamilyNotes": "适用于行内代码和代码块。",
+        "semanticHighlighting": "在阅读模式下突出显示 PASS、WARN、ERROR 等状态词"
       },
       "codeBlock": {
         "title": "代码块",

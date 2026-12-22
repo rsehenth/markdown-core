@@ -527,7 +527,8 @@
         "maxWidthNotes": "Largura máxima do conteúdo do editor. Digite um número seguido de px, ch (caracteres) ou %, por exemplo 800px, 80ch ou 60%. Deixe vazio para usar a largura padrão.",
         "maxWidthInvalid": "Digite um número seguido de px, ch ou %, por exemplo 800px.",
         "codeFontFamily": "Fonte do código",
-        "codeFontFamilyNotes": "Aplica-se ao código em linha e aos blocos de código."
+        "codeFontFamilyNotes": "Aplica-se ao código em linha e aos blocos de código.",
+        "semanticHighlighting": "Destacar palavras de status, como PASS, AVISO e ERRO, no modo de leitura"
       },
       "codeBlock": {
         "title": "Bloco de Código",

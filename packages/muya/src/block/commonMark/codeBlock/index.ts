@@ -244,8 +244,11 @@ class CodeBlock extends Parent {
 
     private _revealHighlight() {
         const content = this.lastContentInDescendant() as (Content & { highlightDeferred?: boolean }) | null;
-        if (content)
+        if (content) {
             content.highlightDeferred = false;
+            // Plain text is not rendered again below, so request its status colours here.
+            this.muya.semanticHighlights?.refresh(content);
+        }
         this._renderLanguage();
     }
 

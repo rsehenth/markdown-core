@@ -332,6 +332,8 @@ export const MUYA_DEFAULT_OPTIONS = {
     tabSize: 4,
     codeBlockLineNumbers: false,
     codeBlockLanguageDetection: true,
+    // Colour explicit status tokens (PASS, ERROR, ...) in reading mode.
+    semanticHighlighting: false,
     wrapCodeBlocks: false,
     // bullet/list marker width + listIndentation, tab or Daring Fireball Markdown (4 spaces) --> list indentation
     listIndentation: 1,

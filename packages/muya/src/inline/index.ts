@@ -85,6 +85,7 @@ class InlineEngine {
         block.renderedSpans = readingSpans;
         if (readOnly)
             prepareReadingLinks(domNode!);
+        this.muya.semanticHighlights?.refresh(block);
     }
 
     collectReferenceDefinitions(): Labels {

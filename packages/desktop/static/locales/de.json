@@ -527,7 +527,8 @@
         "maxWidthNotes": "Maximale Breite des Editor-Inhalts. Geben Sie eine Zahl gefolgt von px, ch (Zeichen) oder % ein, z. B. 800px, 80ch oder 60%. Leer lassen, um die Standardbreite zu verwenden.",
         "maxWidthInvalid": "Geben Sie eine Zahl gefolgt von px, ch oder % ein, z. B. 800px.",
         "codeFontFamily": "Code-Schriftart",
-        "codeFontFamilyNotes": "Gilt für Inline-Code und Codeblöcke."
+        "codeFontFamilyNotes": "Gilt für Inline-Code und Codeblöcke.",
+        "semanticHighlighting": "Statuswörter wie PASS, WARN und ERROR im Lesemodus hervorheben"
       },
       "codeBlock": {
         "title": "Code-Block",

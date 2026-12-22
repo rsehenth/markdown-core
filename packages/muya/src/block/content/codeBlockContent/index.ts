@@ -209,6 +209,7 @@ class CodeBlockContent extends Content {
         else {
             replaceIfChanged(domNode, code + trailingBreak);
         }
+        this.muya.semanticHighlights?.refresh(this);
 
         this._updateLineNumbers(text);
         this._notifyCodeBlockContentChanged(text);

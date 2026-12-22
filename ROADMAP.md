@@ -65,7 +65,7 @@ Measured on the same machine, documents and harness before and after (medians; s
 - Offscreen code blocks stay plain text until they near the viewport; `electron-updater` loads on demand; renderer JavaScript is minified; per-keystroke TOC comparison and content hashing no longer allocate per character or walk reactive proxies.
 - The 250–350 MiB small-document target is not reachable while Electron runs four processes: about 274 MiB of the aggregate figure is shared binary pages counted once per process. Private working set is about 138 MiB.
 
-### Stage 03 — Advanced Reading Experience (pending owner approval)
+### Stage 03 — Advanced Reading Experience (complete, approved by the owner)
 
 - Improve Ulysses blockquote and GitHub Alert contrast, code-comment readability in the reviewed themes, and footnote readability.
 - Review one technical document in light, dark and Ulysses themes at standard and narrow widths.
@@ -78,17 +78,20 @@ Measured on the same machine, documents and harness before and after (medians; s
 - Two original code palettes; code comments readable in all 33 themes; `var(--sideBarTitleColor)` fixed and CSS minification enabled. See `docs/tasks/ETAPA-04.md`.
 - Future improvements, not scheduled: custom theme presets and validated local theme import.
 
-### Stage 05 — Localization and distribution
+### Stage 05 — Smart Technical Reports (complete, technically approved by the owner)
 
-- Official PT-BR and EN-US languages (including Muya UI); `en` and generic `pt` exist today.
-- Windows 10/11 x64 installer and portable distribution.
-- Release and update infrastructure owned by Markdown Core (manual, explicit publishing only).
-- Offline verification.
+- Reading mode colors explicit status words (English and Brazilian Portuguese) in tables, lists, status lines and plain-text or log blocks. On by default, with a preference to disable it.
+- Painted through the CSS Custom Highlight API: no document DOM, Markdown or clipboard changes; declared and detected languages stay with Prism. See `docs/tasks/ETAPA-05.md`.
+- Future improvements, not scheduled: editing mode, exported documents, and technical identifiers such as hashes, versions and test counters.
 
-### Stage 06 — Performance and packaging optimization
+### Stage 06 — Advanced Performance and Memory Optimization
 
-Objective: reduce memory usage, startup time and package size without removing features.
+Objective: reduce memory usage and startup time without removing features.
 
+- Investigations recorded at the Stage 05 homologation (see `docs/tasks/ETAPA-05.md`):
+  - Large tables: a 2,000-row table did not enter reading mode within 30 s, with semantic highlighting off. Measure the base commit, find the cause and define a target.
+  - 800 px look-ahead: verify whether `VisibilityGate` preloads blocks inside the editor's nested scroll container (`rootMargin` versus `scrollMargin`), including the effect on Prism timing and the Stage 02B memory figures.
+  - Semantic highlighting limit: evaluate whether 2,000 occurrences per log block is the right bound for very large logs.
 - Baselines, large-document memory/rendering work and the first lazy-loading pass were done in Stage 02B. Mermaid, Vega/Vega-Lite, PlantUML, flowchart, export fonts and Prism grammars were already loaded on demand.
 - Future optimizations identified in Stage 02B (not implemented; see `docs/tasks/ETAPA-02B.md` §9):
   - Index Muya sibling offsets (`LinkedList.offset`); selection-path computation costs ~7 ms per keystroke on 1,400-block documents.
@@ -98,10 +101,9 @@ Objective: reduce memory usage, startup time and package size without removing f
   - Optionally debounce the per-keystroke `json-change` pipeline (Markdown serialization, word count, TOC, state snapshot) for very large documents.
 - Evaluate code-splitting and on-demand renderer chunks; avoid eagerly loading every grammar/library.
 - Improve startup time and cold-start behavior.
-- Reduce application/package size (Electron packaging, asar contents, unused assets/locales).
 - Profile and verify regressions with the existing metrics workflow.
 
-### Stage 07 — Security and offline hardening
+### Stage 07 — Security, Privacy and Offline Hardening
 
 Tracked from the Stage 00 audit for dedicated treatment:
 
@@ -112,6 +114,18 @@ Tracked from the Stage 00 audit for dedicated treatment:
 - Remote services: make PlantUML local/offline by default and review uploaders and other network-capable integrations.
 - Update channel: design a Markdown Core-owned update mechanism; never contact MarkText update servers.
 - Sanitization boundaries: keep DOMPurify protections for preview and HTML export when adding features.
+- Offline verification.
+
+### Stage 08 — Final Validation, Localization and Packaging
+
+- Official PT-BR and EN-US languages (including Muya UI); `en` and generic `pt` exist today.
+- Windows 10/11 x64 installer and portable distribution.
+- Reduce application/package size (Electron packaging, asar contents, unused assets/locales).
+- Final validation, including the items under "Required before the first stable release".
+
+### Stage 09 — Official Release
+
+- Release and update infrastructure owned by Markdown Core (manual, explicit publishing only).
 
 ## Required before the first stable release
 
@@ -129,7 +143,7 @@ Tracked from the Stage 00 audit for dedicated treatment:
 | Automatic language detection      | Added in Stage 02 for unlabeled fenced blocks (offline heuristics, visible-only, cached)                     |
 | Themes / skins                    | 33 built-in themes, paired Prism themes, `customCss` preference                                              |
 | Independent code colors           | Done in Stage 04 (code theme preference; see `docs/tasks/ETAPA-04.md`)                                       |
-| Error/warning/success/log visuals | Partial (GitHub Alerts extension, opt-in); no log-level rendering                                            |
+| Error/warning/success/log visuals | Done in Stage 05 for reading mode (see `docs/tasks/ETAPA-05.md`); GitHub Alerts remain opt-in                |
 | Export HTML / PDF                 | Already available (styled HTML, PDF, Pandoc conversions)                                                     |
 | PT-BR / EN-US                     | English and generic Portuguese (`pt`) exist; no dedicated `pt-BR` locale yet                                 |
 | Offline operation                 | Local editing is offline; PlantUML defaults to a remote server and uploaders need review                     |

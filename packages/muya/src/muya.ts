@@ -22,6 +22,7 @@ import {
 } from './config/index';
 import { Editor } from './editor/index';
 import { attachReadingEvents, prepareReadingLinks } from './editor/readOnly';
+import { SemanticHighlights } from './editor/semanticHighlights';
 import EventCenter from './event/index';
 import I18n from './i18n/index';
 import { selectedReadingText } from './inline/readingText';
@@ -52,6 +53,7 @@ import './assets/styles/blockSyntax.css';
 import './assets/styles/index.css';
 import './assets/styles/inlineSyntax.css';
 import './assets/styles/githubAlerts.css';
+import './assets/styles/semanticHighlights.css';
 import './assets/styles/dragDropText.css';
 import './assets/styles/prismjs/light.theme.css';
 
@@ -169,6 +171,7 @@ export class Muya {
     public lineNumberLayout: LineNumberLayoutManager;
     public codeLanguageDetection: CodeLanguageDetectionScheduler;
     public visibilityGate: VisibilityGate;
+    public semanticHighlights: SemanticHighlights;
 
     private _uiPlugins: Record<string, unknown> = {};
     private _documentUpdateDepth = 0;
@@ -220,6 +223,7 @@ export class Muya {
         this.lineNumberLayout = new LineNumberLayoutManager();
         this.codeLanguageDetection = new CodeLanguageDetectionScheduler();
         this.visibilityGate = new VisibilityGate();
+        this.semanticHighlights = new SemanticHighlights(this);
         this.editor = new Editor(this);
         this.ui = new Ui(this);
         this.i18n = new I18n(this, this.options.locale);
@@ -459,6 +463,8 @@ export class Muya {
                 this._refreshCodeBlockLineNumbers();
             if ('codeBlockLanguageDetection' in options)
                 this._syncCodeBlockLanguageDetection(!!this.options.codeBlockLanguageDetection);
+            if ('semanticHighlighting' in options)
+                this._refreshSemanticHighlights();
             return;
         }
 
@@ -476,6 +482,13 @@ export class Muya {
                 const content = node as typeof node & { refreshLineNumbers?: () => void };
                 content.refreshLineNumbers?.();
             }
+        });
+    }
+
+    private _refreshSemanticHighlights() {
+        this.editor.scrollPage?.breadthFirstTraverse((node) => {
+            if (node.isContent())
+                this.semanticHighlights.refresh(node);
         });
     }
 
@@ -1650,6 +1663,7 @@ export class Muya {
     destroy() {
         this.lineNumberLayout.destroy();
         this.codeLanguageDetection.destroy();
+        this.semanticHighlights.reset();
         this.visibilityGate.destroy();
         this.editor.inlineEngine.dispose();
         this.editor.textDrag?.destroy();

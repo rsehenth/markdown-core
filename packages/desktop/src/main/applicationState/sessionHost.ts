@@ -140,21 +140,40 @@ export class SessionHost {
     app.on('before-quit', (event) => {
       if (this._quitAllowed || !this._service) return
       event.preventDefault()
-      if (this._quitting) return
-      this._quitting = true
-      void this._coordinator
-        .quit()
-        .then(() => {
-          if (this._owner().getState().session.lifecycle === SessionLifecycle.CLOSED && this._editors.size === 0) {
-            this._quitAllowed = true
-            app.quit()
-          }
-        })
-        .catch((error) => this.report(error))
-        .finally(() => {
-          this._quitting = false
-        })
+      void this._quit()
     })
+  }
+
+  quitForUpdate(verify: () => Promise<(() => void) | null>): Promise<boolean> {
+    return this._quit(verify)
+  }
+
+  private _canFinishQuit(): boolean {
+    return this._owner().getState().session.lifecycle === SessionLifecycle.CLOSED && this._editors.size === 0
+  }
+
+  private async _quit(verify?: () => Promise<(() => void) | null>): Promise<boolean> {
+    if (this._quitting || this._quitAllowed || !this._service) return false
+    this._quitting = true
+    try {
+      await this._coordinator.quit()
+      if (!this._canFinishQuit()) return false
+      const launch = verify ? await verify() : null
+      // A second instance can open a window while the installer is being reverified.
+      if (!this._canFinishQuit()) return false
+      try {
+        launch?.()
+      } finally {
+        this._quitAllowed = true
+        app.quit()
+      }
+      return true
+    } catch (error) {
+      this.report(error)
+      return false
+    } finally {
+      this._quitting = false
+    }
   }
 
   private _owner(): CheckpointService {

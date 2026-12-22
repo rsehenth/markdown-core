@@ -4,37 +4,170 @@
       {{ t('preferences.updates.description') }}
     </p>
 
-    <section class="info-panel">
-      <dl class="info-list">
-        <div class="info-row">
-          <dt>{{ t('preferences.updates.currentVersion') }}</dt>
-          <dd>{{ appVersion }}</dd>
-        </div>
-        <div class="info-row">
-          <dt>{{ t('preferences.updates.channelStatus') }}</dt>
-          <dd>{{ t('preferences.updates.notConfigured') }}</dd>
-        </div>
-        <div class="info-row">
-          <dt>{{ t('preferences.updates.networkMode') }}</dt>
-          <dd>{{ t('preferences.updates.offlineFirst') }}</dd>
-        </div>
-      </dl>
-    </section>
+    <dl class="info-panel">
+      <div class="info-row">
+        <dt>{{ t('preferences.updates.currentVersion') }}</dt>
+        <dd>{{ snapshot?.installedVersion ?? '—' }}</dd>
+      </div>
+      <div class="info-row">
+        <dt>{{ t('preferences.updates.availableVersion') }}</dt>
+        <dd>{{ snapshot?.availableVersion ?? '—' }}</dd>
+      </div>
+      <div class="info-row">
+        <dt>{{ t('preferences.updates.lastCheck') }}</dt>
+        <dd>{{ lastChecked }}</dd>
+      </div>
+      <div
+        v-if="snapshot?.availableVersion"
+        class="info-row"
+      >
+        <dt>{{ t('preferences.updates.signature') }}</dt>
+        <dd>{{ t(snapshot.manifestVerified ? 'preferences.updates.verified' : 'preferences.updates.pending') }}</dd>
+      </div>
+      <div
+        v-if="snapshot?.availableVersion"
+        class="info-row"
+      >
+        <dt>{{ t('preferences.updates.integrity') }}</dt>
+        <dd>{{ t(snapshot.integrityVerified ? 'preferences.updates.verified' : 'preferences.updates.pending') }}</dd>
+      </div>
+      <div
+        v-if="snapshot?.availableVersion && snapshot.kind !== 'zip'"
+        class="info-row"
+      >
+        <dt>{{ t('preferences.updates.authenticode') }}</dt>
+        <dd>{{ t(snapshot.authenticodeVerified ? 'preferences.updates.verified' : 'preferences.updates.pending') }}</dd>
+      </div>
+    </dl>
 
-    <setting-note class="updates-note">
-      {{ t('preferences.updates.stageNotice') }}
+    <bool
+      id="setting-automaticUpdateChecks"
+      :description="preferenceLabel('automaticUpdateChecks')"
+      :notes="t('preferences.updates.automaticDetail')"
+      :bool="preferences.automaticUpdateChecks"
+      :disable="disabled"
+      :on-change="setAutomatic"
+    />
+
+    <div class="update-actions">
+      <el-button
+        :type="snapshot?.availableVersion ? 'default' : 'primary'"
+        :disabled="disabled || busy || snapshot?.phase === 'ready'"
+        @click="run('mt::updates::check')"
+      >
+        {{ t('preferences.updates.check') }}
+      </el-button>
+      <el-button
+        v-if="canDownload"
+        type="primary"
+        @click="run('mt::updates::download')"
+      >
+        {{ t(snapshot?.phase === 'available' ? 'preferences.updates.download' : 'preferences.updates.retry') }}
+      </el-button>
+      <el-button
+        v-if="snapshot?.phase === 'ready'"
+        type="primary"
+        @click="run('mt::updates::use-download')"
+      >
+        {{ t(snapshot.kind === 'nsis' ? 'preferences.updates.install' : 'preferences.updates.showDownload') }}
+      </el-button>
+      <el-button
+        v-if="snapshot?.phase === 'downloading' || (snapshot?.phase === 'verifying' && !snapshot.integrityVerified)"
+        @click="run('mt::updates::cancel')"
+      >
+        {{ t('preferences.updates.cancel') }}
+      </el-button>
+    </div>
+    <p
+      v-if="statusMessage"
+      class="update-status"
+      role="status"
+    >
+      {{ statusMessage }}
+    </p>
+    <progress
+      v-if="snapshot?.phase === 'downloading'"
+      class="update-progress"
+      :aria-label="t('preferences.updates.progress')"
+      :value="snapshot.percent"
+      max="100"
+    />
+    <setting-note
+      v-if="snapshot?.phase === 'ready' && snapshot.kind !== 'nsis'"
+      class="updates-note"
+    >
+      {{ t(snapshot.kind === 'portable' ? 'preferences.updates.portable' : 'preferences.updates.zip') }}
     </setting-note>
+
+    <details
+      v-if="snapshot?.notes"
+      class="update-notes"
+    >
+      <summary>{{ t('preferences.updates.notes') }}</summary>
+      <p>{{ snapshot.notes }}</p>
+    </details>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted, onUnmounted, shallowRef, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { UpdateSnapshot } from '@shared/types/updates'
+import { usePreferencesStore } from '@/store/preferences'
+import { preferenceLabel } from '../registry'
+import Bool from '../common/bool/index.vue'
 import SettingNote from '../common/settingNote.vue'
 
-const { t } = useI18n()
-const appVersion = window.electron?.process?.env?.MARKTEXT_VERSION_STRING
-  ?? window.electron?.process?.env?.MARKTEXT_VERSION
-  ?? '—'
+const { t, locale } = useI18n()
+const preferences = usePreferencesStore()
+const snapshot = shallowRef<UpdateSnapshot>()
+const ipcError = ref(false)
+const ipc = window.electron.ipcRenderer
+const disabled = computed(() => !snapshot.value || snapshot.value.phase === 'disabled')
+const busy = computed(() => ['checking', 'downloading', 'verifying', 'installing'].includes(snapshot.value?.phase ?? ''))
+const canDownload = computed(() => snapshot.value?.manifestVerified &&
+  ['available', 'canceled', 'error'].includes(snapshot.value.phase))
+
+const lastChecked = computed(() => snapshot.value?.lastChecked
+  ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(snapshot.value.lastChecked)
+  : t('preferences.updates.never'))
+const statusMessage = computed(() => {
+  if (ipcError.value) return t('preferences.updates.errors.storage')
+  if (!snapshot.value || snapshot.value.phase === 'idle') return ''
+  if (snapshot.value.error) return t('preferences.updates.errors.' + snapshot.value.error)
+  if (snapshot.value.phase === 'downloading')
+    return t('preferences.updates.states.downloading', { percent: snapshot.value.percent })
+  if (snapshot.value.phase === 'disabled' && !snapshot.value.kind)
+    return t('preferences.updates.unsupported')
+  return t('preferences.updates.states.' + snapshot.value.phase)
+})
+
+const setAutomatic = (value: boolean) => preferences.SET_SINGLE_PREFERENCE({ type: 'automaticUpdateChecks', value })
+type UpdateAction = 'mt::updates::check' | 'mt::updates::download' | 'mt::updates::cancel' | 'mt::updates::use-download'
+const run = async(action: UpdateAction) => {
+  ipcError.value = false
+  try {
+    await ipc.invoke(action)
+  } catch {
+    ipcError.value = true
+  }
+}
+
+let unsubscribe: (() => void) | undefined
+onMounted(async() => {
+  let receivedState = false
+  unsubscribe = ipc.on('mt::updates::state', (_event, next) => {
+    receivedState = true
+    snapshot.value = next
+  })
+  try {
+    const initial = await ipc.invoke('mt::updates::get')
+    if (!receivedState) snapshot.value = initial
+  } catch {
+    ipcError.value = true
+  }
+})
+onUnmounted(() => unsubscribe?.())
 </script>
 
 <style scoped>
@@ -45,19 +178,17 @@ const appVersion = window.electron?.process?.env?.MARKTEXT_VERSION_STRING
   color: var(--editorColor80);
 }
 .info-panel {
+  margin: 0 0 12px;
   border: 1px solid var(--editorColor10);
   border-radius: 6px;
   padding: 4px 16px;
-}
-.info-list {
-  margin: 0;
 }
 .info-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 12px 0;
+  gap: 4px 16px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--editorColor10);
   font-size: 13px;
 }
@@ -72,7 +203,35 @@ const appVersion = window.electron?.process?.env?.MARKTEXT_VERSION_STRING
   font-weight: 500;
   color: var(--editorColor);
 }
-.updates-note {
-  margin-top: 16px;
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.update-actions :deep(.el-button) {
+  margin: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 32px;
+  white-space: normal;
+}
+.update-status, .update-notes, .updates-note {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.update-progress {
+  width: 100%;
+  accent-color: var(--mc-accent-strong, var(--themeColor));
+}
+.update-notes summary {
+  cursor: pointer;
+}
+.update-notes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
 }
 </style>

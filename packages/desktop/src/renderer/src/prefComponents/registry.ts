@@ -326,6 +326,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "privacy",
     "label": "preferences.markdown.diagrams.remoteImagesEnabled.title"
   },
+  "automaticUpdateChecks": {
+    "category": "updates",
+    "label": "preferences.updates.automatic"
+  },
   "plantumlOnlineEnabled": {
     "category": "privacy",
     "label": "preferences.markdown.diagrams.plantumlOnlineEnabled.title"

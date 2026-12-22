@@ -1,3 +1,5 @@
+import type { FileAssociationExtension } from 'common/filesystem/fileFormats'
+
 /** Stable preference values shared by startup planning and the settings UI. */
 export const StartupAction = {
   RESTORE_ALL: 'restoreAll',
@@ -149,6 +151,7 @@ export interface UserPreferences extends RecoveryPreferences {
     | 'redux-color'
     | 'redux-dark-color'
   remoteImagesEnabled: boolean
+  automaticUpdateChecks: boolean
   plantumlOnlineEnabled: boolean
   plantumlServer: string
   theme: string
@@ -177,7 +180,7 @@ export interface UserPreferences extends RecoveryPreferences {
   searchNoIgnore: boolean
   searchFollowSymlinks: boolean
   watcherUsePolling: boolean
-  fileAssociations: import('common/filesystem/fileFormats').FileAssociationExtension[]
+  fileAssociations: FileAssociationExtension[]
 }
 
 export const RECOVERY_DEFAULTS: RecoveryPreferences = {

@@ -9,6 +9,7 @@ import type { TabOptions, SidebarOpenOptions, PageOptions, ExportType, Serialize
 import type { MenuTemplate, MenuPopupPosition } from './menu'
 import type { PandocCommandInfo } from './pandoc'
 import type { FileAssociationsSnapshot, FileAssociationRegisterResult } from './fileAssociations'
+import type { UpdateSnapshot } from './updates'
 
 export interface SaveDialogRequest {
   title?: string
@@ -102,6 +103,11 @@ export interface IpcInvokeChannels extends StateIpcInvokeChannels {
   'mt::file-associations::get-status': { args: []; ret: FileAssociationsSnapshot }
   'mt::file-associations::register': { args: [extensions: string[]]; ret: FileAssociationRegisterResult }
   'mt::file-associations::open-system-settings': { args: []; ret: boolean }
+  'mt::updates::get': { args: []; ret: UpdateSnapshot }
+  'mt::updates::check': { args: []; ret: void }
+  'mt::updates::download': { args: []; ret: void }
+  'mt::updates::cancel': { args: []; ret: void }
+  'mt::updates::use-download': { args: []; ret: void }
   // Main derives the BrowserWindow via BrowserWindow.fromWebContents(e.sender);
   // no need to pass windowId. Payload is the editor+project+layout snapshot.
 }
@@ -122,7 +128,6 @@ export interface IpcSendChannels {
   'menu-add-recently-used': [filePath: string]
   'menu-clear-recently-used': []
   'mt::remove-recently-used-document': [pathname: string]
-  'mt::NEED_UPDATE': [payload?: unknown]
   'mt::add-recently-used-document': [filePath: string]
   'mt::app-try-quit': []
   'mt::ask-for-image-auto-path': [payload: unknown]
@@ -214,10 +219,7 @@ export interface IpcSyncChannels {
 export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::toggle-read-only': []
   'language-changed': [language: string]
-  'mt::UPDATE_AVAILABLE': [info?: unknown]
-  'mt::UPDATE_DOWNLOADED': [info?: unknown]
-  'mt::UPDATE_ERROR': [error: unknown]
-  'mt::UPDATE_NOT_AVAILABLE': [info?: unknown]
+  'mt::updates::state': [snapshot: UpdateSnapshot]
   'mt::about-dialog': []
   'mt::cm-copy-as-html': []
   'mt::cm-copy-as-rich': []

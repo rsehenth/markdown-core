@@ -17,9 +17,7 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
       },
       {
         label: t('menu.marktext.checkUpdates'),
-        click(_menuItem, focusedWindow) {
-          actions.checkUpdates((focusedWindow as BrowserWindow | undefined) ?? null)
-        }
+        click: actions.checkUpdates
       },
       {
         label: t('menu.marktext.preferences'),

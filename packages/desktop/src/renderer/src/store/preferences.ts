@@ -1,4 +1,5 @@
 import type { UserPreferences } from '@shared/types/preferences'
+import type { FileAssociationExtension } from 'common/filesystem/fileFormats'
 import { useEditorStore } from './editor'
 import { defineStore } from 'pinia'
 import bus from '../bus'
@@ -94,6 +95,7 @@ export interface PreferencesState {
   mermaidLightTheme: string
   mermaidDarkTheme: string
   remoteImagesEnabled: boolean
+  automaticUpdateChecks: boolean
   plantumlOnlineEnabled: boolean
   plantumlServer: string
 
@@ -122,7 +124,7 @@ export interface PreferencesState {
   searchFollowSymlinks: boolean
 
   watcherUsePolling: boolean
-  fileAssociations: import('common/filesystem/fileFormats').FileAssociationExtension[]
+  fileAssociations: FileAssociationExtension[]
 
   typewriter: boolean
   focus: boolean
@@ -228,6 +230,7 @@ export const usePreferencesStore = defineStore('preferences', {
     mermaidLightTheme: 'default',
     mermaidDarkTheme: 'dark',
     remoteImagesEnabled: false,
+    automaticUpdateChecks: false,
     plantumlOnlineEnabled: false,
     plantumlServer: 'https://www.plantuml.com/plantuml',
 

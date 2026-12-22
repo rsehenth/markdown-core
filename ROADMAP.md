@@ -125,14 +125,12 @@ Measured before and after on the same machine, documents and harness; see `docs/
 - Prepared the NSIS installer custom association-selection page defaulting to `.md` only, with Select All, Deselect All, and scoped uninstall cleanup.
 - Updated EN-US and PT-BR translations (plus parity across all 14 locales) and validated on Electron `45.8.2` (`Chromium 156.0.8078.159`, `Node.js 24.24.0`, `ABI 150`). See [Stage 08A](docs/tasks/ETAPA-08A.md). Real installer validation, OS-level file-association verification, and interactive mixed-EOL normalization dialog validation remain in Stage 08C.
 
-### Stage 08B — Secure Automatic Updates and Release Signing
+### Stage 08B — Secure Automatic Updates and Release Signing (complete, technically approved by the owner)
 
-- Use published GitHub Releases tied to version tags in `rsehenth/markdown-core`. Reuse `electron-updater` where appropriate. Review WinCore Manager's update and signing architecture as a reference and ask the owner for the source location if it is unavailable. Assess the reference before adopting code. Use independent signing keys for Markdown Core.
-- Offer manual checks and configurable automatic checks. Require explicit authorization for background network access to preserve offline-first behavior. Keep prerelease channels disabled by default.
-- Show the installed and available versions, release notes, download progress and errors.
-- Validate release metadata, platform, architecture, version and artifact integrity. Establish trusted signing and verification and reject tampered artifacts, invalid signatures and unauthorized downgrades. Evaluate Windows Authenticode independently of signed update metadata.
-- Keep private signing keys, GitHub tokens and credentials out of the application and repository. Resolve unsaved document changes before any update-triggered restart.
-- Validate installed and portable update strategies separately. Use test fixtures and isolated environments without publishing real releases.
+- Discover published stable releases from `rsehenth/markdown-core` through manual or opt-in background checks. Settings shows signed release notes, download progress and verification results in English and Brazilian Portuguese.
+- Use WinCore Manager's P-256 signing model with an independent Markdown Core public-key pin, SHA-256 artifact integrity and a separate Windows Authenticode certificate pin.
+- Hand off verified NSIS updates through `electron-updater` after the editor close transaction. Offer verified manual replacement for Windows portable and ZIP distributions.
+- The owner approved local integration into `main`. Production updates remain disabled pending formal approval of the Markdown Core signing identities, verified signed artifacts and Stage 08C validation in an isolated Windows environment. See the [Stage 08B report and release procedure](docs/tasks/ETAPA-08B.md).
 
 ### Stage 08C — Final Validation, Localization and Packaging
 

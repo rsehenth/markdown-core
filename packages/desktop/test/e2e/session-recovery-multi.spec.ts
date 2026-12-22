@@ -20,8 +20,9 @@ const stop = async(app: ElectronApplication): Promise<void> => {
 const state = (directory: string) =>
   JSON.parse(readFileSync(join(directory, 'state', 'application-state.json'), 'utf8'))
 const createWindow = async(app: ElectronApplication): Promise<Page> => {
+  const editor = await app.firstWindow()
   const next = app.waitForEvent('window')
-  await app.evaluate(({ ipcMain }) => ipcMain.emit('app-create-editor-window'))
+  await editor.evaluate(() => window.electron.ipcRenderer.send('mt::cmd-new-editor-window'))
   const page = await next
   await expect(page.getByRole('textbox', { name: 'Document', exact: true })).toBeVisible()
   return page

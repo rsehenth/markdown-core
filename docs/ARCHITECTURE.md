@@ -45,7 +45,7 @@ Root `package.json` orchestrates desktop scripts via `pnpm --filter markdown-cor
 
 ### Renderer (`packages/desktop/src/renderer`)
 
-- Vue 3 SPA with Pinia stores (`store/editor.ts`, `preferences.ts`, `layout.ts`, `autoUpdates.ts`, …).
+- Vue 3 SPA with Pinia stores (`store/editor.ts`, `preferences.ts`, `layout.ts`, …).
 - Pages: `pages/app.vue` (editor window), `pages/preference.vue` (settings).
 - Hosts Muya (WYSIWYG) and CodeMirror (source-code mode), side bar, tabs, command palette, export dialog, about dialog, notifications.
 
@@ -141,11 +141,13 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 - Styled HTML export includes a CSP. PDF rendering remains in the protected application session. Markdown recovery and profile state remain local. Renderer diagnostics stay in its console and automatic crash dump collection is off.
 - Packaging disables RunAsNode, Node options and inspector CLI arguments, and configures embedded ASAR integrity and ASAR-only loading. Platform verification belongs to the packaged-app smoke pass. See [Stage 07](tasks/ETAPA-07.md) for findings, evidence and limits.
 
-## 14. Auto-update
+## 14. Secure updates
 
-- Upstream flow: `electron-updater` in `main/menu/actions/marktext.ts`; events forwarded to renderer (`mt::UPDATE_*`), renderer store `autoUpdates.ts` shows notifications and sends `mt::NEED_UPDATE`; help menu only shows “Check for Updates” when `app-update.yml` exists; `bootInfo.isUpdatable` checks `app-update.yml`.
-- Since Stage 02B `electron-updater` is imported on first use, so normal startup does not load it.
-- Stage 00/00B isolation: `electron-builder.yml` has `publish: null` (no `app-update.yml` generated); repository metadata points to the official Markdown Core repository (`https://github.com/rsehenth/markdown-core`); `checkUpdates` and `mt::NEED_UPDATE` refuse to contact any feed unless `resources/app-update.yml` exists and report that update checks are not configured. No MarkText update server is referenced or contacted. Upstream release/website/sponsor publishing workflows were removed in Stage 00B.
+- `main/updates/index.ts` owns update state, cancellation, bounded retries and scheduling. Settings sends actions through the trusted `mt::updates::*` IPC and receives a typed snapshot. Background discovery requires the persisted `automaticUpdateChecks` opt-in. The renderer receives display data and progress without paths, downloads or installer arguments.
+- `main/updates/github.ts` selects the highest stable semantic version from published releases in the fixed `rsehenth/markdown-core` repository. It uses unauthenticated main-process requests with bounded responses and allows a single HTTPS redirect from the exact release asset URL to GitHub's release CDN.
+- `common/updates/manifest.ts` verifies the detached P-256/SHA-256 signature against a bundled SPKI. The schema binds product, repository, channel, version, tag, notes, platform, architecture, distribution, asset filename, size and SHA-256. `main/updates/storage.ts` stages transfers in the profile and validates the signed digest before any handoff. Windows executable downloads additionally require a valid Authenticode signature and the pinned leaf certificate.
+- The NSIS installer writes a distribution marker. Its updates use an interactive `electron-updater` handoff only after `SessionHost` checkpoints and closes all editors, rechecks the staged file and confirms no editor opened during verification. Installation on ordinary quit is disabled. The portable launcher and ZIP distribution surface verified files for manual replacement.
+- Builds ship with `publish: null`. The updater uses the fixed REST repository and bundled public trust configuration. Production activation and the manual publication procedure are described in [Stage 08B](tasks/ETAPA-08B.md).
 
 ## 15. Build and packaging
 
@@ -155,7 +157,7 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 - `postinstall` (`scripts/postinstall.ts`): ensures native-keymap source, downloads Electron binary, runs patch-package, electron-rebuild, minifies locales, emits Muya typings.
 - GitHub automation (Stage 00B): upstream release, website deploy and sponsor workflows were removed; remaining workflows are PR validation (`build`, `lint`, `test`, `e2e`, Muya checks) plus `validate-licenses` (push `main`). No automatic publishing workflow exists; `.github/actions/setup` defaults to Node `24.24.0`.
 - `electron-builder.yml` (Stage 00 identity): `appId: com.markdowncore.app`, `productName: Markdown Core`, `win.executableName: MarkdownCore`, artifact names `markdown-core-*`, file association ProgId `MarkdownCore.Document`, NSIS script updated to `MarkdownCore.exe` and own uninstall settings folder.
-- Windows targets: NSIS installer + zip (x64 and arm64 targets configured; x64 is the Stage target). Icons/assets remain upstream placeholders until the visual identity stage.
+- Windows targets include NSIS, ZIP and the single-executable portable launcher. x64 is the release validation target. The update schema also recognizes arm64 artifacts for separately validated builds.
 - Website and Muya have separate toolchains; website is not packaged into the desktop app.
 
 ## 16. Dependencies and licenses
@@ -189,7 +191,7 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 - `productName: Markdown Core` in desktop package metadata; workspace package renamed to `markdown-core` with scripts and filters updated.
 - Main process: `APP_NAME` / `APP_ID` constants, `setAppUserModelId`, crash reporter metadata, CLI usage/version/dev/portable paths, keytar service name, default `AppPaths` userData directory.
 - Renderer: document title, window title app name, about dialog name, locale brand strings (English and all bundled translations), index.html title.
-- Updater: guarded to require Markdown Core `app-update.yml`; no publish provider configured; Help menu project links point to the official Markdown Core repository (`https://github.com/rsehenth/markdown-core`).
+- Help links point to the official Markdown Core repository. The Stage 00 release isolation is preserved by the fixed repository and public pins in the Stage 08B updater.
 - Windows NSIS: own ProgId (`MarkdownCore.Document`), `MarkdownCore.exe`, uninstall targets `%APPDATA%\Markdown Core` only.
 - Attribution preserved in LICENSE, README and about copyright text.
 

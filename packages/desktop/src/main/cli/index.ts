@@ -4,6 +4,7 @@ import os from 'os'
 import { isDirectory } from 'common/filesystem'
 import parseArgs, { userArguments, type ParsedArgs } from './parser'
 import { getPath } from '../utils'
+import { executableDir } from '../updates/config'
 
 const write = (s: string): boolean => process.stdout.write(s)
 const writeLine = (s: string): boolean => write(s + '\n')
@@ -47,8 +48,10 @@ const cli = (): ParsedArgs => {
   // Check for portable mode and ensure the user data path is absolute. We assume
   // that the path is writable if not this lead to an application crash.
   if (!args['--user-data-dir']) {
-    const portablePath = path.join(app.getAppPath(), '..', '..', 'markdown-core-user-data')
-    if (isDirectory(portablePath)) {
+    const portableExeDir = executableDir()
+    const distributionDir = portableExeDir ?? path.join(app.getAppPath(), '..', '..')
+    const portablePath = path.join(distributionDir, 'markdown-core-user-data')
+    if (portableExeDir || isDirectory(portablePath)) {
       args['--user-data-dir'] = portablePath
     }
   } else {

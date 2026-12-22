@@ -16,6 +16,7 @@ import { t } from './i18n'
 import { APP_ID } from './config'
 import { registerSandboxIpcHandlers } from './ipc'
 import { setPlantumlServerSource } from './ipc/diagram'
+import { registerUpdates } from './updates'
 
 process.env.MARKTEXT_VERSION = MARKTEXT_VERSION
 process.env.MARKTEXT_VERSION_STRING = MARKTEXT_VERSION_STRING
@@ -133,6 +134,7 @@ setDocumentRootsSource(
 
 const appController = new App(accessor, args as unknown as { _: string[] })
 appController.init()
+registerUpdates(accessor)
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {

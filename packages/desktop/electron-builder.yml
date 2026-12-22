@@ -91,6 +91,7 @@ win:
   target:
     - target: 'nsis'
     - target: 'zip'
+    - target: 'portable'
   icon: static/icon.ico
 nsis:
   artifactName: 'markdown-core-win-${arch}-${version}-setup.${ext}'
@@ -102,6 +103,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   perMachine: false
   include: windows/installer.nsh
+portable:
+  artifactName: 'markdown-core-win-${arch}-${version}-portable.${ext}'
 mac:
   fileAssociations:
     - ext: md

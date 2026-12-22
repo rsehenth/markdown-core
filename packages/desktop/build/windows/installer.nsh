@@ -86,6 +86,9 @@ Function AssocDeselectAll
 FunctionEnd
 
 Function FileAssocPage
+  ${If} ${isUpdated}
+    Abort
+  ${EndIf}
   nsDialogs::Create 1018
   Pop $AssocDialog
   ${If} $AssocDialog == error
@@ -220,6 +223,11 @@ FunctionEnd
 !macroend
 
 !macro customInstall
+  ; The archive and portable launcher do not install this marker.
+  FileOpen $0 "$INSTDIR\resources\markdown-core-nsis" w
+  IfErrors mtNsisMarkerDone
+  FileClose $0
+  mtNsisMarkerDone:
   ; Always write stable ProgId metadata for updates and Windows Default Apps.
   !insertmacro mtWriteProgId "${MT_PROGID_MD}" "Markdown Core Markdown Document" "$INSTDIR\resources\icons\md.ico,0"
   !insertmacro mtWriteProgId "${MT_PROGID_TEXT}" "Markdown Core Plain Text Document" "$INSTDIR\MarkdownCore.exe,0"
@@ -234,6 +242,10 @@ FunctionEnd
     "Markdown, plain text and configuration document editor"
   WriteRegStr SHELL_CONTEXT "${MT_REGISTERED_APPS_KEY}" "${MT_APP_NAME}" "${MT_CAPABILITIES_KEY}"
 
+  ; An upgrade keeps the existing extension selection, including an empty selection.
+  ${If} ${isUpdated}
+    Goto mtAssociationNotify
+  ${EndIf}
   ; Register only the extensions selected by the user (silent installs use defaults: .md only).
   StrCpy $ConfiguredExts ""
   ${If} $SelMd == "1"
@@ -322,6 +334,7 @@ FunctionEnd
   ${EndIf}
   WriteRegStr SHELL_CONTEXT "${MT_CAPABILITIES_KEY}" "ConfiguredExtensions" "$ConfiguredExts"
 
+  mtAssociationNotify:
   ; Explorer caches file-type handlers until notified.
   System::Call 'shell32::SHChangeNotify(i, i, i, i) v (0x08000000, 0, 0, 0)'
 !macroend

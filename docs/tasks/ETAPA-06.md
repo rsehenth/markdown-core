@@ -1,6 +1,6 @@
 # Stage 06 — Final Performance and Memory Optimization
 
-Status: implementation complete, **awaiting owner approval**. Base commit: `7e2a2723` (approved Stage 05). Nothing has been committed or pushed.
+Status: complete, **technically approved by the owner**. Commit: `cc890b73`, based on `7e2a2723` (approved Stage 05).
 
 ## Summary
 
@@ -148,7 +148,7 @@ E2E failures, compared with the approved build:
 
 - `search-prefill-from-selection`, double-click selects a word: fails identically. Windows includes the trailing space in the selection.
 - `find-replace`, "Escape hides matched code fence metadata": fails identically.
-- `reading-mode`, "closing a locked dirty tab honors Cancel": intermittent. It failed 7 of 8 times on the approved build and 6 of 8 on this one. The cause was not investigated. Because it covers unsaved changes, it should be examined before the first stable release.
+- `reading-mode`, "closing a locked dirty tab honors Cancel": intermittent. It failed 7 of 8 times on the approved build and 6 of 8 on this one. Stage 06B later traced it to a race in the test, not to the application; see `docs/tasks/ETAPA-06B.md`.
 
 New or extended tests cover: painting cells without reading layout, chunk splitting, selection, eviction, editing and search in large logs, search matches surviving highlighting, colored levels beyond 2,000, linked-list lookups, and serialization of a frozen state.
 

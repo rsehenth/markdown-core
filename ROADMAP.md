@@ -84,7 +84,7 @@ Measured on the same machine, documents and harness before and after (medians; s
 - Painted through the CSS Custom Highlight API: no document DOM, Markdown or clipboard changes; declared and detected languages stay with Prism. See `docs/tasks/ETAPA-05.md`.
 - Future improvements, not scheduled: editing mode, exported documents, and technical identifiers such as hashes, versions and test counters.
 
-### Stage 06 — Final Performance and Memory Optimization (complete, awaiting owner approval)
+### Stage 06 — Final Performance and Memory Optimization (complete, technically approved by the owner)
 
 Measured before and after on the same machine, documents and harness; see `docs/tasks/ETAPA-06.md`.
 
@@ -96,6 +96,11 @@ Measured before and after on the same machine, documents and harness; see `docs/
 - Removed the unused `deep-equal` and `@types/deep-equal` dependencies.
 - Rejected after measurement: lazy-loading CodeMirror and KaTeX, releasing ordinary code blocks offscreen, and debouncing `json-change`.
 - Remaining limits: large tables are not virtualized (about 113 ms per keystroke and 0.5 GiB of private memory at 2,000 rows), and private memory grows while scrolling through large documents.
+
+### Stage 06B — Document Integrity (complete, approved by the owner)
+
+- Diagnosed the intermittent E2E failure when closing a modified document in reading mode: a race in the test, not a defect in the application. The old test could also pass without exercising Cancel.
+- The corrected test verifies that Cancel keeps the document and its edits, Save writes before closing, and Discard requires its own confirmation. See `docs/tasks/ETAPA-06B.md`.
 
 ### Stage 07 — Security, Privacy and Offline Hardening
 
@@ -116,6 +121,9 @@ Tracked from the Stage 00 audit for dedicated treatment:
 - Windows 10/11 x64 installer and portable distribution.
 - Reduce application/package size (Electron packaging, asar contents, unused assets/locales).
 - Final validation, including the items under "Required before the first stable release".
+- Validate closing with unsaved changes in the packaged application, not covered by Stage 06B (see `docs/tasks/ETAPA-06B.md`):
+  - The native confirmation dialog: Save, Don't save, Cancel, Escape and the dialog close button.
+  - Closing the whole window and quitting, with one and with several modified documents.
 
 ### Stage 09 — Official Release
 
@@ -124,7 +132,6 @@ Tracked from the Stage 00 audit for dedicated treatment:
 ## Required before the first stable release
 
 - Investigate the pre-existing failure of the `multi-folder-sidebar` E2E spec: it times out waiting for the application to close after `SIGKILL`, identically on `cd8e7e6b` (before Stage 01), so the restore-after-restart assertions never run on Windows.
-- Investigate the intermittent failure of the `reading-mode` E2E test "closing a locked dirty tab honors Cancel, then explicitly unlocks and saves": it times out in most runs, equally on `7e2a2723` (before Stage 06). It covers unsaved changes.
 
 ## Feature reuse from MarkText v0.24.0
 

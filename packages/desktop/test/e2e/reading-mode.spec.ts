@@ -1,6 +1,7 @@
 import type CodeMirror from 'codemirror'
 import type { KeyboardInputEvent } from 'electron'
 import { expect, test } from '@playwright/test'
+import type { ElectronApplication } from 'playwright'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { clickMenuById, launchWithMarkdown, exitSourceMode, sendIpcToRenderer, typeIntoEditor, toggleReadingMode } from './helpers'
@@ -242,30 +243,54 @@ test('following a local Markdown link opens its new tab in reading mode', async(
   }
 })
 
-test('closing a locked dirty tab honors Cancel, then explicitly unlocks and saves', async() => {
-  const { app, page, filePath } = await launchWithMarkdown('original\n')
-  try {
-    await sendIpcToRenderer(app, 'mt::set-view-layout', { showTabBar: true })
-    await typeIntoEditor(page, ' retained edit')
-    await toggleReadingMode(page)
-    await expect(page.locator('.mu-read-only')).toBeVisible()
-    await app.evaluate(({ dialog }) => {
-      dialog.showMessageBox = async() => ({ response: 2, checkboxChecked: false })
-    })
-    await page.locator('.tabs-container li .close-icon').click()
-    await expect(page.locator('.mu-read-only')).toBeVisible()
-    expect(readFileSync(filePath, 'utf8')).toBe('original\n')
-    await app.evaluate(({ dialog }) => {
-      dialog.showMessageBox = async() => ({ response: 0, checkboxChecked: false })
-    })
-    await page.locator('.tabs-container li .close-icon').click()
-    await expect(page.locator('.tabs-container li')).toHaveCount(0)
-    await expect(page.locator('.recent-files-projects')).toBeVisible()
-    expect(readFileSync(filePath, 'utf8')).toContain('retained edit')
-  } finally {
-    await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
-  }
-})
+// Counting prompts proves which answer each close received: the checkpoint before the
+// prompt is asynchronous, so replacing the answer right after a click can reach the earlier close.
+const answerClosePrompt = (app: ElectronApplication, response: number) =>
+  app.evaluate(({ dialog }, response) => {
+    const audit = globalThis as unknown as { closePromptCount: number }
+    audit.closePromptCount ??= 0
+    dialog.showMessageBox = async() => {
+      audit.closePromptCount++
+      return { response, checkboxChecked: false }
+    }
+  }, response)
+
+const closePromptCount = (app: ElectronApplication) =>
+  app.evaluate(() => (globalThis as unknown as { closePromptCount: number }).closePromptCount)
+
+for (const { outcome, response } of [
+  { outcome: 'explicitly unlocks and saves', response: 0 },
+  { outcome: 'discards only once confirmed', response: 1 }
+]) {
+  test(`closing a locked dirty tab honors Cancel, then ${outcome}`, async() => {
+    const { app, page, filePath } = await launchWithMarkdown('original\n')
+    const tab = page.locator('.tabs-container li')
+    try {
+      await sendIpcToRenderer(app, 'mt::set-view-layout', { showTabBar: true })
+      await typeIntoEditor(page, ' retained edit')
+      await toggleReadingMode(page)
+      await expect(page.locator('.mu-read-only')).toBeVisible()
+
+      await answerClosePrompt(app, 2)
+      await tab.locator('.close-icon').click()
+      await expect.poll(() => closePromptCount(app)).toBe(1)
+      await expect(tab).toHaveClass(/unsaved/)
+      await expect(page.locator('.mu-read-only')).toContainText('retained edit')
+      expect(readFileSync(filePath, 'utf8')).toBe('original\n')
+
+      // A second prompt appears only if the canceled close left the document open and unsaved.
+      await answerClosePrompt(app, response)
+      await tab.locator('.close-icon').click()
+      await expect.poll(() => closePromptCount(app)).toBe(2)
+      await expect(tab).toHaveCount(0)
+      await expect(page.locator('.recent-files-projects')).toBeVisible()
+      if (response === 0) expect(readFileSync(filePath, 'utf8')).toContain('retained edit')
+      else expect(readFileSync(filePath, 'utf8')).toBe('original\n')
+    } finally {
+      await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
+    }
+  })
+}
 
 test('source tabs with identical content keep independent undo histories', async() => {
   const { app, page } = await launchWithMarkdown('original\n', {

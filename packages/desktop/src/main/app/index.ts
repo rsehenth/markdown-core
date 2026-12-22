@@ -1,5 +1,6 @@
 import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
 import path from 'path'
+import { writeFileSync } from 'fs'
 import fsPromises from 'fs/promises'
 import { exec } from 'child_process'
 import dayjs from 'dayjs'
@@ -7,6 +8,7 @@ import log from 'electron-log'
 import { app, BrowserWindow, clipboard, nativeTheme } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import { isChildOfDirectory } from 'common/filesystem/paths'
+import welcomeDocument from 'common/welcome.md?raw'
 import type { UserPreferencesPatch } from '@shared/types/preferences'
 import { isLinux, isOsx, isWindows } from '../config'
 import parseArgs, { userArguments } from '../cli/parser'
@@ -192,6 +194,9 @@ class App {
     const { _args: args, _openFilesCache } = this
     const { preferences } = this._accessor
 
+    // Only a profile without preferences is new; upgrades and existing installs keep theirs.
+    const firstRun = !preferences.hasPreferencesFile
+    if (firstRun) preferences.setItem('welcomePending', true)
     this._initializeLanguage()
     const { theme } = preferences.getAll()
     const followSystemTheme = preferences.getItem<boolean>('followSystemTheme')
@@ -213,6 +218,8 @@ class App {
     }
 
     this._initialArgumentsConsumed = true
+    // First run only: later, an explicit path would replace the restored session.
+    if (firstRun && !_openFilesCache.length) this._addWelcomeDocument()
 
     nativeTheme.themeSource = getNativeThemeSource({ followSystemTheme, theme })
 
@@ -370,6 +377,19 @@ class App {
         }, 100)
       }
     }
+  }
+
+  // A real file, so closing it never asks to save an untouched document.
+  private _addWelcomeDocument(): void {
+    const pathname = path.join(app.getPath('userData'), 'Welcome.md')
+    try {
+      writeFileSync(pathname, welcomeDocument, { flag: 'wx' })
+    } catch (error) {
+      // An existing copy is opened as it is.
+      log.warn('Welcome document not written:', error)
+    }
+    const info = normalizeCliMarkdownPath(pathname)
+    if (info) this._openFilesCache.push(info as PathInfo)
   }
 
   private _createEditorWindow(

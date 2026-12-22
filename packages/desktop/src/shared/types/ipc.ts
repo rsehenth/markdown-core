@@ -221,6 +221,7 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'language-changed': [language: string]
   'mt::updates::state': [snapshot: UpdateSnapshot]
   'mt::about-dialog': []
+  'mt::show-welcome': []
   'mt::cm-copy-as-html': []
   'mt::cm-copy-as-rich': []
   'mt::cm-insert-paragraph': [direction: 'before' | 'after']

@@ -95,5 +95,6 @@
   "searchNoIgnore": false,
   "searchFollowSymlinks": true,
   "watcherUsePolling": false,
-  "fileAssociations": ["md"]
+  "fileAssociations": ["md"],
+  "welcomePending": false
 }

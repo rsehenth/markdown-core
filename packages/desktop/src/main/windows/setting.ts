@@ -6,7 +6,7 @@ import { electronLocalshortcut } from 'common/localShortcut'
 import BaseWindow, { WindowLifecycle, WindowType, type EnvLike, type PreferenceLike } from './base'
 import type Accessor from '../app/accessor'
 import { centerWindowOptions } from './utils'
-import { TITLE_BAR_HEIGHT, preferencesWinOptions, isLinux, isOsx } from '../config'
+import { TITLE_BAR_HEIGHT, preferencesWinOptions, isLinux, isOsx, isWindows } from '../config'
 import log from 'electron-log'
 
 class SettingWindow extends BaseWindow {
@@ -31,6 +31,10 @@ class SettingWindow extends BaseWindow {
         (global as unknown as { __static: string }).__static,
         'logo-96px.png'
       )
+    }
+
+    if (isWindows) {
+      winOptions.icon = path.join((global as unknown as { __static: string }).__static, 'icon.ico')
     }
 
     // WORKAROUND: Electron has issues with different DPI per monitor when

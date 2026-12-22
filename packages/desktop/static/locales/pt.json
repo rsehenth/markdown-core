@@ -99,7 +99,8 @@
       "viewSource": "Ver Código Fonte",
       "license": "Licença",
       "about": "Sobre",
-      "checkUpdates": "Verificar Atualizações"
+      "checkUpdates": "Verificar Atualizações",
+      "welcome": "Guia de boas-vindas"
     },
     "marktext": {
       "title": "Markdown Core",
@@ -905,19 +906,15 @@
         "telemetry": "Telemetria do aplicativo",
         "none": "Nenhuma"
       }
-    },
-    "about": {
-      "version": "Versão",
-      "developer": "Desenvolvedor",
-      "license": "Licença",
-      "repository": "Abrir repositório no GitHub"
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Copyright Contribuidores",
     "description": "Editor e leitor de Markdown para documentos técnicos.",
-    "basedOn": "Baseado no MarkText v0.24.0 (licença MIT)."
+    "versionLabel": "Versão {version}",
+    "owner": "Proprietário e desenvolvedor do projeto Markdown Core",
+    "repository": "Repositório",
+    "license": "Licença",
+    "close": "Fechar"
   },
   "commands": {
     "mt": {
@@ -1207,7 +1204,8 @@
     "theme": "Tema",
     "lightThemes": "Temas claros",
     "darkThemes": "Temas escuros",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "print": "Imprimir documento"
   },
   "statusBar": {
     "saved": "Salvo",
@@ -1218,5 +1216,78 @@
     "formatPlainText": "Texto simples",
     "formatLog": "Log",
     "formatConfig": "Configuração"
+  },
+  "welcome": {
+    "title": "Boas-vindas ao Markdown Core",
+    "stepsLabel": "Etapas da configuração",
+    "steps": {
+      "welcome": "Boas-vindas",
+      "appearance": "Aparência",
+      "editor": "Editor e leitura",
+      "files": "Associações de arquivos",
+      "guide": "Guia rápido",
+      "done": "Conclusão"
+    },
+    "setUp": "Configurar agora",
+    "skip": "Pular configuração",
+    "back": "Voltar",
+    "next": "Avançar",
+    "start": "Começar a usar",
+    "intro": {
+      "lead": "Um editor e leitor de Markdown para documentos técnicos, código, logs e relatórios.",
+      "modesTitle": "Um arquivo, três visões",
+      "modes": "Leia, edite visualmente ou trabalhe no código-fonte, e copie o documento inteiro de uma vez.",
+      "technicalTitle": "Feito para conteúdo técnico",
+      "technical": "Blocos de código numerados e com realce, e palavras de status coloridas no modo Leitura.",
+      "offlineTitle": "Local por padrão",
+      "offline": "Seus arquivos ficam neste computador. Recursos de rede ficam desligados até você ativá-los."
+    },
+    "appearance": {
+      "title": "Escolha a aparência",
+      "theme": "Tema",
+      "light": "Claro",
+      "dark": "Escuro",
+      "codeLinked": "Igual ao documento"
+    },
+    "editor": {
+      "title": "Editor e leitura",
+      "codeBlocks": "Blocos de código",
+      "codeLinesNote": "Linhas dentro de cada bloco de código, nos modos Edição e Leitura.",
+      "sourceMode": "Modo Código-fonte",
+      "sourceLinesNote": "Linhas do arquivo Markdown inteiro, somente no modo Código-fonte.",
+      "reading": "Leitura"
+    },
+    "guide": {
+      "title": "Guia rápido",
+      "demo": "Abrir um documento de demonstração",
+      "syntax": "O que você pode escrever",
+      "headings": "Títulos",
+      "emphasis": "Negrito e itálico",
+      "lists": "Listas",
+      "tasks": "Checklists",
+      "tables": "Tabelas",
+      "links": "Links",
+      "quotes": "Citações",
+      "code": "Blocos de código",
+      "highlighting": "Realce de sintaxe",
+      "highlightingNote": "Escreva a linguagem depois das crases de abertura, ou deixe em branco para detecção automática.",
+      "alertsNote": "Exibidos como alertas quando os GitHub Alerts estão ativados.",
+      "reports": "Relatórios técnicos coloridos",
+      "reportsNote": "Palavras de status como APROVADO, AVISO e ERRO ganham cor no modo Leitura.",
+      "insert": "Menu de inserção",
+      "insertNote": "Digite em uma linha vazia no modo Edição.",
+      "shortcuts": "Modos e atalhos",
+      "editNote": "Use o botão Edição na barra superior.",
+      "find": "Pesquisar no documento",
+      "palette": "Paleta de comandos",
+      "print": "Impressão e exportação",
+      "printNote": "Botão de impressora na barra superior. HTML e PDF ficam em Arquivo, Exportar.",
+      "customize": "Para mudar temas, cores e fontes, abra as Configurações e escolha Aparência. As cores do texto vêm do tema: o Markdown não tem sintaxe para elas."
+    },
+    "done": {
+      "title": "Tudo pronto",
+      "reopen": "Você pode reabrir este guia pelo menu Ajuda.",
+      "network": "A verificação automática de atualizações e o conteúdo remoto continuam desligados até você ativá-los nas Configurações."
+    }
   }
 }

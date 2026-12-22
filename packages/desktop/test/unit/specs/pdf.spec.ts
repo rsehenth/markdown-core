@@ -270,3 +270,17 @@ describe('getHtmlToc', () => {
     expect(getHtmlToc([], {})).toBe('')
   })
 })
+
+describe('plainTextHtml', () => {
+  it('keeps markup in a plain-text document inert and verbatim', async() => {
+    const { plainTextHtml } = await import('@/util/plainTextHtml')
+    const host = document.createElement('div')
+    // Leading newline: the parser drops one after <pre>, so the helper must compensate.
+    const text = ['', '# not a heading', '<img src=x onerror=alert(1)> &amp; </pre>'].join(
+      String.fromCharCode(10)
+    )
+    host.innerHTML = plainTextHtml(text, 'ltr')
+    expect(host.querySelectorAll('*')).toHaveLength(1)
+    expect(host.querySelector('pre')?.textContent).toBe(text)
+  })
+})

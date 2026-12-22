@@ -97,13 +97,18 @@ export class PreferenceFile {
       return { status: 'failed', reason: 'invalid-data' }
     if (this.readOnly) return { status: 'failed', reason: 'storage-unavailable' }
     const next = { ...this._value, ...structuredClone(patch) }
+    const stored: Record<string, unknown> = { ...this._raw, ...next }
+    // An absent key means "not chosen", which keeps the installer's selection in effect.
+    if (!this.hasExplicitKey('fileAssociations') && !Object.hasOwn(patch, 'fileAssociations'))
+      delete stored.fileAssociations
     try {
       mkdirSync(path.dirname(this._pathname), { recursive: true })
-      this._write(this._pathname, JSON.stringify({ ...this._raw, ...next }, null, 2))
+      this._write(this._pathname, JSON.stringify(stored, null, 2))
     } catch {
       return { status: 'failed', reason: 'storage-unavailable' }
     }
     this._value = next
+    this._raw = stored
     return { status: 'persisted', preferences: this.get() }
   }
 }

@@ -51,6 +51,18 @@ describe('tolerant preference persistence', () => {
     expect(file.update({ treePathExcludePatterns: [] }).status).toBe('persisted')
     expect(new PreferenceFile(directory).get().treePathExcludePatterns).toEqual([])
   })
+  it('leaves file associations unchosen until a patch names them', () => {
+    const directory = profile()
+    const read = () => JSON.parse(readFileSync(join(directory, 'preferences.json'), 'utf8'))
+    const file = new PreferenceFile(directory)
+    // First-run language detection must not hide the installer's association selection.
+    expect(file.update({ language: 'en' }).status).toBe('persisted')
+    expect(read()).not.toHaveProperty('fileAssociations')
+    expect(file.hasExplicitKey('fileAssociations')).toBe(false)
+    expect(file.update({ fileAssociations: ['md', 'txt'] }).status).toBe('persisted')
+    expect(file.update({ language: 'pt' }).status).toBe('persisted')
+    expect(read().fileAssociations).toEqual(['md', 'txt'])
+  })
   it('uses safe defaults without writing on load', () => {
     const directory = profile()
     const file = new PreferenceFile(directory)

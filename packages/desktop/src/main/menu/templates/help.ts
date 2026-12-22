@@ -8,6 +8,12 @@ import { updateKind } from '../../updates/config'
 export default function(): MenuItemConstructorOptions {
   const submenu: MenuItemConstructorOptions[] = [
     {
+      label: t('menu.help.welcome'),
+      click(_menuItem, browserWindow) {
+        actions.showWelcomeGuide(browserWindow as BrowserWindow | undefined)
+      }
+    },
+    {
       label: t('menu.help.markdownReference'),
       click() {
         shell.openExternal(

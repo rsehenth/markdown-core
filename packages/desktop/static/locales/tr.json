@@ -99,7 +99,8 @@
       "viewSource": "Kaynağı Görüntüle",
       "license": "Lisans",
       "about": "Hakkında",
-      "checkUpdates": "Güncellemeleri Denetle"
+      "checkUpdates": "Güncellemeleri Denetle",
+      "welcome": "Welcome Guide"
     },
     "marktext": {
       "title": "Markdown Core",
@@ -905,19 +906,15 @@
         "telemetry": "Application telemetry",
         "none": "None"
       }
-    },
-    "about": {
-      "version": "Version",
-      "developer": "Developer",
-      "license": "License",
-      "repository": "Open GitHub repository"
     }
   },
   "about": {
-    "copyright": "Telif Hakkı © Luo Ran 2017-{year}",
-    "copyrightContributors": "Github Katkıda Bulunanlar tarafından <3 ile yapıldı",
     "description": "Teknik belgeler için Markdown düzenleyici ve okuyucu.",
-    "basedOn": "MarkText (MIT Lisansı) tabanlıdır."
+    "versionLabel": "Version {version}",
+    "owner": "Owner and developer of the Markdown Core project",
+    "repository": "Repository",
+    "license": "License",
+    "close": "Close"
   },
   "commands": {
     "mt": {
@@ -1207,7 +1204,8 @@
     "theme": "Tema",
     "lightThemes": "Açık temalar",
     "darkThemes": "Koyu temalar",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "print": "Print document"
   },
   "statusBar": {
     "saved": "Kaydedildi",
@@ -1218,5 +1216,78 @@
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
     "formatConfig": "Configuration"
+  },
+  "welcome": {
+    "title": "Welcome to Markdown Core",
+    "stepsLabel": "Setup steps",
+    "steps": {
+      "welcome": "Welcome",
+      "appearance": "Appearance",
+      "editor": "Editor and reading",
+      "files": "File associations",
+      "guide": "Quick guide",
+      "done": "Finish"
+    },
+    "setUp": "Set up now",
+    "skip": "Skip setup",
+    "back": "Back",
+    "next": "Next",
+    "start": "Start using Markdown Core",
+    "intro": {
+      "lead": "A Markdown editor and reader for technical documents, code, logs and reports.",
+      "modesTitle": "One file, three views",
+      "modes": "Read, edit visually or work on the source, and copy the whole document at once.",
+      "technicalTitle": "Made for technical content",
+      "technical": "Numbered and highlighted code blocks, and status words colored in reading mode.",
+      "offlineTitle": "Local by default",
+      "offline": "Your files stay on this computer. Network features stay off until you turn them on."
+    },
+    "appearance": {
+      "title": "Choose how it looks",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "codeLinked": "Same as the document"
+    },
+    "editor": {
+      "title": "Editor and reading",
+      "codeBlocks": "Code blocks",
+      "codeLinesNote": "Lines inside each code block, in editing and reading modes.",
+      "sourceMode": "Source-code mode",
+      "sourceLinesNote": "Lines of the whole Markdown file, in source-code mode only.",
+      "reading": "Reading"
+    },
+    "guide": {
+      "title": "Quick guide",
+      "demo": "Open a demo document",
+      "syntax": "What you can write",
+      "headings": "Headings",
+      "emphasis": "Bold and italic",
+      "lists": "Lists",
+      "tasks": "Checklists",
+      "tables": "Tables",
+      "links": "Links",
+      "quotes": "Blockquotes",
+      "code": "Code blocks",
+      "highlighting": "Syntax highlighting",
+      "highlightingNote": "Write the language after the opening backticks, or leave it empty to have it detected.",
+      "alertsNote": "Shown as alerts when GitHub Alerts is enabled.",
+      "reports": "Colored technical reports",
+      "reportsNote": "Status words such as PASS, WARNING and ERROR are colored in reading mode.",
+      "insert": "Insert menu",
+      "insertNote": "Type it on an empty line in editing mode.",
+      "shortcuts": "Modes and shortcuts",
+      "editNote": "Use the Editing button in the top bar.",
+      "find": "Find in document",
+      "palette": "Command palette",
+      "print": "Print and export",
+      "printNote": "Printer button in the top bar. HTML and PDF are under File, Export.",
+      "customize": "To change themes, colors and fonts, open Settings and choose Appearance. Text colors come from the theme: Markdown has no syntax for them."
+    },
+    "done": {
+      "title": "You are all set",
+      "reopen": "You can open this guide again from the Help menu.",
+      "network": "Automatic update checks and remote content remain off until you enable them in Settings."
+    }
   }
 }

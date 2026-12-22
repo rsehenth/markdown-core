@@ -30,9 +30,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import log from 'electron-log'
 import { getDocumentFormat } from 'common/filesystem/fileFormats'
+import bus from '@/bus'
+import notice from '@/services/notification'
+import Printer from '@/services/printService'
+import { plainTextHtml } from '@/util/plainTextHtml'
+import { useEditorStore } from '@/store/editor'
 import { useLayoutStore } from '@/store/layout'
 import { MIN_EDITOR_WIDTH } from '@/util/editorLayout'
 import DocumentOutline from './outline.vue'
@@ -55,6 +62,7 @@ const props = defineProps<{
 }>()
 
 const { effectiveSideBarWidth } = storeToRefs(useLayoutStore())
+const { t } = useI18n()
 
 const documentFormat = computed(() => getDocumentFormat(props.currentFilePath))
 // Delay mounting Muya until a Markdown document is opened so plain-text and
@@ -69,6 +77,48 @@ watch(
 const showSourceEditor = computed(
   () => !documentFormat.value.usesMarkdownEngine || props.sourceCode
 )
+
+// Markdown tabs are exported by editor.vue; other formats never reach Muya.
+const editorStore = useEditorStore()
+const printer = new Printer()
+const exportPlainText = async(options: unknown): Promise<void> => {
+  const { type, pageSize, pageSizeWidth, pageSizeHeight, isLandscape } = options as {
+    type: 'pdf' | 'print' | 'styledHtml'
+    pageSize?: string
+    pageSizeWidth?: number
+    pageSizeHeight?: number
+    isLandscape?: boolean
+  }
+  if (documentFormat.value.usesMarkdownEngine) return
+  editorStore.flushActiveEditor()
+  const content = plainTextHtml(editorStore.currentFile?.markdown ?? '', props.textDirection)
+  if (type === 'styledHtml') {
+    editorStore.EXPORT({
+      type,
+      content: `<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">${content}`
+    })
+    return
+  }
+  try {
+    await printer.renderMarkdown(content, props.textDirection)
+    if (type === 'print') editorStore.PRINT_RESPONSE()
+    else editorStore.EXPORT({ type, pageOptions: { pageSize, pageSizeWidth, pageSizeHeight, isLandscape } })
+  } catch (err) {
+    log.error('Failed to print document:', err)
+    notice.notify({ title: t('editor.print.failed'), type: 'error', message: t('editor.export.error') })
+    printer.clearup()
+  }
+}
+const clearPrintContainer = (): void => printer.clearup()
+onMounted(() => {
+  bus.on('export', exportPlainText)
+  bus.on('print-service-clearup', clearPrintContainer)
+})
+onBeforeUnmount(() => {
+  bus.off('export', exportPlainText)
+  bus.off('print-service-clearup', clearPrintContainer)
+  printer.clearup()
+})
 </script>
 
 <style scoped>

@@ -28,7 +28,7 @@ vi.mock('main_renderer/config', () => ({
   editorWinOptions: {},
   preferencesWinOptions: { width: 800, height: 600 },
   isLinux: false,
-  isOsx: false
+  isOsx: false, isWindows: false
 }))
 vi.mock('main_renderer/windows/utils', () => ({
   centerWindowOptions: vi.fn(),

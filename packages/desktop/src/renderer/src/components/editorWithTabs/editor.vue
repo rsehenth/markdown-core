@@ -131,6 +131,7 @@ import { DEFAULT_EDITOR_FONT_FAMILY, DEFAULT_CODE_FONT_FAMILY } from '@/config'
 import notice from '@/services/notification'
 import { beforeImageDrop } from '@/services/imageDrop'
 import Printer from '@/services/printService'
+import { getDocumentFormat } from 'common/filesystem/fileFormats'
 import { SpellcheckerLanguageCommand } from '@/commands'
 import { SpellChecker } from '@/spellchecker'
 import { isMac, animatedScrollTo } from '@/util'
@@ -1305,7 +1306,8 @@ const handleExport = async (options: unknown) => {
   }
 
   const muya = editor.value
-  if (!muya) return
+  // Plain-text tabs export from editorWithTabs; this hidden engine holds another document.
+  if (!muya || !getDocumentFormat(editorStore.currentFile?.pathname || editorStore.currentFile?.filename || '').usesMarkdownEngine) return
 
   editorStore.flushActiveEditor()
   const extraCss = await getCssForOptions(opts as unknown as PdfCssOptions)

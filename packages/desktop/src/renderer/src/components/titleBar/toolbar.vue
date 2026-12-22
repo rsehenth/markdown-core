@@ -63,6 +63,24 @@
           </svg>
         </button>
       </icon-tooltip>
+      <icon-tooltip :content="printHint">
+        <button
+          type="button"
+          class="plain-button tool-button"
+          data-action="print"
+          :aria-label="t('toolbar.print')"
+          :disabled="!currentFile"
+          @click.stop="bus.emit('showExportDialog', 'print')"
+        >
+          <svg
+            class="tool-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z" />
+          </svg>
+        </button>
+      </icon-tooltip>
     </template>
 
     <template v-else>
@@ -235,6 +253,11 @@ const commandCenter = useCommandCenterStore()
 const copyHint = computed(() => {
   const shortcut = commandCenter.activeKeybindings['edit.copy-all']
   return shortcut ? `${t('toolbar.copyAllHint')} (${shortcut})` : t('toolbar.copyAllHint')
+})
+
+const printHint = computed(() => {
+  const shortcut = commandCenter.activeKeybindings['file.print']
+  return shortcut ? `${t('toolbar.print')} (${shortcut})` : t('toolbar.print')
 })
 
 const isMarkdownTab = computed(() =>

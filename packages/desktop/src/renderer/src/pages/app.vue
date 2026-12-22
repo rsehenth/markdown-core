@@ -32,6 +32,10 @@
       <status-bar v-if="hasCurrentFile && init" />
       <command-palette />
       <about-dialog />
+      <welcome-board
+        v-if="welcomeOpen"
+        @closed="welcomeOpen = false"
+      />
       <export-setting-dialog />
       <rename />
       <import-modal />
@@ -40,7 +44,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  watch,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref
+} from 'vue'
 import { useMainStore } from '@/store'
 import { storeToRefs } from 'pinia'
 import { addStyles, addThemeStyle, addCustomStyle, type AddStylesOptions } from '@/util/theme'
@@ -73,6 +85,9 @@ const projectStore = useProjectStore()
 const listenForMainStore = useListenForMainStore()
 const commandCenterStore = useCommandCenterStore()
 const notificationStore = useNotificationStore()
+
+// Loaded on demand: most sessions never open the welcome guide.
+const WelcomeBoard = defineAsyncComponent(() => import('@/components/welcome/index.vue'))
 
 const timer = ref<ReturnType<typeof setTimeout> | null>(null)
 
@@ -121,6 +136,30 @@ watch([theme, documentTheme, codeTheme, accentColor], () => {
     accentColor: accentColor.value
   })
 })
+
+// New profiles see the guide once. A file opened from the shell is not covered by it;
+// the guide then waits for a start without one.
+const isOwnWelcomeDocument = (pathname: string): boolean =>
+  window.fileUtils.isSamePathSync(
+    pathname,
+    window.path.join(String(window.marktext?.paths?.userDataPath), 'Welcome.md')
+  )
+const welcomeOpen = ref(false)
+const sessionStarted = ref(false)
+const openWelcome = (): void => {
+  welcomeOpen.value = true
+}
+const stopWelcomeWatch = watch(
+  [() => preferencesStore.welcomePending, sessionStarted],
+  ([pending, started]) => {
+    if (!pending || !started) return
+    stopWelcomeWatch()
+    if (!editorStore.tabs.some((file) => file.pathname && !isOwnWelcomeDocument(file.pathname)))
+      openWelcome()
+  }
+)
+bus.on('showWelcome', openWelcome)
+onUnmounted(() => bus.off('showWelcome', openWelcome))
 
 watch(customCss, (value, oldValue) => {
   if (value !== oldValue) {
@@ -231,6 +270,7 @@ onMounted(async () => {
   notificationStore.listenForNotification()
 
   stopWindowSession = await startWindowSession()
+  sessionStarted.value = true
 
   setupDragDropHandler()
 

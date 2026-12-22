@@ -261,6 +261,26 @@ body {
   padding: 8px 6px;
 }
 
+/* About and Welcome dialogs: editor surface, so theme text contrast carries over. */
+.el-dialog.mc-dialog {
+  background: var(--editorBgColor);
+  border: 1px solid var(--editorColor10);
+  border-radius: 12px;
+  padding: 20px 24px;
+  font-family: var(--mc-font-ui);
+}
+.mc-dialog .el-dialog__header {
+  padding: 0 0 14px;
+}
+.mc-dialog .el-dialog__title {
+  color: var(--editorColor);
+  font-size: 15px;
+  font-weight: 600;
+}
+.mc-dialog .el-dialog__footer {
+  padding: 16px 0 0;
+}
+
 input.el-input__inner {
   background: var(--inputBgColor);
   border: 1px solid var(--editorColor10);

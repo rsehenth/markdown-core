@@ -181,6 +181,7 @@ export interface UserPreferences extends RecoveryPreferences {
   searchFollowSymlinks: boolean
   watcherUsePolling: boolean
   fileAssociations: FileAssociationExtension[]
+  welcomePending: boolean
 }
 
 export const RECOVERY_DEFAULTS: RecoveryPreferences = {

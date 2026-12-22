@@ -134,12 +134,23 @@ Measured before and after on the same machine, documents and harness; see `docs/
 
 ### Stage 08C — Final Validation, Localization and Packaging
 
+- **Awaiting owner qualification:** Windows association-status corrections and updated developer attribution were built into a replacement 1.0.0 candidate. Additional VM testing was waived; Windows 10 compatibility and unexecuted scenarios remain unverified. The replacement manifest signature and artifact digests have been verified. See the [Stage 08C report](docs/tasks/ETAPA-08C.md).
 - Complete the PT-BR and EN-US localization review, including Muya UI. The current baseline provides `en` and generic `pt`.
 - Validate the Windows 10/11 x64 NSIS installer with optional file associations and the portable distribution. Test installation, upgrade and uninstallation in isolated environments.
 - Reduce application and package size, including Electron packaging, ASAR contents and unused assets or locales.
 - Final validation, including the items under "Required before the first stable release".
 - Verify packaged Electron fuses, document recovery, file associations, offline behavior, manifest signatures, and artifact hashes. Record the production inventory and verify the final EXEs have no Authenticode signature.
 - Validate native close confirmation with unsaved changes in the packaged application. See [Stage 06B](docs/tasks/ETAPA-06B.md). Cover Save, Don't Save, Cancel, Escape and the dialog close button. Test closing a window and quitting with one or several modified documents.
+
+### Stage 08D — First-run experience, project identity and usability
+
+- **Awaiting owner approval:** welcome guide on new profiles (reopenable from Help), one shared About presentation naming the project owner, a toolbar print button, and fixes for plain-text printing and for the installer's association selection on new profiles. See the [Stage 08D report](docs/tasks/ETAPA-08D.md).
+
+### Stage 08E — Final performance and memory audit
+
+- Audit idle and working memory, process count, startup and the cost of the Stage 08D additions before the official release. The owner observed about 180-190 MB at idle across four Electron processes.
+- Keep Electron security mechanisms enabled while optimizing.
+- Build the definitive installers, manifest and signature only after Stages 08D and 08E are approved.
 
 ### Stage 09 — Official Release
 

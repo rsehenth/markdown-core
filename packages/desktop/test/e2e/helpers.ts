@@ -67,6 +67,8 @@ export interface LaunchOptions {
   preferences?: Record<string, unknown>
   // Extra files written into the throwaway user data directory before launch.
   userDataFiles?: Record<string, string>
+  // Leave the profile without preferences, as on a first run.
+  freshProfile?: boolean
 }
 
 export const launchElectron = async(
@@ -92,6 +94,12 @@ export const launchElectron = async(
       fs.mkdirSync(path.dirname(path.join(userDataDir, fileName)), { recursive: true })
       fs.writeFileSync(path.join(userDataDir, fileName), content, 'utf-8')
     }
+  }
+  // A profile without preferences opens the welcome guide, which would cover the UI under test.
+  const preferencesFile = path.join(userDataDir, 'preferences.json')
+  if (!options.freshProfile && !fs.existsSync(preferencesFile)) {
+    fs.mkdirSync(userDataDir, { recursive: true })
+    fs.writeFileSync(preferencesFile, '{}', 'utf-8')
   }
   const args = [projectRoot, '--user-data-dir', userDataDir].concat(userArgs)
   const env: Record<string, string> = {}

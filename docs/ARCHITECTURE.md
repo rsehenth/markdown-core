@@ -193,10 +193,17 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 - Renderer: document title, window title app name, about dialog name, locale brand strings (English and all bundled translations), index.html title.
 - Help links point to the official Markdown Core repository. The Stage 00 release isolation is preserved by the fixed repository and public pins in the Stage 08B updater.
 - Windows NSIS: own ProgId (`MarkdownCore.Document`), `MarkdownCore.exe`, uninstall targets `%APPDATA%\Markdown Core` only.
-- Attribution preserved in LICENSE, README and about copyright text.
+- Attribution preserved in LICENSE and README (the About screens dropped the on-screen notices in Stage 08D).
 
 ## 19. Stage 08A: Settings experience, document formats and file associations
 
 - **Document formats** (`common/filesystem/fileFormats.ts`): separates Markdown extensions (`.md`, `.markdown`, `.mdown`, `.mkd`, `.mkdn`, plus legacy `.mdwn`, `.mdtxt`, `.mdtext`, `.mdx`) from plain-text (`.txt`, `.text`, `.log`) and configuration (`.ini`, `.cfg`, `.conf`) extensions. Non-Markdown formats skip Muya mounting/parsing, render in CodeMirror (`mode: null` or conservative `properties` highlighting with plain-text fallback), preserve UTF-8/UTF-16/UTF-32 BOM and LF/CRLF line endings verbatim, and reject binary buffers via `BinaryFileError`.
 - **Settings UI** (`renderer/src/prefComponents/`): reorganized into 8 categories (`general`, `appearance`, `editor` with Editing/Markdown/Files & Encoding/Images & Tools sub-tabs, `fileAssociations`, `updates` placeholder, `privacy`, `keybindings`, `about`), responsive at `<= 720px`, with search routing directly to sub-tabs and redirects for legacy category URLs.
 - **File associations** (`main/fileAssociations/windowsRegistry.ts`, `main/ipc/fileAssociations.ts`, `build/windows/installer.nsh`): per-user Windows registration using `MarkdownCore.Document`, `MarkdownCore.PlainText`, and `MarkdownCore.Config`, `OpenWithProgids`, `Capabilities\FileAssociations`, and `RegisteredApplications`, with read-only `UserChoice` status detection and dedicated `ms-settings:defaultapps` launch. Automated tests run via an injected in-memory runner; unpackaged builds skip registry writes and queries. See [Stage 08A](tasks/ETAPA-08A.md).
+
+## 20. Stage 08D: first-run guide, About and printing
+
+- **Welcome guide** (`renderer/src/components/welcome/`): an asynchronously loaded dialog in the editor window. The main process sets `welcomePending` only when no `preferences.json` exists; On the very first start without a file it also writes `common/welcome.md` to `<userData>/Welcome.md` and opens it. Help can reopen the guide at any time. It reuses the theme previews, preference store and file-association panel, and adds no process or window.
+- **About** (`renderer/src/components/about/aboutContent.vue`): the single body used by the Help dialog and by Settings. Upstream notices are not shown on screen; they ship as `resources/licenses/Markdown-Core.txt` and `resources/licenses/THIRD_PARTY_NOTICES.md`.
+- **Printing**: Markdown tabs keep the existing Muya export path. Plain-text and configuration tabs print their live text as escaped preformatted markup (`renderer/src/util/plainTextHtml.ts`); the system print dialog is always shown.
+- **Preference persistence**: `fileAssociations` is written only after it has been chosen, so a new profile keeps the installer selection. See [Stage 08D](tasks/ETAPA-08D.md).

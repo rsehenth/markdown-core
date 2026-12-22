@@ -1,74 +1,40 @@
 <template>
-  <div class="about-dialog">
-    <el-dialog
-      v-model="showAboutDialog"
-      :show-close="false"
-      :modal="true"
-      custom-class="ag-dialog-table"
-      width="400px"
-    >
-      <img
-        class="logo"
-        :src="appLogo"
-        alt=""
+  <el-dialog
+    v-model="visible"
+    class="mc-dialog about-dialog"
+    :title="t('menu.help.about')"
+    :show-close="false"
+    width="min(460px, calc(100vw - 32px))"
+    align-center
+    destroy-on-close
+    @opened="closeButton?.$el.focus()"
+  >
+    <about-content />
+    <template #footer>
+      <el-button
+        ref="closeButton"
+        type="primary"
+        data-action="close-about"
+        @click="visible = false"
       >
-      <el-row>
-        <el-col :span="24">
-          <h3 class="title">
-            {{ name }}
-          </h3>
-        </el-col>
-        <el-col :span="24">
-          <div class="text">
-            {{ t('about.description') }}
-          </div>
-        </el-col>
-        <el-col :span="24">
-          <div class="text">
-            {{ store.appVersion }}
-          </div>
-        </el-col>
-        <el-col :span="24">
-          <div
-            class="text"
-            style="min-height: auto"
-          >
-            {{ copyright }}
-          </div>
-        </el-col>
-        <el-col :span="24">
-          <div class="text">
-            {{ copyrightContributors }}
-          </div>
-        </el-col>
-        <el-col :span="24">
-          <div class="text">
-            {{ t('about.basedOn') }}
-          </div>
-        </el-col>
-      </el-row>
-    </el-dialog>
-  </div>
+        {{ t('about.close') }}
+      </el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useMainStore } from '@/store'
-import bus from '../../bus'
-import appLogo from '../../assets/images/logo.png'
 import { useI18n } from 'vue-i18n'
+import bus from '../../bus'
+import AboutContent from './aboutContent.vue'
 
 const { t } = useI18n()
-
-const name = 'Markdown Core'
-const copyright = t('about.copyright', { year: new Date().getFullYear() })
-const copyrightContributors = t('about.copyrightContributors')
-const showAboutDialog = ref(false)
-
-const store = useMainStore()
+const visible = ref(false)
+const closeButton = ref<{ $el: HTMLElement } | null>(null)
 
 const showDialog = () => {
-  showAboutDialog.value = true
+  visible.value = true
   bus.emit('editor-blur')
 }
 
@@ -80,31 +46,3 @@ onBeforeUnmount(() => {
   bus.off('aboutDialog', showDialog)
 })
 </script>
-
-<style>
-.about-dialog el-row,
-.about-dialog el-col {
-  display: block;
-}
-
-.about-dialog img.logo {
-  width: 80px;
-  height: 80px;
-  display: inherit;
-  margin: 0 auto;
-}
-
-.about-dialog .title,
-.about-dialog .text {
-  min-height: 32px;
-  text-align: center;
-}
-
-.about-dialog .title {
-  color: var(--floatFontColor);
-}
-
-.about-dialog .text {
-  color: var(--floatFontColor);
-}
-</style>

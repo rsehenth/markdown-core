@@ -7,7 +7,7 @@ import { isChildOfDirectory } from 'common/filesystem/paths'
 import BaseWindow, { WindowLifecycle, WindowType } from './base'
 import type Accessor from '../app/accessor'
 import { zoomIn, zoomOut } from './utils'
-import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx } from '../config'
+import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx, isWindows } from '../config'
 import { showEditorContextMenu } from '../contextMenu/editor'
 import { switchLanguage } from '../spellchecker'
 import type { TabOptions } from '@shared/types/files'
@@ -76,6 +76,8 @@ class EditorWindow extends BaseWindow {
       { show: false }
     )
     if (isLinux) winOptions.icon = path.join(process.cwd(), 'static', 'logo-96px.png')
+    // Unpackaged runs would otherwise show Electron's icon.
+    if (isWindows) winOptions.icon = path.join((global as unknown as { __static: string }).__static, 'icon.ico')
     const { titleBarStyle, theme, spellcheckerEnabled, spellcheckerLanguage, sourceCodeModeEnabled } = preferences.getAll()
 
     if (!isOsx) {

@@ -566,6 +566,11 @@
     "type": "boolean",
     "default": false
   },
+  "welcomePending": {
+    "description": "General--Show the welcome guide at the next start. Set only for new profiles.",
+    "type": "boolean",
+    "default": false
+  },
   "fileAssociations": {
     "description": "File Associations--Extensions selected to register Markdown Core as a file handler.",
     "type": "array",

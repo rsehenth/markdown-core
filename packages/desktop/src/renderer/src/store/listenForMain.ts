@@ -41,6 +41,9 @@ export const useListenForMainStore = defineStore('listenForMain', () => {
   }
 
   function LISTEN_FOR_SHOW_DIALOG(): void {
+    window.electron.ipcRenderer.on('mt::show-welcome', () => {
+      bus.emit('showWelcome')
+    })
     window.electron.ipcRenderer.on('mt::about-dialog', () => {
       bus.emit('aboutDialog')
     })

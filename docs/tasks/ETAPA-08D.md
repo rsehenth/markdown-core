@@ -88,7 +88,7 @@ Built once from a clean detached checkout with Node.js 24.24.0, pnpm 10.33.4, El
 | `markdown-core-win-x64-1.0.0-setup.exe` | 153,970,530 | `16bdd6fd00e51c921fc2124b89aff5b362718049565390eef4c543e5e8c8eec1` |
 | `markdown-core-win-x64-1.0.0-portable.exe` | 131,976,428 | `dcae2a0d7a71b081ec6ebeb9be50248b816875ea6fc7a39c0a48df921a367fd1` |
 | `markdown-core-win-x64-1.0.0.zip` | 193,641,298 | `169848a12193dcd5e35d3a6b66cb38693f29137a77851df873bb5845d681a54c` |
-| `markdown-core-update.json` | 1,003 | `6fe0e3410832f95167193d160eaf0e2f4fa9b89b7632978c34e947ce36a7e1b9` |
+| `markdown-core-update.json` | 1,103 | `d7990324f86cae6481ca7f085c168beb5a58a606051dbe12e955faba8eddda4d` |
 | `markdown-core-update.json.sig` | 64 | Pending owner signature |
 
 Verification: the ZIP test passed; the setup, portable and ZIP payloads match the unpacked build in 113 files each; 18,941 ASAR file hashes (55 unpacked) and the executable's ASAR header record match; the fuse settings are as required; the embedded public key matches the approved fingerprint `e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059`; the MIT license and third-party notices ship under `resources/licenses`; Authenticode is `NotSigned`, as intended; `--version` reports 1.0.0. ASAR SHA-256: `55252e75be4e7e90af6207713623b1ee05d3dc787deed636d3200392b9755f4c`.

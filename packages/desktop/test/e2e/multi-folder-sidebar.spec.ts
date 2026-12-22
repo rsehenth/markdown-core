@@ -1,4 +1,6 @@
 import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { once } from 'node:events'
 import os from 'node:os'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
@@ -123,9 +125,18 @@ test('multi-folder sidebar completes add, search, remove and restore (#2222)', a
       }))
     }).toBe(true)
     await expect.poll(() => JSON.parse(fs.readFileSync(path.join(userData, 'state', 'application-state.json'), 'utf8')).session.windows[0].projectView.roots.some((root: { collapsedPaths: string[] }) => root.collapsedPaths.includes(''))).toBe(true)
-    const closed = app.waitForEvent('close')
-    app.process().kill('SIGKILL')
-    await closed
+    const appProcess = app.process()
+    // A forced stop can tear down the debugger before Playwright emits close.
+    const exited = once(appProcess, 'exit', { signal: AbortSignal.timeout(10000) })
+    if (process.platform === 'win32') {
+      // Playwright can report the Windows launcher PID instead of Electron's PID.
+      const { pid, executable } = await app.evaluate(() => ({ pid: process.pid, executable: process.execPath }))
+      expect(fs.realpathSync(executable)).toBe(fs.realpathSync(getElectronPath()))
+      execFileSync('taskkill.exe', ['/pid', String(pid), '/t', '/f'], { windowsHide: true })
+    } else {
+      expect(appProcess.kill('SIGKILL')).toBe(true)
+    }
+    await exited
     app = await _electron.launch({
       executablePath: getElectronPath(),
       args: [path.resolve(__dirname, '../..'), '--user-data-dir', userData],

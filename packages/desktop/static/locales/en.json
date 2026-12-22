@@ -850,7 +850,7 @@
       "never": "Never",
       "signature": "Release signature",
       "integrity": "Artifact integrity",
-      "authenticode": "Windows signature",
+      "windowsTrustNotice": "Windows executables have no Authenticode signature. Windows SmartScreen may show a warning.",
       "verified": "Verified",
       "pending": "Pending",
       "automatic": "Check for updates automatically",
@@ -873,7 +873,7 @@
         "checking": "Checking GitHub for a stable release…",
         "current": "This version is up to date.",
         "no-release": "No stable release is available.",
-        "available": "A verified update is available.",
+        "available": "A release with a verified manifest is available.",
         "downloading": "Downloading… {percent}%",
         "verifying": "Verifying the download…",
         "ready": "The verified download is ready.",
@@ -887,7 +887,6 @@
         "signature": "The release signature or signed metadata failed verification.",
         "incompatible": "This release has no update for your distribution and architecture.",
         "integrity": "The downloaded file does not match the signed release.",
-        "authenticode": "Windows could not verify the expected signer.",
         "storage": "The updater could not access local update storage.",
         "install": "The update installer could not be started."
       }
@@ -917,7 +916,7 @@
     "copyright": "Copyright © Luo Ran 2017-{year}",
     "copyrightContributors": "Made with <3 by Github Contributors",
     "description": "Markdown editor and reader for technical documents.",
-    "basedOn": "Based on MarkText (MIT License)."
+    "basedOn": "Based on MarkText v0.24.0 (MIT License)."
   },
   "commands": {
     "mt": {

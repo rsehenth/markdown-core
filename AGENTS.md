@@ -216,7 +216,8 @@ Muya              packages/muya                   @muyajs/core, no Electron APIs
 - Windows executable: `MarkdownCore.exe`; application ID: `com.markdowncore.app`.
 - Default user data: `%APPDATA%\Markdown Core` (or platform equivalent). Dev: `%APPDATA%\markdown-core-dev`.
 - Portable data folder: `markdown-core-user-data`.
-- Update checks must not contact MarkText servers. No update feed is configured for Markdown Core.
+- Updates use the Markdown Core GitHub repository. Require the owner-approved Markdown Core P-256 SPKI, a valid ECDSA/SHA-256 manifest signature, and a matching SHA-256 for the staged artifact before use.
+- Production manifests require authorized signing. Windows EXEs ship without Authenticode and may trigger SmartScreen. Owner approval governs signing and publication. See [Stage 08B](docs/tasks/ETAPA-08B.md).
 - Upstream release/website/sponsor publishing workflows were removed in Stage 00B; do not add automatic publishing without explicit owner approval.
 - Preserve upstream attribution in LICENSE, README and THIRD_PARTY_NOTICES.md.
 

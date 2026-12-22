@@ -37,7 +37,7 @@ const cli = (): ParsedArgs => {
   }
 
   if (args['--version']) {
-    writeLine(`Markdown Core: ${MARKTEXT_VERSION_STRING}`)
+    writeLine(`Markdown Core: ${MARKDOWN_CORE_VERSION_STRING}`)
     writeLine(`Node.js: ${process.versions.node}`)
     writeLine(`Electron: ${process.versions.electron}`)
     writeLine(`Chromium: ${process.versions.chrome}`)

@@ -31,13 +31,6 @@
         <dt>{{ t('preferences.updates.integrity') }}</dt>
         <dd>{{ t(snapshot.integrityVerified ? 'preferences.updates.verified' : 'preferences.updates.pending') }}</dd>
       </div>
-      <div
-        v-if="snapshot?.availableVersion && snapshot.kind !== 'zip'"
-        class="info-row"
-      >
-        <dt>{{ t('preferences.updates.authenticode') }}</dt>
-        <dd>{{ t(snapshot.authenticodeVerified ? 'preferences.updates.verified' : 'preferences.updates.pending') }}</dd>
-      </div>
     </dl>
 
     <bool
@@ -65,11 +58,11 @@
         {{ t(snapshot?.phase === 'available' ? 'preferences.updates.download' : 'preferences.updates.retry') }}
       </el-button>
       <el-button
-        v-if="snapshot?.phase === 'ready'"
+        v-if="verifiedDownload"
         type="primary"
         @click="run('mt::updates::use-download')"
       >
-        {{ t(snapshot.kind === 'nsis' ? 'preferences.updates.install' : 'preferences.updates.showDownload') }}
+        {{ t(verifiedDownload.kind === 'nsis' ? 'preferences.updates.install' : 'preferences.updates.showDownload') }}
       </el-button>
       <el-button
         v-if="snapshot?.phase === 'downloading' || (snapshot?.phase === 'verifying' && !snapshot.integrityVerified)"
@@ -93,10 +86,16 @@
       max="100"
     />
     <setting-note
-      v-if="snapshot?.phase === 'ready' && snapshot.kind !== 'nsis'"
+      v-if="verifiedDownload"
       class="updates-note"
     >
-      {{ t(snapshot.kind === 'portable' ? 'preferences.updates.portable' : 'preferences.updates.zip') }}
+      {{ t('preferences.updates.windowsTrustNotice') }}
+    </setting-note>
+    <setting-note
+      v-if="verifiedDownload && verifiedDownload.kind !== 'nsis'"
+      class="updates-note"
+    >
+      {{ t(verifiedDownload.kind === 'portable' ? 'preferences.updates.portable' : 'preferences.updates.zip') }}
     </setting-note>
 
     <details
@@ -127,6 +126,10 @@ const disabled = computed(() => !snapshot.value || snapshot.value.phase === 'dis
 const busy = computed(() => ['checking', 'downloading', 'verifying', 'installing'].includes(snapshot.value?.phase ?? ''))
 const canDownload = computed(() => snapshot.value?.manifestVerified &&
   ['available', 'canceled', 'error'].includes(snapshot.value.phase))
+const verifiedDownload = computed(() => {
+  const update = snapshot.value
+  return update?.phase === 'ready' && update.manifestVerified && update.integrityVerified ? update : null
+})
 
 const lastChecked = computed(() => snapshot.value?.lastChecked
   ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(snapshot.value.lastChecked)
@@ -139,6 +142,8 @@ const statusMessage = computed(() => {
     return t('preferences.updates.states.downloading', { percent: snapshot.value.percent })
   if (snapshot.value.phase === 'disabled' && !snapshot.value.kind)
     return t('preferences.updates.unsupported')
+  if (snapshot.value.phase === 'ready' && !verifiedDownload.value)
+    return t('preferences.updates.errors.integrity')
   return t('preferences.updates.states.' + snapshot.value.phase)
 })
 

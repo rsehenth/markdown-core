@@ -20,7 +20,7 @@ Root `package.json` orchestrates desktop scripts via `pnpm --filter markdown-cor
 
 ## 2. Desktop stack
 
-- Electron `~45.0.0`
+- Electron `45.8.2`
 - TypeScript `6.0.3` (strict)
 - Vue `3.5.44`, Pinia `4.1.0`, Vue Router `5.4.0`, Element Plus `2.14.7`
 - electron-vite `6.0.0` (Vite `8.3.5`), electron-builder `26.18.1`
@@ -145,15 +145,15 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 
 - `main/updates/index.ts` owns update state, cancellation, bounded retries and scheduling. Settings sends actions through the trusted `mt::updates::*` IPC and receives a typed snapshot. Background discovery requires the persisted `automaticUpdateChecks` opt-in. The renderer receives display data and progress without paths, downloads or installer arguments.
 - `main/updates/github.ts` selects the highest stable semantic version from published releases in the fixed `rsehenth/markdown-core` repository. It uses unauthenticated main-process requests with bounded responses and allows a single HTTPS redirect from the exact release asset URL to GitHub's release CDN.
-- `common/updates/manifest.ts` verifies the detached P-256/SHA-256 signature against a bundled SPKI. The schema binds product, repository, channel, version, tag, notes, platform, architecture, distribution, asset filename, size and SHA-256. `main/updates/storage.ts` stages transfers in the profile and validates the signed digest before any handoff. Windows executable downloads additionally require a valid Authenticode signature and the pinned leaf certificate.
-- The NSIS installer writes a distribution marker. Its updates use an interactive `electron-updater` handoff only after `SessionHost` checkpoints and closes all editors, rechecks the staged file and confirms no editor opened during verification. Installation on ordinary quit is disabled. The portable launcher and ZIP distribution surface verified files for manual replacement.
+- `common/updates/manifest.ts` verifies the detached ECDSA P-256/SHA-256 signature against the owner-approved Markdown Core SPKI. The manifest binds product, repository, channel, version, tag, notes, platform, architecture, distribution, asset filename, size and SHA-256. `main/updates/storage.ts` verifies the actual staged bytes. Windows EXEs ship without Authenticode and can trigger SmartScreen.
+- The NSIS installer writes a distribution marker. After explicit confirmation, `SessionHost` checkpoints and closes all editors, rechecks the staged file and confirms no editor opened during verification. The main process starts that EXE once with `--updated`. The portable launcher and ZIP distribution recheck bytes before showing verified files for manual replacement.
 - Builds ship with `publish: null`. The updater uses the fixed REST repository and bundled public trust configuration. Production activation and the manual publication procedure are described in [Stage 08B](tasks/ETAPA-08B.md).
 
 ## 15. Build and packaging
 
 - Scripts: root proxies to `packages/desktop`; `setup` (`pnpm install --frozen-lockfile --ignore-scripts` + `pnpm tsx scripts/postinstall.ts`), `dev` (`electron-vite dev`), `build` (`electron-vite build`), `build:unpack` (`minify-locales` + `electron-vite build`), `build:win:x64` (minify-locales + electron-rebuild + electron-vite build + electron-builder `--win --x64 --publish never`), plus mac/linux targets.
 - Supported environment (Stage 00B): Node `24.24.0` LTS validated (`^22.12.0 || ^24.0.0`), pnpm `10.33.4` pinned by `packageManager`, `.nvmrc` set to `24.24.0`. `.npmrc` does not pin `msvs_version`; `node-gyp` auto-detects VS 2022/2026. Windows requires the matching Spectre-mitigated libraries (VS 2026 / MSVC 14.51: `Microsoft.VisualStudio.Component.VC.14.51.x86.x64.Spectre`). The official install uses `--ignore-scripts` plus the explicit postinstall so `electron-rebuild` uses its project-local `node-gyp` instead of relying on a global `node-gyp` in PATH.
-- `packages/desktop/electron.vite.config.ts` defines `MARKTEXT_VERSION` / `MARKTEXT_VERSION_STRING` from package.json and path aliases. Since Stage 02B the renderer JavaScript is minified (`build.minify: true`); CSS minification stays off because lightningcss rejects an invalid upstream rule.
+- `packages/desktop/electron.vite.config.ts` defines `MARKDOWN_CORE_VERSION` and `MARKDOWN_CORE_VERSION_STRING` from the desktop package version. Since Stage 02B the renderer JavaScript is minified (`build.minify: true`). CSS minification stays off because lightningcss rejects an invalid upstream rule.
 - `postinstall` (`scripts/postinstall.ts`): ensures native-keymap source, downloads Electron binary, runs patch-package, electron-rebuild, minifies locales, emits Muya typings.
 - GitHub automation (Stage 00B): upstream release, website deploy and sponsor workflows were removed; remaining workflows are PR validation (`build`, `lint`, `test`, `e2e`, Muya checks) plus `validate-licenses` (push `main`). No automatic publishing workflow exists; `.github/actions/setup` defaults to Node `24.24.0`.
 - `electron-builder.yml` (Stage 00 identity): `appId: com.markdowncore.app`, `productName: Markdown Core`, `win.executableName: MarkdownCore`, artifact names `markdown-core-*`, file association ProgId `MarkdownCore.Document`, NSIS script updated to `MarkdownCore.exe` and own uninstall settings folder.

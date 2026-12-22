@@ -2,12 +2,11 @@ import path from 'node:path'
 import { existsSync } from 'node:fs'
 import { app } from 'electron'
 import type { UpdateKind } from '@shared/types/updates'
-import { architectures, publisherKey, sha256Pattern, stableVersion, type UpdateArch } from '../../common/updates/manifest'
+import { architectures, publisherKey, stableVersion, type UpdateArch } from '../../common/updates/manifest'
 
-// Fill from the independently confirmed Markdown Core custody record before a production build.
-export const trust: { manifestSpki: string; windowsSignerSha256: string } = {
-  manifestSpki: '',
-  windowsSignerSha256: ''
+// Owner-approved public SPKI from the Markdown Core custody record.
+export const trust = {
+  manifestSpki: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEH6V4Bc2ysltRv6h0Aqpd6C29U3LrwYrv0qhpM9vhu24yPlbQPRxcb7GStXYIlQ8O42SMxGiaaFclQ0yC60obbg=='
 }
 
 export const executableDir = (): string | undefined => {
@@ -24,7 +23,7 @@ export function updateKind(): UpdateKind | null {
 }
 
 export function supportsUpdates(kind: UpdateKind | null, version: string): boolean {
-  if (!kind || !stableVersion.test(version) || !sha256Pattern.test(trust.windowsSignerSha256)) return false
+  if (!kind || !stableVersion.test(version)) return false
   try {
     publisherKey(trust.manifestSpki)
     return true

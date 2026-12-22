@@ -65,7 +65,8 @@ test('a second instance started with --user-data-dir opens its file in the runni
   })
 
   const docDir = path.dirname(filePath)
-  fs.writeFileSync(path.join(docDir, 'second.md'), '# second\n', 'utf-8')
+  const secondFile = 'segunda versão.md'
+  fs.writeFileSync(path.join(docDir, secondFile), '# second\n', 'utf-8')
   const userDataDir = await app.evaluate(({ app }) => app.getPath('userData'))
   // Playwright adds --no-sandbox when it launches Electron on Linux, where the
   // CI runner can't use Chromium's SUID sandbox, so start the second instance
@@ -73,7 +74,7 @@ test('a second instance started with --user-data-dir opens its file in the runni
   const sandboxArgs = process.platform === 'linux' ? ['--no-sandbox'] : []
   const secondInstance = spawn(
     getElectronPath(),
-    [projectRoot, 'second.md', '--user-data-dir', userDataDir, ...sandboxArgs],
+    [projectRoot, secondFile, '--user-data-dir', userDataDir, ...sandboxArgs],
     { cwd: docDir, env: { ...process.env, PERF_TESTING: 'true' } }
   )
   try {
@@ -87,7 +88,7 @@ test('a second instance started with --user-data-dir opens its file in the runni
     )
     expect(record).toEqual({ received: 1, errors: [] })
 
-    await expect(page.locator('.tabs-container > li', { hasText: 'second.md' })).toHaveCount(1, {
+    await expect(page.locator('.tabs-container > li', { hasText: secondFile })).toHaveCount(1, {
       timeout: 10000
     })
     const windowCount = await app.evaluate(

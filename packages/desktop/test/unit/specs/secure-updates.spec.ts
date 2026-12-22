@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { createHash, generateKeyPairSync, sign } from 'node:crypto'
+import { spawn } from 'node:child_process'
+import { EventEmitter } from 'node:events'
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -8,8 +10,38 @@ import {
   artifactName, makeManifest, manifestName, repository, signatureName, verifyArtifact, type Artifact
 } from '../../../src/common/updates/manifest'
 import { GitHubUpdates } from '../../../src/main/updates/github'
+import { registerUpdates } from '../../../src/main/updates'
+import type Accessor from '../../../src/main/app/accessor'
+import * as updateConfig from '../../../src/main/updates/config'
 import { downloadArtifact } from '../../../src/main/updates/storage'
-import { verifyWindowsSigner } from '../../../src/main/updates/windows'
+import { launchNsisUpdate } from '../../../src/main/updates/windows'
+import type { UpdateSnapshot } from '../../../src/shared/types/updates'
+
+vi.mock('node:child_process', () => ({ spawn: vi.fn() }))
+
+const ports = vi.hoisted(() => ({
+  handlers: new Map<string, (event: unknown) => unknown>(),
+  showItemInFolder: vi.fn(),
+  showErrorBox: vi.fn()
+}))
+vi.mock('electron', () => ({
+  app: { getVersion: () => '1.0.0', isReady: () => false, whenReady: async() => {}, on: vi.fn() },
+  BrowserWindow: { fromWebContents: () => ({}) },
+  dialog: { showMessageBox: async() => ({ response: 1 }), showErrorBox: ports.showErrorBox },
+  shell: { showItemInFolder: ports.showItemInFolder }
+}))
+vi.mock('../../../src/main/ipc/trusted', () => ({
+  handleRendererMessage: (channel: string, handler: (event: unknown) => unknown) => {
+    ports.handlers.set(channel, handler)
+  },
+  onRendererMessage: vi.fn()
+}))
+vi.mock('../../../src/main/utils/internalIpc', () => ({ emitInternalChannel: vi.fn(), onInternalChannel: vi.fn() }))
+vi.mock('../../../src/main/i18n', () => ({ t: (key: string) => key }))
+vi.mock('../../../src/main/updates/config', async(importOriginal) => ({
+  ...await importOriginal<typeof updateConfig>(),
+  updateKind: vi.fn()
+}))
 
 const version = '1.1.0'
 const artifactBytes = Buffer.from('harmless synthetic executable bytes')
@@ -22,6 +54,7 @@ const artifact: Artifact = {
 
 const key = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
 const spki = key.publicKey.export({ type: 'spki', format: 'der' }).toString('base64')
+const productionSpki = updateConfig.trust.manifestSpki
 const serialize = (asset = artifact) => Buffer.from(JSON.stringify(makeManifest(version, 'Synthetic release', [asset])))
 const signature = (bytes: Buffer) => sign('sha256', bytes, { key: key.privateKey, dsaEncoding: 'ieee-p1363' })
 const response = (bytes: Buffer) => new Response(Uint8Array.from(bytes))
@@ -66,6 +99,10 @@ async function temp() {
   return dir
 }
 afterEach(async() => {
+  vi.unstubAllGlobals()
+  updateConfig.trust.manifestSpki = productionSpki
+  ports.handlers.clear()
+  vi.clearAllMocks()
   for (const dir of dirs.splice(0)) {
     if (path.dirname(dir) !== path.resolve(tmpdir()) || !path.basename(dir).startsWith('markdown-core-update-test-'))
       throw new Error('Invalid fixture directory')
@@ -74,6 +111,17 @@ afterEach(async() => {
 })
 
 describe('secure stable releases', () => {
+  it('uses the approved production key and rejects an offer signed with another key', async() => {
+    const der = Buffer.from(updateConfig.trust.manifestSpki, 'base64')
+    expect(createHash('sha256').update(der).digest('hex')).toBe(
+      'e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059'
+    )
+    expect(updateConfig.supportsUpdates('nsis', '1.0.0')).toBe(true)
+    const { client } = fixture()
+    await expect(client.check('1.0.0', 'x64', 'nsis', updateConfig.trust.manifestSpki, new AbortController().signal))
+      .rejects.toMatchObject({ code: 'signature' })
+  })
+
   it('selects the newest stable version and verifies exact manifest bytes with the pinned key', async() => {
     const { request, check } = fixture()
     await expect(check()).resolves.toEqual({
@@ -149,10 +197,12 @@ describe('verified staging', () => {
   const offer = { version, notes: 'Synthetic', artifact, url: rootUrl + tag + '/' + artifact.name }
 
   it('stages verified bytes and detects changes before an installer can use them', async() => {
-    const { client } = fixture()
+    const { client, check } = fixture()
     const dir = await temp()
     const progress = vi.fn()
-    const file = await downloadArtifact(client, dir, offer, new AbortController().signal, progress, vi.fn())
+    const verified = await check()
+    if (typeof verified === 'string') throw new Error('Expected a signed offer')
+    const file = await downloadArtifact(client, dir, verified, new AbortController().signal, progress, vi.fn())
     expect(path.dirname(path.dirname(file))).toBe(dir)
     expect(progress).toHaveBeenLastCalledWith(100)
     await verifyArtifact(file, artifact)
@@ -191,9 +241,83 @@ describe('verified staging', () => {
     expect(await readdir(dir)).toEqual([])
   })
 
-  it.runIf(process.platform === 'win32')('fails closed for an unsigned fixture in the real Windows verifier', async() => {
-    const file = path.join(await temp(), "synthetic apostrophe's.exe")
-    await writeFile(file, artifactBytes)
-    await expect(verifyWindowsSigner(file, '0'.repeat(64))).rejects.toMatchObject({ code: 'authenticode' })
+  it('hands the staged path to NSIS exactly once in update mode', () => {
+    const child = Object.assign(new EventEmitter(), { pid: 4200, unref: vi.fn() })
+    vi.mocked(spawn).mockReturnValueOnce(child as unknown as ReturnType<typeof spawn>)
+    const file = path.join(tmpdir(), 'staged update.exe')
+    const reportFailure = vi.fn()
+    launchNsisUpdate(file, reportFailure)
+    expect(spawn).toHaveBeenCalledExactlyOnceWith(file, ['--updated'], { detached: true, stdio: 'ignore' })
+    expect(child.unref).toHaveBeenCalledOnce()
+    expect(reportFailure).not.toHaveBeenCalled()
+  })
+
+  it('rejects a failed NSIS spawn without retrying the installer', () => {
+    vi.mocked(spawn).mockClear()
+    const child = Object.assign(new EventEmitter(), { pid: undefined, unref: vi.fn() })
+    vi.mocked(spawn).mockReturnValueOnce(child as unknown as ReturnType<typeof spawn>)
+    const file = path.join(tmpdir(), 'staged update.exe')
+    const reportFailure = vi.fn()
+    expect(() => launchNsisUpdate(file, reportFailure)).toThrow('install')
+    child.emit('error', new Error('Unable to start'))
+    expect(spawn).toHaveBeenCalledOnce()
+    expect(child.unref).not.toHaveBeenCalled()
+    expect(reportFailure).not.toHaveBeenCalled()
+  })
+})
+
+describe('verified handoff', () => {
+  const invoke = async(action: string) => {
+    const handler = ports.handlers.get('mt::updates::' + action)
+    if (!handler) throw new Error('Missing test IPC handler: ' + action)
+    return handler({ sender: {} })
+  }
+
+  async function stage(kind: Artifact['kind'], quitForUpdate = vi.fn()) {
+    const root = await temp()
+    const selected = { ...artifact, kind, name: artifactName(version, 'x64', kind) }
+    const { request } = fixture({ asset: selected })
+    updateConfig.trust.manifestSpki = spki
+    vi.mocked(updateConfig.updateKind).mockReturnValue(kind)
+    vi.stubGlobal('fetch', request)
+    registerUpdates({
+      paths: { userDataPath: root },
+      preferences: { getItem: () => false },
+      sessionHost: { quitForUpdate }
+    } as unknown as Accessor)
+    await invoke('check')
+    await invoke('download')
+    expect(await invoke('get')).toMatchObject({
+      phase: 'ready', manifestVerified: true, integrityVerified: true
+    } satisfies Partial<UpdateSnapshot>)
+    const cache = path.join(root, 'update-downloads')
+    const [dir] = await readdir(cache)
+    return path.join(cache, dir, selected.name)
+  }
+
+  it('rejects a setup modified during document close and clears its verified state', async() => {
+    const quitForUpdate = vi.fn()
+    const file = await stage('nsis', quitForUpdate)
+    quitForUpdate.mockImplementation(async(verify: () => Promise<(() => void) | null>) => {
+      await writeFile(file, Buffer.alloc(artifactBytes.length))
+      expect(await verify()).toBeNull()
+      return true
+    })
+    await invoke('use-download')
+    expect(quitForUpdate).toHaveBeenCalledOnce()
+    expect(spawn).not.toHaveBeenCalled()
+    expect(await invoke('get')).toMatchObject({ phase: 'error', error: 'integrity', integrityVerified: false })
+    expect(await readdir(path.dirname(path.dirname(file)))).toEqual([])
+  })
+
+  it.each(['portable', 'zip'] as const)('reveals an intact %s download and refuses modified bytes', async(kind) => {
+    const file = await stage(kind)
+    await invoke('use-download')
+    expect(ports.showItemInFolder).toHaveBeenCalledExactlyOnceWith(file)
+    await writeFile(file, Buffer.alloc(artifactBytes.length))
+    await invoke('use-download')
+    expect(ports.showItemInFolder).toHaveBeenCalledOnce()
+    expect(spawn).not.toHaveBeenCalled()
+    expect(await invoke('get')).toMatchObject({ phase: 'error', error: 'integrity', integrityVerified: false })
   })
 })

@@ -41,21 +41,28 @@ test('the Settings renderer exposes a verified update and dispatches the explici
     const fixture: UpdateSnapshot = {
       installedVersion: '1.0.0', availableVersion: '1.1.0', kind: 'nsis', phase: 'ready',
       lastChecked: Date.UTC(2026, 11, 22, 13, 30), manifestVerified: true, integrityVerified: true,
-      authenticodeVerified: true, percent: 100, error: null,
+      percent: 100, error: null,
       notes: 'Synthetic release for Stage 08B validation.\n\nImproves local Markdown export.'
     }
     await app.evaluate(({ ipcMain }, snapshot) => {
       const calls = { count: 0 }
       Object.assign(globalThis, { updateTestCalls: calls })
       ipcMain.removeHandler('mt::updates::get')
-      ipcMain.handle('mt::updates::get', () => snapshot)
+      ipcMain.handle('mt::updates::get', () => ({ ...snapshot, integrityVerified: false }))
       ipcMain.removeHandler('mt::updates::use-download')
       ipcMain.handle('mt::updates::use-download', () => { calls.count++ })
     }, fixture)
 
     const settings = await openUpdates(app, page, 'Updates')
     await expect(settings.getByText('1.1.0', { exact: true })).toBeVisible()
-    await expect(settings.getByText('Verified', { exact: true })).toHaveCount(3)
+    await expect(settings.getByRole('button', { name: 'Install update' })).toHaveCount(0)
+    await app.evaluate(({ BrowserWindow }, snapshot) => {
+      for (const window of BrowserWindow.getAllWindows()) {
+        window.webContents.send('mt::updates::state', snapshot)
+      }
+    }, fixture)
+    await expect(settings.getByText('Verified', { exact: true })).toHaveCount(2)
+    await expect(settings.getByText(/Windows SmartScreen may show a warning/)).toBeVisible()
     await expect(settings.getByRole('switch', { name: 'Check for updates automatically' })).not.toBeChecked()
     await settings.getByText('Release notes', { exact: true }).click()
     await expect(settings.getByText('Synthetic release for Stage 08B validation.', { exact: false })).toBeVisible()

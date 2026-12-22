@@ -8,6 +8,8 @@ files:
   - '!**/.vscode/*'
   - '!src/*'
   - '!scripts/*'
+  - '!test{,/**}'
+  - '!static{,/**}'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
@@ -15,7 +17,18 @@ files:
   - '!node_modules/**/*.js.map'
   - '!node_modules/**/*.cjs.map'
   - '!node_modules/**/*.mjs.map'
-  - '!node_modules/**/*.ts.map'
+  - '!node_modules/**/*.{ts,cts,mts}.map'
+  - '!**/tsconfig{,.*}.json'
+  - '!node_modules/**/*.{spec,test}.{js,ts}'
+  - '!node_modules/**/{__tests__,__fixtures__}{,/**}'
+  - '!node_modules/**/katex/contrib/*/test{,/**}'
+  - '!node_modules/cytoscape/{playwright-tests,tests-examples}{,/**}'
+  - '!node_modules/dom-set/testbackup{,/**}'
+  - '!node_modules/fast-uri/benchmark{,/**}'
+  - '!node_modules/json-schema-traverse/spec{,/**}'
+  - '!node_modules/raphael/dev/test{,/**}'
+  - '!node_modules/@muyajs/core/{docs,e2e,AGENTS.md,.madgerc,.stylelintrc,eslint.config.mjs,tsconfig*.json,vite.config.ts,vitest.*.config.ts}'
+  - '!node_modules/@muyajs/core/{docs,e2e}/**'
   - '!node_modules/@vscode/ripgrep/{jsconfig.json,*.md,LICENSE}'
   - '!node_modules/@vscode/ripgrep/lib/download.js'
   - '!node_modules/@vscode/ripgrep/lib/postinstall.js'
@@ -33,6 +46,10 @@ files:
   - '!jsconfig.json'
   - '!docs/*'
 extraResources:
+  - from: ../../LICENSE
+    to: licenses/Markdown-Core.txt
+  - from: ../../THIRD_PARTY_NOTICES.md
+    to: licenses/THIRD_PARTY_NOTICES.md
   - from: build/icons
     to: icons
     filter:
@@ -87,6 +104,7 @@ asarUnpack:
   - resources/**
 win:
   executableName: MarkdownCore
+  signExecutable: false
   artifactName: 'markdown-core-win-${arch}-${version}.${ext}'
   target:
     - target: 'nsis'

@@ -8,8 +8,8 @@ import { updateKind } from '../updates/config'
 const ENV_ALLOWLIST = [
   'NODE_ENV',
   'APPIMAGE',
-  'MARKTEXT_VERSION',
-  'MARKTEXT_VERSION_STRING',
+  'MARKDOWN_CORE_VERSION',
+  'MARKDOWN_CORE_VERSION_STRING',
   'MARKTEXT_RIPGREP_PATH',
   'PATH',
   'HOME'

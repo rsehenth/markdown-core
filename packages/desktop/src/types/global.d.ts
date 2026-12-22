@@ -14,8 +14,8 @@ import type { MenuTemplate, MenuPopupPosition } from '@shared/types/menu'
 import type { SerializedStat } from '@shared/types/files'
 
 declare global {
-  const MARKTEXT_VERSION: string
-  const MARKTEXT_VERSION_STRING: string
+  const MARKDOWN_CORE_VERSION: string
+  const MARKDOWN_CORE_VERSION_STRING: string
   const __static: string
 
   interface ElectronIpcRenderer {

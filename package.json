@@ -1,6 +1,6 @@
 {
   "name": "markdown-core-monorepo",
-  "version": "0.24.0",
+  "version": "1.0.0",
   "description": "Markdown Core monorepo root",
   "private": true,
   "license": "MIT",

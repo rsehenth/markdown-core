@@ -1,0 +1,4 @@
+extends: ./electron-builder.yml
+toolsets:
+  # NSIS 3.12 includes Windows installer temporary-directory protections.
+  nsis: '1.2.1'

@@ -72,8 +72,8 @@ import { useI18n } from 'vue-i18n'
 import appLogo from '@/assets/images/logo.png'
 
 const { t } = useI18n()
-const appVersion = window.electron?.process?.env?.MARKTEXT_VERSION_STRING
-  ?? window.electron?.process?.env?.MARKTEXT_VERSION
+const appVersion = window.electron?.process?.env?.MARKDOWN_CORE_VERSION_STRING
+  ?? window.electron?.process?.env?.MARKDOWN_CORE_VERSION
   ?? '—'
 const versions: Record<string, string | undefined> = window.electron?.process?.versions ?? {}
 const copyright = t('about.copyright', { year: new Date().getFullYear() })

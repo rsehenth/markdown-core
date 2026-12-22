@@ -6,8 +6,6 @@ import {
   architectures, artifactName, hashArtifact, kinds, makeManifest, manifestName, parseManifest,
   publisherKey, sha256Pattern, signatureName, stableVersion, verifyArtifact, verifyManifest, type Artifact
 } from '../packages/desktop/src/common/updates/manifest'
-import { verifyWindowsSigner } from '../packages/desktop/src/main/updates/windows'
-import { UpdateFailure } from '../packages/desktop/src/main/updates/github'
 
 async function prepare(version: string, dir: string, notesFile: string): Promise<void> {
   if (!notesFile) throw new Error('Provide release notes as a plain UTF-8 text file')
@@ -36,52 +34,48 @@ async function readApprovedKey(file: string, approved: string): Promise<string> 
 }
 
 async function main() {
-  const [action, version, dir, keyFile, approvedKeySha256, signerOrCert] = process.argv.slice(2)
+  const [action, version, dir, keyFile, approvedKeySha256, signer, ...extra] = process.argv.slice(2)
   if (!dir || !stableVersion.test(version ?? '')) throw new Error('Provide a stable version and an artifact directory')
   if (action === 'prepare') return prepare(version, dir, keyFile)
 
   if (action !== 'sign' && action !== 'verify' && action !== 'verify-metadata')
     throw new Error('Use prepare, sign, verify, or verify-metadata')
+  if (extra.length || (action !== 'sign' && signer))
+    throw new Error('Verification accepts only the version, artifact directory, public SPKI and approved SPKI SHA-256')
 
   const encoded = await readApprovedKey(keyFile, approvedKeySha256)
   const file = path.resolve(dir, manifestName)
   const proof = path.resolve(dir, signatureName)
   const bytes = await readFile(file)
-  const manifest = parseManifest(bytes, version)
-  for (const artifact of manifest.artifacts) await verifyArtifact(path.join(dir, artifact.name), artifact)
   if (action === 'sign') {
-    if (!signerOrCert || !path.isAbsolute(signerOrCert))
+    if (!signer || !path.isAbsolute(signer))
       throw new Error('Provide the absolute path to the independently approved external signer')
+    for (const artifact of parseManifest(bytes, version).artifacts)
+      await verifyArtifact(path.join(dir, artifact.name), artifact)
     await writeFile(proof, '', { flag: 'wx' })
     try {
-      execFileSync(signerOrCert, [file, proof], { stdio: 'inherit', windowsHide: true })
-      const signedBytes = await readFile(file)
-      if (!signedBytes.equals(bytes)) throw new Error('Manifest changed during signing')
-      verifyManifest(signedBytes, await readFile(proof), encoded, version)
+      execFileSync(signer, [file, proof], { stdio: 'inherit', windowsHide: true })
+      await verifyRelease()
     } catch (error) {
       await unlink(proof)
       throw error
     }
+  } else {
+    await verifyRelease()
   }
-  verifyManifest(await readFile(file), await readFile(proof), encoded, version)
-  if (!(await readFile(file)).equals(bytes)) throw new Error('Manifest changed during verification')
+  console.log('Verified manifest signature and artifact digests')
 
-  if (action === 'verify') {
-    if (process.platform !== 'win32' || !sha256Pattern.test(signerOrCert))
-      throw new Error('Release verification requires Windows and the approved signer certificate SHA-256')
-    for (const artifact of manifest.artifacts.filter((item) => item.kind !== 'zip'))
-      await verifyWindowsSigner(path.join(dir, artifact.name), signerOrCert)
+  async function verifyRelease(): Promise<void> {
+    const manifest = verifyManifest(bytes, await readFile(proof), encoded, version)
+    for (const artifact of manifest.artifacts) await verifyArtifact(path.join(dir, artifact.name), artifact)
+    if (!(await readFile(file)).equals(bytes)) throw new Error('Manifest changed during verification')
   }
-  console.log(action === 'verify'
-    ? 'Verified metadata, artifact digests and Windows executable signatures'
-    : 'Verified metadata signature and artifact digests')
 }
 
 void main().catch((error: unknown) => {
   // Child-process errors can embed external signer output or paths. Keep custody details out of logs.
   const isChildError = error instanceof Error && ('status' in error || 'code' in error)
-  if (error instanceof UpdateFailure) console.error('Windows Authenticode verification failed.')
-  else if (isChildError) console.error('Release operation failed while accessing an input, output or signer.')
+  if (isChildError) console.error('Release operation failed while accessing an input, output or signer.')
   else console.error(error instanceof Error ? error.message : 'Release operation failed.')
   process.exitCode = 1
 })

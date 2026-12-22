@@ -18,8 +18,8 @@ import { registerSandboxIpcHandlers } from './ipc'
 import { setPlantumlServerSource } from './ipc/diagram'
 import { registerUpdates } from './updates'
 
-process.env.MARKTEXT_VERSION = MARKTEXT_VERSION
-process.env.MARKTEXT_VERSION_STRING = MARKTEXT_VERSION_STRING
+process.env.MARKDOWN_CORE_VERSION = MARKDOWN_CORE_VERSION
+process.env.MARKDOWN_CORE_VERSION_STRING = MARKDOWN_CORE_VERSION_STRING
 
 const args = cli()
 const appEnvironment = setupEnvironment(args as Record<string, unknown>)

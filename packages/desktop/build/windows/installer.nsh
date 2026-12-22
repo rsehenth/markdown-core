@@ -1,3 +1,4 @@
+; -*- coding: utf-8 -*-
 ; Markdown Core NSIS file-association page and registration hooks.
 ; Windows remembers an "Open with" choice as a UserChoice naming a ProgId,
 ; so these ProgIds must remain stable across reinstalls and updates.
@@ -15,6 +16,16 @@
 !define MT_CAPABILITIES_KEY "Software\MarkdownCore\Capabilities"
 !define MT_REGISTERED_APPS_KEY "Software\RegisteredApplications"
 !define MT_APP_CLASSES_KEY "Software\Classes\Applications\MarkdownCore.exe"
+
+!macro mtLocalizedText OUTPUT EN PT
+  ${If} $LANGUAGE == ${LANG_PORTUGUESEBR}
+    StrCpy ${OUTPUT} "${PT}"
+  ${Else}
+    StrCpy ${OUTPUT} "${EN}"
+  ${EndIf}
+!macroend
+
+!ifndef BUILD_UNINSTALLER
 
 ; Checkbox HWND handles and persisted selection flags (default: .md only).
 Var AssocDialog
@@ -85,6 +96,7 @@ Function AssocDeselectAll
   ${NSD_Uncheck} $ChkConf
 FunctionEnd
 
+!macro mtAssociationPage
 Function FileAssocPage
   ${If} ${isUpdated}
     Abort
@@ -95,11 +107,12 @@ Function FileAssocPage
     Abort
   ${EndIf}
 
-  ${NSD_CreateLabel} 0u 0u 100% 20u "Choose file types to register with Markdown Core as an available handler. Existing default applications are preserved."
+  !insertmacro mtLocalizedText $0 "Choose file types to register with Markdown Core. Windows keeps your current default apps." "Escolha os tipos de arquivo para registrar no Markdown Core. O Windows mantém seus aplicativos padrão."
+  ${NSD_CreateLabel} 0u 0u 100% 24u "$0"
   Pop $0
 
   ; Markdown extensions (.md is primary and preselected by default)
-  ${NSD_CreateCheckbox} 4u 26u 145u 12u ".md (primary)"
+  ${NSD_CreateCheckbox} 4u 26u 145u 12u ".md"
   Pop $ChkMd
   ${If} $SelMd == "1"
     ${NSD_Check} $ChkMd
@@ -130,52 +143,60 @@ Function FileAssocPage
   ${EndIf}
 
   ; Plain-text and configuration extensions (optional, unselected by default)
-  ${NSD_CreateCheckbox} 158u 26u 140u 12u ".txt (plain text)"
+  ${NSD_CreateCheckbox} 158u 26u 140u 12u ".txt"
   Pop $ChkTxt
   ${If} $SelTxt == "1"
     ${NSD_Check} $ChkTxt
   ${EndIf}
 
-  ${NSD_CreateCheckbox} 158u 41u 140u 12u ".text (plain text)"
+  ${NSD_CreateCheckbox} 158u 41u 140u 12u ".text"
   Pop $ChkText
   ${If} $SelText == "1"
     ${NSD_Check} $ChkText
   ${EndIf}
 
-  ${NSD_CreateCheckbox} 158u 56u 140u 12u ".log (log text)"
+  ${NSD_CreateCheckbox} 158u 56u 140u 12u ".log"
   Pop $ChkLog
   ${If} $SelLog == "1"
     ${NSD_Check} $ChkLog
   ${EndIf}
 
-  ${NSD_CreateCheckbox} 158u 71u 140u 12u ".ini (configuration)"
+  ${NSD_CreateCheckbox} 158u 71u 140u 12u ".ini"
   Pop $ChkIni
   ${If} $SelIni == "1"
     ${NSD_Check} $ChkIni
   ${EndIf}
 
-  ${NSD_CreateCheckbox} 158u 86u 140u 12u ".cfg (configuration)"
+  ${NSD_CreateCheckbox} 158u 86u 140u 12u ".cfg"
   Pop $ChkCfg
   ${If} $SelCfg == "1"
     ${NSD_Check} $ChkCfg
   ${EndIf}
 
-  ${NSD_CreateCheckbox} 158u 101u 140u 12u ".conf (configuration)"
+  ${NSD_CreateCheckbox} 158u 101u 140u 12u ".conf"
   Pop $ChkConf
   ${If} $SelConf == "1"
     ${NSD_Check} $ChkConf
   ${EndIf}
 
-  ${NSD_CreateButton} 4u 120u 72u 14u "Select All"
+  !insertmacro mtLocalizedText $0 "Select All" "Selecionar tudo"
+  ${NSD_CreateButton} 4u 120u 72u 14u "$0"
   Pop $0
   ${NSD_OnClick} $0 AssocSelectAll
 
-  ${NSD_CreateButton} 82u 120u 72u 14u "Deselect All"
+  !insertmacro mtLocalizedText $0 "Deselect All" "Desmarcar tudo"
+  ${NSD_CreateButton} 82u 120u 72u 14u "$0"
   Pop $0
   ${NSD_OnClick} $0 AssocDeselectAll
 
   nsDialogs::Show
 FunctionEnd
+!macroend
+
+!macro customHeader
+  ; The assisted installer uses this page after builder registers its plug-ins and languages.
+  !insertmacro mtAssociationPage
+!macroend
 
 Function FileAssocPageLeave
   ${NSD_GetState} $ChkMd $SelMd
@@ -194,6 +215,8 @@ FunctionEnd
 !macro customPageAfterChangeDir
   Page custom FileAssocPage FileAssocPageLeave
 !macroend
+
+!endif
 
 !macro mtRegisterHandler EXT PROGID
   WriteRegNone SHELL_CONTEXT "Software\Classes\${EXT}\OpenWithProgids" "${PROGID}"
@@ -361,10 +384,10 @@ FunctionEnd
     DeleteRegValue SHELL_CONTEXT "${MT_REGISTERED_APPS_KEY}" "${MT_APP_NAME}"
     DeleteRegKey SHELL_CONTEXT "${MT_CAPABILITIES_KEY}"
     System::Call 'shell32::SHChangeNotify(i, i, i, i) v (0x08000000, 0, 0, 0)'
+    !insertmacro mtLocalizedText $0 "Delete Markdown Core user settings?" "Excluir as configurações do Markdown Core?"
+    MessageBox MB_YESNO|MB_DEFBUTTON2 "$0" /SD IDNO IDNO SkipRemoval
+      SetShellVarContext current
+      RMDir /r "$APPDATA\Markdown Core"
+    SkipRemoval:
   ${endIf}
-
-  MessageBox MB_YESNO "Do you want to delete user settings?" /SD IDNO IDNO SkipRemoval
-    SetShellVarContext current
-    RMDir /r "$APPDATA\Markdown Core"
-  SkipRemoval:
 !macroend

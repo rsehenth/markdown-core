@@ -128,9 +128,9 @@ Measured before and after on the same machine, documents and harness; see `docs/
 ### Stage 08B — Secure Automatic Updates and Release Signing (complete, technically approved by the owner)
 
 - Discover published stable releases from `rsehenth/markdown-core` through manual or opt-in background checks. Settings shows signed release notes, download progress and verification results in English and Brazilian Portuguese.
-- Use WinCore Manager's P-256 signing model with an independent Markdown Core public-key pin, SHA-256 artifact integrity and a separate Windows Authenticode certificate pin.
-- Hand off verified NSIS updates through `electron-updater` after the editor close transaction. Offer verified manual replacement for Windows portable and ZIP distributions.
-- The owner approved local integration into `main`. Production updates remain disabled pending formal approval of the Markdown Core signing identities, verified signed artifacts and Stage 08C validation in an isolated Windows environment. See the [Stage 08B report and release procedure](docs/tasks/ETAPA-08B.md).
+- Sign release manifests using the approved Markdown Core ECDSA P-256 signing identity. The application pins the approved public SPKI and checks the SHA-256 of downloaded artifacts against the signed manifest. Windows EXEs ship without Authenticode and may trigger SmartScreen.
+- Launch verified NSIS updates in update mode after the editor close transaction and a fresh integrity check. Offer verified manual replacement for Windows portable and ZIP distributions.
+- The owner approved the original local integration, the manifest-only trust policy and the production public SPKI. The pin is embedded in source. Release readiness still requires final signed metadata and packaged Windows validation. See the [Stage 08B report and release procedure](docs/tasks/ETAPA-08B.md).
 
 ### Stage 08C — Final Validation, Localization and Packaging
 
@@ -138,7 +138,7 @@ Measured before and after on the same machine, documents and harness; see `docs/
 - Validate the Windows 10/11 x64 NSIS installer with optional file associations and the portable distribution. Test installation, upgrade and uninstallation in isolated environments.
 - Reduce application and package size, including Electron packaging, ASAR contents and unused assets or locales.
 - Final validation, including the items under "Required before the first stable release".
-- Verify packaged Electron fuses, document recovery, file associations, offline behavior, secure updates, signature and integrity checks, and the production dependency inventory from the final artifacts.
+- Verify packaged Electron fuses, document recovery, file associations, offline behavior, manifest signatures, and artifact hashes. Record the production inventory and verify the final EXEs have no Authenticode signature.
 - Validate native close confirmation with unsaved changes in the packaged application. See [Stage 06B](docs/tasks/ETAPA-06B.md). Cover Save, Don't Save, Cancel, Escape and the dialog close button. Test closing a window and quitting with one or several modified documents.
 
 ### Stage 09 — Official Release

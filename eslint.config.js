@@ -64,8 +64,8 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.node,
-        MARKTEXT_VERSION_STRING: 'readonly',
-        MARKTEXT_VERSION: 'readonly',
+        MARKDOWN_CORE_VERSION_STRING: 'readonly',
+        MARKDOWN_CORE_VERSION: 'readonly',
         __static: 'readonly'
       }
     },
@@ -163,8 +163,8 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.node,
-        MARKTEXT_VERSION_STRING: 'readonly',
-        MARKTEXT_VERSION: 'readonly',
+        MARKDOWN_CORE_VERSION_STRING: 'readonly',
+        MARKDOWN_CORE_VERSION: 'readonly',
         __static: 'readonly'
       }
     },

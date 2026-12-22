@@ -850,7 +850,7 @@
       "never": "Nunca",
       "signature": "Assinatura da versão",
       "integrity": "Integridade do arquivo",
-      "authenticode": "Assinatura do Windows",
+      "windowsTrustNotice": "Os executáveis para Windows não têm assinatura Authenticode. O Windows SmartScreen pode exibir um aviso.",
       "verified": "Verificada",
       "pending": "Pendente",
       "automatic": "Verificar atualizações automaticamente",
@@ -873,7 +873,7 @@
         "checking": "Buscando uma versão estável no GitHub…",
         "current": "Você já está usando a versão mais recente.",
         "no-release": "Nenhuma versão estável está disponível.",
-        "available": "Uma atualização verificada está disponível.",
+        "available": "Uma versão com manifesto verificado está disponível.",
         "downloading": "Baixando… {percent}%",
         "verifying": "Verificando o download…",
         "ready": "O download verificado está pronto.",
@@ -887,7 +887,6 @@
         "signature": "A verificação da assinatura ou dos metadados assinados falhou.",
         "incompatible": "Esta versão não tem uma atualização compatível com sua distribuição e arquitetura.",
         "integrity": "O arquivo baixado não corresponde à versão assinada.",
-        "authenticode": "O Windows não conseguiu verificar o assinante esperado.",
         "storage": "Não foi possível acessar o armazenamento local das atualizações.",
         "install": "Não foi possível iniciar o instalador da atualização."
       }
@@ -917,7 +916,7 @@
     "copyright": "Copyright © Luo Ran 2017-{year}",
     "copyrightContributors": "Copyright Contribuidores",
     "description": "Editor e leitor de Markdown para documentos técnicos.",
-    "basedOn": "Baseado no MarkText (licença MIT)."
+    "basedOn": "Baseado no MarkText v0.24.0 (licença MIT)."
   },
   "commands": {
     "mt": {

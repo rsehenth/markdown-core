@@ -11,6 +11,7 @@ import { emitInternalChannel, onInternalChannel } from '../utils/internalIpc'
 import { supportsUpdates, trust, updateKind } from './config'
 import { GitHubUpdates, UpdateFailure, type Offer } from './github'
 import { downloadArtifact, pruneDownloads, readLastChecked, removeDownload } from './storage'
+import { launchNsisUpdate } from './windows'
 
 const day = 24 * 60 * 60_000
 const startupDelay = 60_000
@@ -27,7 +28,7 @@ export function registerUpdates(accessor: Accessor): void {
   let state: UpdateSnapshot = {
     installedVersion, kind, phase: isEnabled ? 'idle' : 'disabled', lastChecked: null,
     availableVersion: null, notes: '', manifestVerified: false, integrityVerified: false,
-    authenticodeVerified: false, percent: 0, error: null
+    percent: 0, error: null
   }
   const publish = (patch: Partial<UpdateSnapshot>): void => {
     state = { ...state, ...patch }
@@ -65,7 +66,7 @@ export function registerUpdates(accessor: Accessor): void {
     offer = null
     publish({
       phase: 'checking', lastChecked, error: null, availableVersion: null, notes: '',
-      manifestVerified: false, integrityVerified: false, authenticodeVerified: false, percent: 0
+      manifestVerified: false, integrityVerified: false, percent: 0
     })
     const temporary = history + '.' + randomUUID()
     void writeFile(temporary, String(lastChecked), { flag: 'wx', mode: 0o600 })
@@ -101,7 +102,7 @@ export function registerUpdates(accessor: Accessor): void {
   }
 
   async function download(): Promise<void> {
-    if (!offer || busy || staged) return
+    if (!offer || !state.manifestVerified || busy || staged) return
     const selected = offer
     const cancel = new AbortController()
     downloadCancel = cancel
@@ -112,13 +113,9 @@ export function registerUpdates(accessor: Accessor): void {
       await lstat(cache).then((info) => info.isDirectory() ? pruneDownloads(cache) : undefined).catch(() => {})
       file = await downloadArtifact(client, cache, selected, cancel.signal,
         (percent) => publish({ percent }), () => publish({ phase: 'verifying' }))
-      if (selected.artifact.kind !== 'zip') {
-        const { verifyWindowsSigner } = await import('./windows')
-        await verifyWindowsSigner(file, trust.windowsSignerSha256)
-      }
       cancel.signal.throwIfAborted()
       staged = file
-      publish({ phase: 'ready', integrityVerified: true, authenticodeVerified: selected.artifact.kind !== 'zip' })
+      publish({ phase: 'ready', integrityVerified: true })
     } catch (error) {
       if (file) await removeDownload(file)
       if (cancel.signal.aborted) publish({ phase: 'canceled', percent: 0 })
@@ -130,26 +127,29 @@ export function registerUpdates(accessor: Accessor): void {
   }
 
   async function useDownload(window: BrowserWindow): Promise<void> {
-    if (!offer || !staged || busy || state.phase !== 'ready') return
+    if (!offer || !staged || busy || state.phase !== 'ready' ||
+        !state.manifestVerified || !state.integrityVerified) return
     const selected = offer.artifact
     const file = staged
     busy = true
-    const notifyFailure = () => dialog.showErrorBox(t('preferences.updates.title'), t('preferences.updates.errors.install'))
-    const reverify = async() => {
+    const notifyFailure = (code: 'integrity' | 'install') =>
+      dialog.showErrorBox(t('preferences.updates.title'), t('preferences.updates.errors.' + code))
+    const reverify = async(): Promise<boolean> => {
       try {
+        if (!(await lstat(file)).isFile()) throw new Error('Invalid staged file')
         await verifyArtifact(file, selected)
+        return true
       } catch {
-        throw new UpdateFailure('integrity')
-      }
-      if (selected.kind !== 'zip') {
-        const { verifyWindowsSigner } = await import('./windows')
-        await verifyWindowsSigner(file, trust.windowsSignerSha256)
+        staged = null
+        publish({ phase: 'error', error: 'integrity', integrityVerified: false })
+        await removeDownload(file)
+        return false
       }
     }
     try {
       if (selected.kind !== 'nsis') {
         publish({ phase: 'verifying' })
-        await reverify()
+        if (!(await reverify())) return
         shell.showItemInFolder(file)
         publish({ phase: 'ready' })
         return
@@ -163,30 +163,21 @@ export function registerUpdates(accessor: Accessor): void {
       })
       if (response !== 1) return
       publish({ phase: 'installing' })
-      const { prepareNsisLaunch } = await import('./windows')
-      const launch = await prepareNsisLaunch(file, notifyFailure)
       const closed = await accessor.sessionHost.quitForUpdate(async() => {
-        try {
-          await reverify()
-          return () => {
-            try {
-              launch()
-            } catch {
-              notifyFailure()
-            }
-          }
-        } catch {
-          notifyFailure()
+        if (!(await reverify())) {
+          notifyFailure('integrity')
           return null
         }
+        return () => {
+          try {
+            launchNsisUpdate(file, () => notifyFailure('install'))
+          } catch {
+            notifyFailure('install')
+          }
+        }
       })
-      if (!closed) publish({ phase: 'ready' })
+      if (!closed && staged) publish({ phase: 'ready' })
     } catch (error) {
-      if (error instanceof UpdateFailure && (error.code === 'integrity' || error.code === 'authenticode')) {
-        staged = null
-        await removeDownload(file)
-        publish({ integrityVerified: false, authenticodeVerified: false })
-      }
       if (staged) publish({ phase: 'ready', error: 'install' })
       else failed(error, 'install')
     } finally {

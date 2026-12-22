@@ -4,7 +4,7 @@ export type UpdatePhase =
   | 'downloading' | 'verifying' | 'ready' | 'installing' | 'canceled' | 'error'
 export type UpdateError =
   | 'network' | 'rate-limit' | 'release' | 'signature' | 'incompatible'
-  | 'integrity' | 'authenticode' | 'storage' | 'install'
+  | 'integrity' | 'storage' | 'install'
 
 export interface UpdateSnapshot {
   installedVersion: string
@@ -15,7 +15,6 @@ export interface UpdateSnapshot {
   notes: string
   manifestVerified: boolean
   integrityVerified: boolean
-  authenticodeVerified: boolean
   percent: number
   error: UpdateError | null
 }

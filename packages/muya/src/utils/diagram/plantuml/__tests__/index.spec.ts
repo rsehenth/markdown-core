@@ -15,9 +15,9 @@ describe('plantuml Diagram', () => {
         expect(diagram.plantumlServer).toBe(customUrl);
     });
 
-    it('falls back to default when custom URL is empty', () => {
+    it('preserves an explicit empty endpoint', () => {
         const diagram = Diagram.parse(TEST_SOURCE, '');
-        expect(diagram.plantumlServer).toBe('https://www.plantuml.com/plantuml');
+        expect(diagram.plantumlServer).toBe('');
     });
 
     it('encodes input to a non-empty string', () => {

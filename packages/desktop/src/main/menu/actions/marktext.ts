@@ -1,6 +1,8 @@
+import { emitInternalChannel } from '../../utils/internalIpc'
+import { onRendererMessage } from '../../ipc/trusted'
 import path from 'path'
 import type { AppUpdater } from 'electron-updater'
-import { BrowserWindow, Menu, ipcMain } from 'electron'
+import { BrowserWindow, Menu } from 'electron'
 import { isFile } from 'common/filesystem'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
@@ -86,7 +88,7 @@ const configureUpdater = (autoUpdater: AppUpdater): void => {
   })
 }
 
-ipcMain.on('mt::NEED_UPDATE', (_e, { needUpdate }: { needUpdate: boolean }) => {
+onRendererMessage('mt::NEED_UPDATE', (_e, { needUpdate }: { needUpdate: boolean }) => {
   if (!hasUpdateConfiguration()) {
     runningUpdate = false
     return
@@ -100,13 +102,13 @@ ipcMain.on('mt::NEED_UPDATE', (_e, { needUpdate }: { needUpdate: boolean }) => {
   }
 })
 
-ipcMain.on('mt::check-for-update', (e) => {
+onRendererMessage('mt::check-for-update', (e) => {
   const senderWin = BrowserWindow.fromWebContents(e.sender)
   checkUpdates(senderWin)
 })
 
 export const userSetting = (): void => {
-  ipcMain.emit('app-create-settings-window')
+  emitInternalChannel('app-create-settings-window')
 }
 
 export const checkUpdates = (browserWindow: BrowserWindow | null): void => {

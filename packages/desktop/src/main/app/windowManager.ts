@@ -1,4 +1,6 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
+import { isLocalAbsolutePath, resolveDocumentResource } from '../ipc/localAccess'
+import { app, BrowserWindow } from 'electron'
 import type { BrowserWindow as IBrowserWindow } from 'electron'
 import log from 'electron-log'
 import { TypedEmitter } from '@shared/types/typedEmitter'
@@ -72,6 +74,7 @@ interface AppMenuLike {
   setActiveWindow(windowId: number): void
   removeWindowMenu(windowId: number): void
   updateAlwaysOnTopMenu(windowId: number, flag: boolean): void
+  getRecentlyUsedDocuments(): string[]
 }
 
 class WindowManager extends TypedEmitter<WindowManagerEvents> {
@@ -316,19 +319,10 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
 
 
   private _listenForIpcMain(): void {
-    // HACK: Don't use this event! Please see #1034 and #1035
-    ipcMain.on('mt::window-add-file-path', (e, filePath: string) => {
-      const win = BrowserWindow.fromWebContents(e.sender)
-      if (!win) return
-      const editor = this.get(win.id) as EditorWindow | undefined
-      if (!editor) {
-        log.error(`Cannot find window id "${win.id}" to add opened file.`)
-        return
-      }
-      editor.addToOpenedFiles(filePath)
-    })
-
-    ipcMain.on('mt::open-file', (e, filePath: string, options: Record<string, unknown>) => {
+    onRendererMessage('mt::open-file', async(e, filePath: string, options: Record<string, unknown>) => {
+      if (!isLocalAbsolutePath(filePath)) return
+      if (!await resolveDocumentResource(e.sender, filePath) &&
+          !this._appMenu.getRecentlyUsedDocuments().includes(filePath)) return
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return
       const editor = this.get(win.id) as EditorWindow | undefined
@@ -339,14 +333,14 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
       editor.openTab(filePath, options, true)
     })
 
-    ipcMain.on('mt::cancel-pending-preview', (e, requestId: number) => {
+    onRendererMessage('mt::cancel-pending-preview', (e, requestId: number) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return
       const editor = this.get(win.id) as EditorWindow | undefined
       editor?.cancelPendingPreview(requestId)
     })
 
-    ipcMain.on('mt::window-tab-closed', (e, pathname: string) => {
+    onRendererMessage('mt::window-tab-closed', (e, pathname: string) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return
       const editor = this.get(win.id) as EditorWindow | undefined
@@ -355,7 +349,7 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
       }
     })
 
-    ipcMain.on('mt::window-toggle-always-on-top', (e) => {
+    onRendererMessage('mt::window-toggle-always-on-top', (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return
       const flag = !win.isAlwaysOnTop()
@@ -364,17 +358,17 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
     })
 
 
-    ipcMain.handle('mt::project-remove-root', (event, key: string) => {
+    handleRendererMessage('mt::project-remove-root', (event, key: string) => {
       const win = BrowserWindow.fromWebContents(event.sender)
       const editor = win && this.get(win.id) as EditorWindow | undefined
       return editor?.removeRoot(key) ?? false
     })
-    ipcMain.handle('mt::project-retry-root', (event, key: string) => {
+    handleRendererMessage('mt::project-retry-root', (event, key: string) => {
       const win = BrowserWindow.fromWebContents(event.sender)
       const editor = win && this.get(win.id) as EditorWindow | undefined
       return editor?.projectRoots?.retry(key) ?? false
     })
-    ipcMain.on('mt::project-renderer-ready', event => {
+    onRendererMessage('mt::project-renderer-ready', event => {
       const win = BrowserWindow.fromWebContents(event.sender)
       const editor = win && this.get(win.id) as EditorWindow | undefined
       editor?.projectRoots?.startRestored()

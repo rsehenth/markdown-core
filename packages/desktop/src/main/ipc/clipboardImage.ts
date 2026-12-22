@@ -1,8 +1,10 @@
+import { resolveLocalImage } from './localAccess'
+import { isConfiguredPlantumlImage } from './diagram'
+import { handleRendererMessage } from './trusted'
 import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import { extname } from 'node:path'
-import { clipboard, ClipboardItem, ipcMain, nativeImage, net } from 'electron'
+import { clipboard, ClipboardItem, nativeImage, net, type WebContents } from 'electron'
 import type { ClipboardImageWriteOptions, PlantumlFetchResult } from '@shared/types/ipc'
 import { fetchImage, MAX_BYTES } from './plantumlFetch'
 
@@ -116,13 +118,18 @@ export const writeClipboardImage = async(
   return commitImageCopy(request, new ClipboardItem(data))
 }
 
-export const readClipboardImageSource = async(src: string): Promise<PlantumlFetchResult> => {
+export const readClipboardImageSource = async(
+  src: string,
+  sender?: WebContents,
+  allowRemote = false
+): Promise<PlantumlFetchResult> => {
   try {
     const url = new URL(src)
     if (url.protocol === 'file:') {
       url.search = ''
       url.hash = ''
-      const pathname = fileURLToPath(url)
+      const pathname = sender ? await resolveLocalImage(sender, url) : null
+      if (!pathname) return { ok: false, error: 'Unsupported local image' }
       if ((await stat(pathname)).size > MAX_BYTES) return { ok: false, error: 'Image too large' }
       const data = await readFile(pathname)
       if (data.byteLength > MAX_BYTES) return { ok: false, error: 'Image too large' }
@@ -133,27 +140,25 @@ export const readClipboardImageSource = async(src: string): Promise<PlantumlFetc
           extname(pathname).toLowerCase() === '.svg' ? 'image/svg+xml' : 'application/octet-stream'
       }
     }
-    if (
-      !['http:', 'https:', 'data:'].includes(url.protocol) ||
-      (url.protocol === 'data:' && (!src.startsWith('data:image/') || src.length > MAX_BYTES * 1.5))
-    ) {
+    const dataImage = url.protocol === 'data:' &&
+      src.startsWith('data:image/') && src.length <= MAX_BYTES * 1.5
+    const remoteImage = allowRemote && url.protocol === 'https:' && !url.username && !url.password
+    if (!dataImage && !remoteImage && !isConfiguredPlantumlImage(url.href))
       return { ok: false, error: 'Unsupported image source' }
-    }
-    // The renderer decodes these bytes; image hosts need not label bitmap responses as image/*.
-    return await fetchImage(src, net.fetch, 'follow', true)
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+    return await fetchImage(url.href, net.fetch, 'error', true)
+  } catch {
+    return { ok: false, error: 'Unable to read image source' }
   }
 }
 
-export const registerImageClipboardHandlers = (): void => {
-  ipcMain.handle('mt::clipboard::begin-image-copy', (event, marker?: string) =>
+export const registerImageClipboardHandlers = (allowRemoteImages: () => boolean): void => {
+  handleRendererMessage('mt::clipboard::begin-image-copy', (event, marker?: string) =>
     beginImageCopy(event.sender.id, marker)
   )
-  ipcMain.handle('mt::clipboard::cancel-image-copy', (event, ticket: number) =>
+  handleRendererMessage('mt::clipboard::cancel-image-copy', (event, ticket: number) =>
     cancelImageCopy(event.sender.id, ticket)
   )
-  ipcMain.handle('mt::clipboard::read-image-source', (_event, src: string) =>
-    readClipboardImageSource(src)
+  handleRendererMessage('mt::clipboard::read-image-source', (event, src: string) =>
+    readClipboardImageSource(src, event.sender, allowRemoteImages())
   )
 }

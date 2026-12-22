@@ -9,7 +9,15 @@ import { restoreEnv } from '../commandFixtures'
 type Handler = (event: unknown, req: unknown) => Promise<unknown>
 const handlers = new Map<string, Handler>()
 
+vi.mock('main_renderer/ipc/trusted', () => ({
+  handleRendererMessage: (channel: string, handler: Handler) =>
+    handlers.set(channel, handler),
+  onRendererMessage: vi.fn()
+}))
+
 vi.mock('electron', () => ({
+  BrowserWindow: { fromWebContents: () => ({}) },
+  dialog: { showMessageBox: async() => ({ response: 1 }) },
   ipcMain: {
     handle: (channel: string, fn: Handler) => handlers.set(channel, fn)
   }
@@ -20,6 +28,8 @@ const PNG = Buffer.from(
   'base64'
 )
 
+const uploaderSender = {}
+let imageRoot: string
 let binDir: string
 let argvLog: string
 let copyPath: string
@@ -63,7 +73,9 @@ beforeAll(async() => {
   process.env.PATH = `${binDir}${path.delimiter}${originalPath ?? ''}`
 
   const { registerUploaderHandlers } = await import('main_renderer/ipc/uploader')
-  registerUploaderHandlers()
+  const { setDocumentRootsSource } = await import('main_renderer/ipc/localAccess')
+  setDocumentRootsSource(() => imageRoot ? [imageRoot] : [])
+  registerUploaderHandlers(async() => ({ currentUploader: 'picgo', cliScript: '' }))
 })
 
 afterAll(async() => {
@@ -78,7 +90,7 @@ beforeEach(async() => {
 const upload = async(req: unknown) => {
   const handler = handlers.get('mt::uploader::upload')
   if (!handler) throw new Error('mt::uploader::upload was never registered')
-  return handler(null, req)
+  return handler({ sender: uploaderSender }, req)
 }
 
 const uploadedPaths = async() =>
@@ -147,6 +159,7 @@ describe.skipIf(skipOnWindows)('uploader: local image path handed to picgo (#336
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mt-uploader-src-'))
     // Legal on macOS/Linux, and the kind of name a screenshot tool or a
     // download can produce.
+    imageRoot = dir
     const weird = path.join(dir, 'a "quoted" $name `x`.png')
     await fs.writeFile(weird, PNG)
 

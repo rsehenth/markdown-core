@@ -71,6 +71,8 @@
   "mermaidLightTheme": "default",
   "mermaidDarkTheme": "dark",
   "plantumlServer": "https://www.plantuml.com/plantuml",
+  "remoteImagesEnabled": false,
+  "plantumlOnlineEnabled": false,
   "theme": "light",
   "followSystemTheme": true,
   "lightModeTheme": "light",

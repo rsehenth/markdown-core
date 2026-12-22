@@ -1,6 +1,6 @@
-# Markdown Core — Technical Architecture and Stage 00 Audit
+# Markdown Core — Technical Architecture
 
-This document records the architecture confirmed in the upstream MarkText `v0.24.0` base (tag commit `d6c5db07b1943e1a0ffcd03b3b0cbfc497642b83`) and the identity changes applied to Markdown Core.
+This document records the architecture confirmed in the upstream MarkText `v0.24.0` base (tag commit `d6c5db07b1943e1a0ffcd03b3b0cbfc497642b83`) and the changes applied to Markdown Core. Stage-specific evidence is recorded in `docs/tasks/`.
 
 ## 1. Monorepo structure
 
@@ -131,18 +131,15 @@ All application data is derived from `AppPaths` (`main/app/paths.ts` → `common
 
 Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-data-dir` overrides it, dev mode forces `<appData>/markdown-core-dev`, and portable mode uses a `markdown-core-user-data` folder next to the app resources. The upstream MarkText profile (`%APPDATA%\marktext`) is never used.
 
-## 13. Electron security and IPC
+## 13. Electron security, IPC and offline resources
 
-- Window options (`main/config.ts`): `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, `webSecurity: true` in production (`false` only in dev to load local file:// images over the Vite HTTP origin).
-- CSP in `renderer/index.html`: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: file:; font-src 'self' data:`.
-- `web-contents-created` in `main/app/index.ts` blocks webviews (`will-attach-webview`), blocks navigation (`will-navigate` → `preventDefault`) and denies new windows (`setWindowOpenHandler` → deny).
-- IPC handlers live in `main/ipc/*` and `main/menu/actions/*`; preload exposes a typed contextBridge API; channel contract in `shared/types/ipc.ts`.
-- Audit observations for future hardening (not changed in Stage 00):
-  - `mt::shell::open-external` and `mt::shell::open-path` forward renderer-provided values without explicit scheme allowlisting in the main handler.
-  - No `session.setPermissionRequestHandler` is configured; Electron defaults apply for renderer permission requests.
-  - `webSecurity` is disabled in development mode.
-  - CSP allows `img-src *` and inline styles, consistent with Markdown image previews and theme injection.
-  - Renderer HTML export and preview rely on DOMPurify; keep sanitization boundaries when changing features.
+- BrowserWindows use context isolation, sandboxing and disabled Node integration. Production uses `webSecurity: true`. Development retains its file-image compatibility exception while loading the local Vite entry. Only builds using the packaged renderer entry are release candidates.
+- The renderer entry and IPC validation share the same expected URL. Main accepts application IPC from the top frame of a BrowserWindow at that exact entry. Preload strips native events, limits generic calls to application channels, and preserves typed renderer payloads. Internal events run on a main-only event bus.
+- The default session denies permission requests, permission checks and device grants. BrowserWindow handlers deny webviews, new windows, renderer navigation and redirects. The renderer CSP blocks frames, objects, forms and document-controlled base URLs.
+- Renderer network policy blocks unsolicited requests. The Markdown preferences offer separate opt-ins for HTTPS remote images and pasted-link titles, and for sending diagram source to the configured PlantUML server. PlantUML permits plain HTTP only on loopback and ships no Java runtime. A custom port or endpoint must match the saved configuration.
+- Document resources use canonical paths within file directories, project roots and the configured image folder. A native image picker can authorize one additional image. Local Markdown and selected passive attachment types use explicit link handling. The generic shell endpoint can open an existing directory or an allowlisted web URL.
+- Styled HTML export includes a CSP. PDF rendering remains in the protected application session. Markdown recovery and profile state remain local. Renderer diagnostics stay in its console and automatic crash dump collection is off.
+- Packaging disables RunAsNode, Node options and inspector CLI arguments, and configures embedded ASAR integrity and ASAR-only loading. Platform verification belongs to the packaged-app smoke pass. See [Stage 07](tasks/ETAPA-07.md) for findings, evidence and limits.
 
 ## 14. Auto-update
 
@@ -182,7 +179,7 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 | Independent code colors                | Partial        | Prism CSS files and custom CSS; dedicated preference missing                         |
 | Error/warning/success/log visuals      | Partial        | GitHub Alerts extension (opt-in) + inline diff/highlight syntax; log styling missing |
 | Reading / editing / source modes       | Yes            | Reading mode, Muya WYSIWYG, CodeMirror source mode                                   |
-| Offline operation                      | Partial        | Core editing local; PlantUML default remote server and uploaders need review         |
+| Offline operation                      | Partial        | Core editing local; optional network use is controlled by preferences and user actions         |
 | PT-BR / EN-US                          | Partial        | `en` and generic `pt`; dedicated `pt-BR` and Muya UI review pending                  |
 | Windows 10/11 x64 installer + portable | Partial        | NSIS + zip targets and portable data folder convention exist                         |
 

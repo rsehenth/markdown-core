@@ -1,8 +1,8 @@
+import { handleRendererMessage, onRendererMessage } from './trusted'
 import {
   BrowserWindow,
   Menu,
   MenuItem,
-  ipcMain,
   type IpcMainEvent,
   type WebContents
 } from 'electron'
@@ -48,46 +48,46 @@ const buildMenu = (template: MenuTemplate | undefined, windowId: number): Menu =
 }
 
 export const registerWindowHandlers = (): void => {
-  ipcMain.on('mt::win::minimize', (event) => {
+  onRendererMessage('mt::win::minimize', (event) => {
     const win = windowFromEvent(event)
     if (win) win.minimize()
   })
-  ipcMain.on('mt::win::toggle-maximize', (event) => {
+  onRendererMessage('mt::win::toggle-maximize', (event) => {
     const win = windowFromEvent(event)
     if (!win) return
     if (win.isMaximized()) win.unmaximize()
     else win.maximize()
   })
-  ipcMain.on('mt::win::maximize', (event) => {
+  onRendererMessage('mt::win::maximize', (event) => {
     const win = windowFromEvent(event)
     if (win) win.maximize()
   })
-  ipcMain.on('mt::win::unmaximize', (event) => {
+  onRendererMessage('mt::win::unmaximize', (event) => {
     const win = windowFromEvent(event)
     if (win) win.unmaximize()
   })
-  ipcMain.on('mt::win::close', (event) => {
+  onRendererMessage('mt::win::close', (event) => {
     const win = windowFromEvent(event)
     if (win) win.close()
   })
-  ipcMain.on('mt::win::set-fullscreen', (event, flag: boolean) => {
+  onRendererMessage('mt::win::set-fullscreen', (event, flag: boolean) => {
     const win = windowFromEvent(event)
     if (win) win.setFullScreen(!!flag)
   })
-  ipcMain.on('mt::win::toggle-fullscreen', (event) => {
+  onRendererMessage('mt::win::toggle-fullscreen', (event) => {
     const win = windowFromEvent(event)
     if (win) win.setFullScreen(!win.isFullScreen())
   })
-  ipcMain.handle('mt::win::is-maximized', (event) => {
+  handleRendererMessage('mt::win::is-maximized', (event) => {
     const win = windowFromEvent(event as unknown as IpcMainEvent)
     return !!win && win.isMaximized()
   })
-  ipcMain.handle('mt::win::is-fullscreen', (event) => {
+  handleRendererMessage('mt::win::is-fullscreen', (event) => {
     const win = windowFromEvent(event as unknown as IpcMainEvent)
     return !!win && win.isFullScreen()
   })
 
-  ipcMain.on('mt::menu::popup', (event, template: MenuTemplate, position?: MenuPopupPosition) => {
+  onRendererMessage('mt::menu::popup', (event, template: MenuTemplate, position?: MenuPopupPosition) => {
     const win = windowFromEvent(event)
     if (!win) return
     // Stash sender BEFORE menu.popup so buildMenu click handlers can resolve
@@ -116,7 +116,7 @@ export const registerWindowHandlers = (): void => {
     }
   })
 
-  ipcMain.on('mt::menu::popup-application', (event, position?: MenuPopupPosition) => {
+  onRendererMessage('mt::menu::popup-application', (event, position?: MenuPopupPosition) => {
     const win = windowFromEvent(event)
     if (!win) return
     try {

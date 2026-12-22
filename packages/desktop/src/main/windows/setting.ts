@@ -1,5 +1,6 @@
+import { emitInternalChannel } from '../utils/internalIpc'
 import path from 'path'
-import { BrowserWindow, ipcMain } from 'electron'
+import { BrowserWindow } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import { electronLocalshortcut } from 'common/localShortcut'
 import BaseWindow, { WindowLifecycle, WindowType, type EnvLike, type PreferenceLike } from './base'
@@ -84,7 +85,7 @@ class SettingWindow extends BaseWindow {
       this.emit('window-close')
 
       event.preventDefault()
-      ipcMain.emit('window-close-by-id', win.id)
+      emitInternalChannel('window-close-by-id', win.id)
     })
 
     win.on('closed', () => {

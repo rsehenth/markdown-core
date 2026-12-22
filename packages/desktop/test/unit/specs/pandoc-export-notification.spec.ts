@@ -28,6 +28,11 @@ vi.mock('electron', () => ({
   app: { getPath: () => '/tmp', getVersion: () => '0.0.0' }
 }))
 
+vi.mock('main_renderer/ipc/trusted', () => ({
+  onRendererMessage: (channel: string, listener: (...args: unknown[]) => unknown) => handlers.set(channel, listener),
+  handleRendererMessage: () => {}
+}))
+
 vi.mock('electron-log', () => ({ default: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }))
 vi.mock('electron-updater', () => ({ autoUpdater: { on: vi.fn(), checkForUpdates: vi.fn() } }))
 // `main/filesystem` reaches the native `ced` addon, built for Electron's ABI, not this Node.

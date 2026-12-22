@@ -506,7 +506,7 @@ watch(sequenceTheme, (value, oldValue) => {
 })
 
 watch(
-  () => preferencesStore.plantumlServer,
+  () => preferencesStore.plantumlOnlineEnabled ? preferencesStore.plantumlServer : '',
   (value, oldValue) => {
     if (value !== oldValue && editor.value) {
       editor.value.setOptions({ plantumlServer: value }, true)
@@ -1802,7 +1802,7 @@ onMounted(() => {
     hideLinkPopup: hideLinkPopup.value,
     autoCheck: autoCheck.value,
     sequenceTheme: toSequenceTheme(sequenceTheme.value),
-    plantumlServer: preferencesStore.plantumlServer,
+    plantumlServer: preferencesStore.plantumlOnlineEnabled ? preferencesStore.plantumlServer : '',
     spellcheckEnabled: spellcheckerEnabled.value,
     spellcheckHideMarks: spellcheckerNoUnderline.value,
     clipboardFilePath: guessClipboardFilePath,

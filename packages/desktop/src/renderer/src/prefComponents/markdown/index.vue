@@ -196,6 +196,18 @@
           :on-change="(value) => onSelectChange('sequenceTheme', value)"
           more="https://bramp.github.io/js-sequence-diagrams/"
         />
+        <bool
+          id="setting-remoteImagesEnabled"
+          :description="preferenceLabel('remoteImagesEnabled')"
+          :bool="remoteImagesEnabled"
+          :on-change="(value) => onSelectChange('remoteImagesEnabled', value)"
+        />
+        <bool
+          id="setting-plantumlOnlineEnabled"
+          :description="preferenceLabel('plantumlOnlineEnabled')"
+          :bool="plantumlOnlineEnabled"
+          :on-change="(value) => onSelectChange('plantumlOnlineEnabled', value)"
+        />
         <text-box
           id="setting-plantumlServer"
           :description="preferenceLabel('plantumlServer')"
@@ -275,7 +287,9 @@ const {
   mermaidLightTheme,
   mermaidDarkTheme,
   sequenceTheme,
-  plantumlServer
+  plantumlServer,
+  plantumlOnlineEnabled,
+  remoteImagesEnabled
 } = storeToRefs(preferenceStore)
 
 const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {

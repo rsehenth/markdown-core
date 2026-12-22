@@ -199,6 +199,11 @@ describe('native image clipboard transactions', () => {
     expect(electron.net.fetch).not.toHaveBeenCalled()
   })
 
+  it('does not request remote image bytes by default', async() => {
+    expect((await readClipboardImageSource('https://example.test/image.png')).ok).toBe(false)
+    expect(electron.net.fetch).not.toHaveBeenCalled()
+  })
+
   it.each([undefined, 'application/octet-stream', 'application/octet-stream; charset=binary'])(
     'accepts clipboard image bytes served with content type %s for renderer decoding',
     async(contentType) => {
@@ -208,7 +213,7 @@ describe('native image clipboard transactions', () => {
           headers: contentType ? { 'content-type': contentType } : {}
         })
       )
-      expect(await readClipboardImageSource('https://example.com/image.png')).toEqual({
+      expect(await readClipboardImageSource('https://example.com/image.png', undefined, true)).toEqual({
         ok: true,
         data,
         mime: 'application/octet-stream'
@@ -222,6 +227,6 @@ describe('native image clipboard transactions', () => {
         headers: { 'content-type': 'text/html' }
       })
     )
-    expect((await readClipboardImageSource('https://example.com/image.png')).ok).toBe(false)
+    expect((await readClipboardImageSource('https://example.com/image.png', undefined, true)).ok).toBe(false)
   })
 })

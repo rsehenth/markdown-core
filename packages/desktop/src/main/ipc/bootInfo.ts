@@ -1,6 +1,7 @@
+import { handleRendererMessage, onRendererMessage } from './trusted'
 import path from 'path'
 import fs from 'fs-extra'
-import { app, ipcMain } from 'electron'
+import { app } from 'electron'
 import { rgPath } from '@vscode/ripgrep'
 import { MARKDOWN_INCLUSIONS } from 'common/filesystem/paths'
 import type { BootInfo } from '@shared/types/ipc'
@@ -72,11 +73,11 @@ const buildBootInfo = (): BootInfo => ({
 let cached: BootInfo | null = null
 
 export const registerBootInfo = (): void => {
-  ipcMain.on('mt::boot-info', (event) => {
+  onRendererMessage('mt::boot-info', (event) => {
     if (!cached) cached = buildBootInfo()
     event.returnValue = cached
   })
-  ipcMain.handle('mt::boot-info-async', () => {
+  handleRendererMessage('mt::boot-info-async', () => {
     if (!cached) cached = buildBootInfo()
     return cached
   })

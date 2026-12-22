@@ -1,6 +1,7 @@
+import { setDocumentRootsSource } from './ipc/localAccess'
 import './globalSetting'
 import path from 'path'
-import { app, dialog, crashReporter } from 'electron'
+import { app, dialog } from 'electron'
 import log from 'electron-log'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 
@@ -12,7 +13,7 @@ import { getLogLevel } from './utils'
 import Accessor from './app/accessor'
 import App from './app'
 import { t } from './i18n'
-import { APP_ID, APP_NAME } from './config'
+import { APP_ID } from './config'
 import { registerSandboxIpcHandlers } from './ipc'
 import { setPlantumlServerSource } from './ipc/diagram'
 
@@ -24,7 +25,9 @@ const appEnvironment = setupEnvironment(args as Record<string, unknown>)
 setupExceptionHandler()
 
 const initializeLogger = (env: AppEnvironment): void => {
-  log.initialize() // allows listening for logs from the renderer process
+  // Renderer logging stays in the console. Avoid another session-wide preload
+  // that forwards arbitrary renderer data into the persistent log.
+  log.initialize({ preload: false })
   log.transports.console.level = import.meta.env.DEV ? 'info' : 'error'
   log.transports.file.resolvePathFn = (variables) => {
     // electron-log's PathVariables type doesn't model the browserWindow field
@@ -48,17 +51,11 @@ const initializeLogger = (env: AppEnvironment): void => {
 
 initializeLogger(appEnvironment)
 
-crashReporter.start({
-  companyName: '',
-  productName: APP_NAME,
-  uploadToServer: false, // collect locally
-  compress: true
-})
 process.on('uncaughtException', (err: Error) => {
   log.error('Main uncaughtException:', err.stack)
 })
 process.on('unhandledRejection', (reason) => {
-  log.error('Main unhandledRejection:', reason)
+  log.error('Unhandled main-process rejection', reason instanceof Error ? reason.name : typeof reason)
 })
 
 if (args['--disable-gpu']) {
@@ -76,6 +73,7 @@ if (!process.mas && !import.meta.env.DEV) {
 }
 
 registerSandboxIpcHandlers({
+  exportThemeDirectory: path.join(appEnvironment.paths.userDataPath, 'themes', 'export'),
   moveInProject: (sender, request) => {
     const editor = accessor.windowManager.getEditorForWebContents(sender)
     if (!accessor.sessionHost || !editor?.sessionStateId) {
@@ -90,7 +88,10 @@ registerSandboxIpcHandlers({
       return host.moveResource(editor.sessionStateId, src, dest, write)
     return write()
   }
-})
+}, () => accessor.preferences.getItem<boolean>('remoteImagesEnabled') === true, async() => ({
+  currentUploader: String(await accessor.dataCenter.getItem('currentUploader') ?? ''),
+  cliScript: String(await accessor.dataCenter.getItem('cliScript') ?? '')
+}))
 
 electronApp.setAppUserModelId(APP_ID)
 
@@ -120,7 +121,15 @@ try {
 }
 // Preferences only exist now; the fetch handler refuses everything until it
 // knows which server the user configured.
-setPlantumlServerSource(() => accessor.preferences.getItem<string>('plantumlServer') ?? '')
+setPlantumlServerSource(() =>
+  accessor.preferences.getItem<boolean>('plantumlOnlineEnabled')
+    ? accessor.preferences.getItem<string>('plantumlServer') ?? ''
+    : ''
+)
+setDocumentRootsSource(
+  (sender) => accessor.windowManager.getEditorForWebContents(sender)?.documentResourceRoots ?? [],
+  () => accessor.dataCenter.imageFolderPath
+)
 
 const appController = new App(accessor, args as unknown as { _: string[] })
 appController.init()

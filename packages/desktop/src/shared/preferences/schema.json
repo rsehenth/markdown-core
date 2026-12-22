@@ -406,6 +406,8 @@
     ],
     "default": "dark"
   },
+  "remoteImagesEnabled": { "description": "Allow remote document images and pasted-link titles", "type": "boolean", "default": false },
+  "plantumlOnlineEnabled": { "description": "Allow requests to the configured PlantUML server", "type": "boolean", "default": false },
   "plantumlServer": {
     "description": "Markdown--PlantUML server URL for rendering diagrams",
     "type": "string",

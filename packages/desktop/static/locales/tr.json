@@ -665,6 +665,12 @@
         "mermaidDarkTheme": {
           "title": "Markdown Core koyu temaları için Mermaid teması"
         },
+        "remoteImagesEnabled": {
+          "title": "Uzak görselleri ve yapıştırılan bağlantı başlıklarını yükle (HTTPS)"
+        },
+        "plantumlOnlineEnabled": {
+          "title": "PlantUML diyagram kaynağını yapılandırılmış sunucuya gönder"
+        },
         "plantumlServer": {
           "title": "PlantUML Sunucu URL'si"
         }
@@ -948,11 +954,7 @@
     "exportWarningMore": "…ve {count} tane daha",
     "replace": "Değiştir",
     "save": "Kaydet",
-    "saveChanges": "Değişiklikleri kaydet",
-    "unsafeFileTitle": "Güvenli olmayabilecek dosya",
-    "unsafeFileMessage": "Bu bağlantı, kod çalıştırabilen bir dosyayı açar",
-    "unsafeFileDetail": "\"{name}\" bir yürütülebilir veya betik dosyasıdır. Açmak, bilgisayarınızda program çalıştırabilir. Yalnızca bu belgeye güveniyorsanız devam edin.",
-    "openAnyway": "Yine de aç"
+    "saveChanges": "Değişiklikleri kaydet"
   },
   "error": {
     "configSchemaViolation": "Yapılandırma şeması ihlali",

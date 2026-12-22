@@ -93,6 +93,8 @@ export interface PreferencesState {
   sequenceTheme: SequenceTheme | string
   mermaidLightTheme: string
   mermaidDarkTheme: string
+  remoteImagesEnabled: boolean
+  plantumlOnlineEnabled: boolean
   plantumlServer: string
 
   theme: string
@@ -224,6 +226,8 @@ export const usePreferencesStore = defineStore('preferences', {
     sequenceTheme: 'hand',
     mermaidLightTheme: 'default',
     mermaidDarkTheme: 'dark',
+    remoteImagesEnabled: false,
+    plantumlOnlineEnabled: false,
     plantumlServer: 'https://www.plantuml.com/plantuml',
 
     theme: 'light',

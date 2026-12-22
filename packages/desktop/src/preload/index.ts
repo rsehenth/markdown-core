@@ -22,17 +22,27 @@ import type {
 } from '@shared/types/ipc'
 
 type RendererEventListener<K extends keyof IpcMainEventChannels> = (
-  event: IpcRendererEvent,
+  event: undefined,
   ...args: IpcMainEventChannels[K]
 ) => void
+
+const isApplicationChannel = (channel: unknown): channel is string =>
+  typeof channel === 'string' && channel.startsWith('mt::')
+
+const isApplicationEvent = (channel: unknown): boolean =>
+  isApplicationChannel(channel) || channel === 'language-changed' || channel === 'settings::change-tab'
 
 const invoke = <K extends keyof IpcInvokeChannels>(
   channel: K,
   ...args: IpcInvokeChannels[K]['args']
-): Promise<IpcInvokeChannels[K]['ret']> => ipcRenderer.invoke(channel, ...args)
+): Promise<IpcInvokeChannels[K]['ret']> => {
+  if (!isApplicationChannel(channel)) return Promise.reject(new Error('Unknown application channel'))
+  return ipcRenderer.invoke(channel, ...args)
+}
 
-const send = <K extends keyof IpcSendChannels>(channel: K, ...args: IpcSendChannels[K]): void =>
-  ipcRenderer.send(channel, ...args)
+const send = <K extends keyof IpcSendChannels>(channel: K, ...args: IpcSendChannels[K]): void => {
+  if (isApplicationChannel(channel)) ipcRenderer.send(channel, ...args)
+}
 
 // One synchronous handshake at startup so the renderer can read platform/env
 // without an `await` from inside Vue computed properties etc.
@@ -43,14 +53,19 @@ const ipcWrapper = {
   sendSync: <K extends keyof IpcSyncChannels>(
     channel: K,
     ...args: IpcSyncChannels[K]['args']
-  ): IpcSyncChannels[K]['ret'] => ipcRenderer.sendSync(channel, ...args),
+  ): IpcSyncChannels[K]['ret'] => {
+    if (channel !== 'mt::boot-info' && channel !== 'mt::paths::is-same-sync')
+      throw new Error('Unknown synchronous application channel')
+    return ipcRenderer.sendSync(channel, ...args)
+  },
   invoke,
   on: <K extends keyof IpcMainEventChannels>(
     channel: K,
     listener: RendererEventListener<K>
   ): (() => void) => {
-    const subscription = (event: IpcRendererEvent, ...args: unknown[]): void => {
-      listener(event, ...(args as IpcMainEventChannels[K]))
+    if (!isApplicationEvent(channel)) return () => {}
+    const subscription = (_event: IpcRendererEvent, ...args: unknown[]): void => {
+      listener(undefined, ...(args as IpcMainEventChannels[K]))
     }
     ipcRenderer.on(channel, subscription)
     return () => ipcRenderer.removeListener(channel, subscription)
@@ -59,14 +74,15 @@ const ipcWrapper = {
     channel: K,
     listener: RendererEventListener<K>
   ): (() => void) => {
-    const subscription = (event: IpcRendererEvent, ...args: unknown[]): void => {
-      listener(event, ...(args as IpcMainEventChannels[K]))
+    if (!isApplicationEvent(channel)) return () => {}
+    const subscription = (_event: IpcRendererEvent, ...args: unknown[]): void => {
+      listener(undefined, ...(args as IpcMainEventChannels[K]))
     }
     ipcRenderer.once(channel, subscription)
     return () => ipcRenderer.removeListener(channel, subscription)
   },
   removeAllListeners: (channel: keyof IpcMainEventChannels | string): void => {
-    ipcRenderer.removeAllListeners(channel as string)
+    if (isApplicationEvent(channel)) ipcRenderer.removeAllListeners(channel)
   }
 }
 
@@ -165,7 +181,6 @@ const isSamePathSync = (pathA: string, pathB: string, isNormalized: boolean = fa
 const fileUtilsAPI = {
   isFile: (p: string) => invoke('mt::fs::is-file', p),
   isDirectory: (p: string) => invoke('mt::fs::is-directory', p),
-  emptyDir: (p: string) => invoke('mt::fs::empty-dir', p),
   copy: (src: string, dest: string) => invoke('mt::fs::copy', src, dest),
   copyWithContentHash: (src: string, outputDir: string) =>
     invoke('mt::fs::copy-with-content-hash', src, outputDir),
@@ -246,8 +261,8 @@ const diagramAPI = {
 const electronAPI = {
   ipcRenderer: ipcWrapper,
   shell: shellAPI,
-  clipboard: clipboardAPI,
   fetchLinkHtml: (url: string) => invoke('mt::link::fetch-html', url),
+  clipboard: clipboardAPI,
   webFrame: webFrameAPI,
   webUtils: webUtilsAPI,
   process: {

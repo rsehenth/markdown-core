@@ -11,8 +11,10 @@ import { launchElectron } from './helpers'
 // being open + focused, and asserts results stream back to the renderer.
 
 const writeFixtureTree = (): string => {
-  const dir = path.join(os.tmpdir(), 'mt-rg-' + Math.random().toString(36).slice(2, 8))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-rg-'))
+  const dir = path.join(root, 'project')
   fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(path.join(root, 'outside'))
   fs.writeFileSync(path.join(dir, 'one.md'), '# Hello\n\nmagic-needle-XYZ in body.\n')
   fs.writeFileSync(path.join(dir, 'two.md'), '# Other\n\nnothing here.\n')
   fs.writeFileSync(path.join(dir, 'three.md'), '# Third\nanother magic-needle-XYZ.\n')
@@ -26,7 +28,7 @@ test.describe('Ripgrep IPC streaming', () => {
 
   test.beforeAll(async() => {
     fixtureDir = writeFixtureTree()
-    const launched = await launchElectron()
+    const launched = await launchElectron([fixtureDir])
     app = launched.app
     page = launched.page
   })
@@ -35,7 +37,7 @@ test.describe('Ripgrep IPC streaming', () => {
     if (app) await app.close().catch(() => {})
     if (fixtureDir) {
       try {
-        fs.rmSync(fixtureDir, { recursive: true, force: true })
+        fs.rmSync(path.dirname(fixtureDir), { recursive: true, force: true })
       } catch {
         // Best-effort cleanup: the fixture may already be gone.
       }
@@ -127,5 +129,15 @@ test.describe('Ripgrep IPC streaming', () => {
     }, fixtureDir as string)
 
     expect(files.length).toBeGreaterThanOrEqual(3)
+  })
+
+  test('rejects a directory outside the open project', async() => {
+    await expect(page.evaluate(directory => window.ripgrep.start({
+      searchId: 'outside-search-test',
+      mode: 'files',
+      directories: [directory],
+      pattern: '',
+      options: {}
+    }), path.join(path.dirname(fixtureDir as string), 'outside'))).rejects.toThrow('Search path outside document workspace')
   })
 })

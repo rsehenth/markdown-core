@@ -1,4 +1,5 @@
-import { MenuItem, ipcMain, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
+import { emitInternalChannel } from '../../utils/internalIpc'
+import { MenuItem, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import log from 'electron-log'
 import { isOsx } from '../../config'
 import { addToDictionary } from '../../spellchecker'
@@ -70,7 +71,7 @@ export default (
     spellingSubmenu.push({
       label: t('contextMenu.editDictionary'),
       click() {
-        ipcMain.emit('app-create-settings-window', 'editor')
+        emitInternalChannel('app-create-settings-window', 'editor')
       }
     })
   }

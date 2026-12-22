@@ -64,7 +64,6 @@ export interface IpcInvokeChannels extends StateIpcInvokeChannels {
   'mt::project-move-item': { args: [request: SidebarMoveRequest]; ret: SidebarMoveResult }
   'mt::fs::copy': { args: [src: string, dest: string]; ret: void }
   'mt::fs::copy-with-content-hash': { args: [src: string, outputDir: string]; ret: string }
-  'mt::fs::empty-dir': { args: [path: string]; ret: void }
   'mt::fs::ensure-dir': { args: [path: string]; ret: void }
   'mt::fs::is-directory': { args: [path: string]; ret: boolean }
   'mt::fs::is-executable': { args: [path: string]; ret: boolean }

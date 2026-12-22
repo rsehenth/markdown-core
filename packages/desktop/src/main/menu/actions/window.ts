@@ -1,4 +1,5 @@
-import { Menu, ipcMain, type BrowserWindow } from 'electron'
+import { emitInternalChannel } from '../../utils/internalIpc'
+import { Menu, type BrowserWindow } from 'electron'
 import { isOsx } from '../../config'
 import { COMMANDS } from '../../commands'
 import { zoomIn, zoomOut, resetZoom } from '../../windows/utils'
@@ -16,7 +17,7 @@ export const minimizeWindow = (win: BrowserWindow | null | undefined): void => {
 
 export const toggleAlwaysOnTop = (win: BrowserWindow | null | undefined): void => {
   if (win) {
-    ipcMain.emit('window-toggle-always-on-top', win)
+    emitInternalChannel('window-toggle-always-on-top', win)
   }
 }
 

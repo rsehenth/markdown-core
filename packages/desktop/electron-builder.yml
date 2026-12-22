@@ -70,6 +70,10 @@ electronLanguages: # Keep Chromium/AppKit locales for the UI languages Markdown 
   - zh_TW
 
 electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
   # Node's CLI parser inside Electron rejects `--debug` (DEP0062, exit 9) before
   # Markdown Core can read it (#5409). With this fuse off the packaged app ignores
   # Node's inspector flags, so `--debug` reaches Markdown Core.

@@ -4,11 +4,6 @@ const SERVER = /^https?:\/\/[^\s?#@]{1,512}$/
 const ENCODED = /^[A-Za-z0-9_-]{1,20000}$/
 const FORMATS: readonly PlantumlFormat[] = ['svg', 'png']
 
-// An empty preference means "unset", and muya renders against this instead —
-// keep the two in step or an export would be refused for a diagram that is on
-// screen.
-export const PLANTUML_DEFAULT_SERVER = 'https://www.plantuml.com/plantuml'
-
 const normalize = (server: string): string => server.trim().replace(/\/+$/, '')
 
 /**
@@ -25,11 +20,15 @@ export const buildPlantumlUrl = (
   format: PlantumlFormat,
   configured: string
 ): string | null => {
-  if (!FORMATS.includes(format)) return null
-  if (!SERVER.test(server) || !ENCODED.test(encoded)) return null
-
-  const allowed = normalize(configured) || PLANTUML_DEFAULT_SERVER
+  if (!FORMATS.includes(format) || typeof encoded !== 'string' || !ENCODED.test(encoded))
+    return null
+  if (typeof server !== 'string' || !SERVER.test(server)) return null
+  const allowed = normalize(configured)
   if (!SERVER.test(allowed) || normalize(server) !== allowed) return null
+  const endpoint = URL.parse(allowed)
+  if (!endpoint || endpoint.username || endpoint.password || allowed.includes('\\')) return null
+  if (endpoint.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname))
+    return null
 
   return `${allowed}/${format}/${encoded}`
 }

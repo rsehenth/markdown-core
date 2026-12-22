@@ -114,7 +114,6 @@ declare global {
   interface FileUtilsAPI {
     isFile(p: string): Promise<boolean>
     isDirectory(p: string): Promise<boolean>
-    emptyDir(p: string): Promise<void>
     copy(src: string, dest: string): Promise<void>
     copyWithContentHash(src: string, outputDir: string): Promise<string>
     ensureDir(p: string): Promise<void>

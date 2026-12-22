@@ -1,23 +1,28 @@
-import { BrowserWindow, dialog, ipcMain } from 'electron'
+import { handleRendererMessage } from './trusted'
+import { BrowserWindow, dialog } from 'electron'
 import log from 'electron-log'
 import type { SaveDialogRequest } from '@shared/types/ipc'
+import { allowImageSave } from './localAccess'
 
 export const registerDialogHandlers = (): void => {
-  ipcMain.handle('mt::dialog::show-save', async(event, request: SaveDialogRequest) => {
+  handleRendererMessage('mt::dialog::show-save', async(event, request: SaveDialogRequest) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win || !request || typeof request !== 'object') return null
+    const { title, defaultPath, filters } = request
+    if (
+      (title !== undefined && typeof title !== 'string') ||
+      (defaultPath !== undefined && typeof defaultPath !== 'string') ||
+      !Array.isArray(filters) || filters.length !== 1 ||
+      typeof filters[0]?.name !== 'string' || !Array.isArray(filters[0].extensions) ||
+      filters[0].extensions.length !== 1 || !['png', 'svg'].includes(filters[0].extensions[0])
+    ) return null
     try {
-      const options = {
-        title: request?.title,
-        defaultPath: request?.defaultPath,
-        filters: request?.filters
-      }
-      const win = BrowserWindow.fromWebContents(event.sender)
-      const result = win
-        ? await dialog.showSaveDialog(win, options)
-        : await dialog.showSaveDialog(options)
-
-      return result.canceled ? null : (result.filePath ?? null)
-    } catch (err) {
-      log.error('dialog.showSaveDialog failed:', err)
+      const result = await dialog.showSaveDialog(win, { title, defaultPath, filters })
+      if (result.canceled || !result.filePath ||
+          !result.filePath.toLowerCase().endsWith(`.${filters[0].extensions[0]}`)) return null
+      return await allowImageSave(event.sender, result.filePath) ? result.filePath : null
+    } catch {
+      log.error('Image save dialog failed')
       return null
     }
   })

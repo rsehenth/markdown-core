@@ -1,14 +1,27 @@
+import { handleRendererMessage } from './trusted'
 import fs from 'fs-extra'
 import { type Stats } from 'fs'
-import { ipcMain, type WebContents } from 'electron'
+import path from 'node:path'
+import { type WebContents } from 'electron'
 import {
   isFile as commonIsFile,
   isDirectory as commonIsDirectory,
   isExecutableFile
 } from 'common/filesystem'
+import { containsPath } from 'common/filesystem/paths'
 import type { SerializedStat } from '@shared/types/files'
 import type { SidebarMoveRequest, SidebarMoveResult } from '@shared/types/project'
 import { copyFileWithContentHash } from '../filesystem'
+import {
+  allowSelectedImage,
+  canonicalLocalPath,
+  claimImageSave,
+  isImagePath,
+  isLocalAbsolutePath,
+  resolveDocumentResource,
+  resolveImageOutput,
+  resolveWorkspacePath
+} from './localAccess'
 
 const serializeStat = (stats: Stats): SerializedStat => ({
   size: stats.size,
@@ -20,8 +33,12 @@ const serializeStat = (stats: Stats): SerializedStat => ({
   isSymbolicLink: stats.isSymbolicLink()
 })
 
-const toBuffer = (data: unknown): unknown => {
-  if (data == null) return data
+const requirePath = (input: unknown): string => {
+  if (!isLocalAbsolutePath(input)) throw new Error('Invalid local path')
+  return input
+}
+
+const toBuffer = (data: unknown): string | Buffer => {
   if (Buffer.isBuffer(data)) return data
   if (data instanceof Uint8Array) return Buffer.from(data)
   if (typeof data === 'string') return data
@@ -31,50 +48,106 @@ const toBuffer = (data: unknown): unknown => {
     (data as { type?: string }).type === 'Buffer' &&
     Array.isArray((data as { data?: unknown }).data)
   ) {
-    return Buffer.from((data as { data: number[] }).data)
+    const bytes = (data as { data: number[] }).data
+    if (bytes.every(byte => Number.isInteger(byte) && byte >= 0 && byte <= 255)) return Buffer.from(bytes)
   }
-  return data
+  throw new Error('Invalid file data')
+}
+
+const requireWorkspaceMutation = async(sender: WebContents, pathname: string): Promise<string> => {
+  const target = await resolveWorkspacePath(sender, pathname, true)
+  if (!target) throw new Error('Path is outside the writable document workspace')
+  return target
+}
+
+const requireImageOutput = async(sender: WebContents, pathname: string): Promise<string> => {
+  const target = await resolveImageOutput(sender, pathname)
+  if (!target) throw new Error('Path is outside the configured image folders')
+  return target
 }
 
 export interface FileOperations {
+  exportThemeDirectory: string
   move(sender: WebContents, src: string, dest: string, write: () => Promise<void>): Promise<void>
   moveInProject(sender: WebContents, request: SidebarMoveRequest): Promise<SidebarMoveResult>
 }
 export const registerFsHandlers = (operations?: FileOperations): void => {
-  ipcMain.handle('mt::project-move-item', (event, request: SidebarMoveRequest) => {
+  handleRendererMessage('mt::project-move-item', (event, request: SidebarMoveRequest) => {
     if (!operations) throw new Error('Project operations unavailable')
+    if (!request || typeof request.rootKey !== 'string' ||
+        !isLocalAbsolutePath(request.source) || !isLocalAbsolutePath(request.targetDirectory))
+      throw new Error('Invalid project move request')
     return operations.moveInProject(event.sender, request)
   })
-  ipcMain.handle('mt::fs::is-file', (_e, p: string) => commonIsFile(p))
-  ipcMain.handle('mt::fs::is-directory', (_e, p: string) => commonIsDirectory(p))
-  ipcMain.handle('mt::fs::empty-dir', (_e, p: string) => fs.emptyDir(p))
-  ipcMain.handle('mt::fs::copy', (_e, src: string, dest: string) => fs.copy(src, dest))
-  ipcMain.handle('mt::fs::copy-with-content-hash', (_e, src: string, outputDir: string) =>
-    copyFileWithContentHash(src, outputDir)
-  )
-  ipcMain.handle('mt::fs::ensure-dir', (_e, p: string) => fs.ensureDir(p))
+  handleRendererMessage('mt::fs::is-file', (_e, p: string) => isLocalAbsolutePath(p) && commonIsFile(p))
+  handleRendererMessage('mt::fs::is-directory', (_e, p: string) => isLocalAbsolutePath(p) && commonIsDirectory(p))
+  handleRendererMessage('mt::fs::copy', async({ sender }, src: string, dest: string) => {
+    await requireWorkspaceMutation(sender, src)
+    const target = await requireWorkspaceMutation(sender, dest)
+    await fs.copy(src, target, { overwrite: false, errorOnExist: true })
+  })
+  handleRendererMessage('mt::fs::copy-with-content-hash', async({ sender }, src: string, outputDir: string) => {
+    const source = await resolveDocumentResource(sender, src)
+    if (!source || !isImagePath(src) || !isImagePath(source) || !(await fs.stat(source)).isFile())
+      throw new Error('Image source is outside the authorized paths')
+    return copyFileWithContentHash(source, await requireImageOutput(sender, outputDir))
+  })
+  handleRendererMessage('mt::fs::ensure-dir', async({ sender }, p: string) =>
+    fs.ensureDir(await requireImageOutput(sender, p)))
 
-  ipcMain.handle('mt::fs::output-file', (_e, p: string, data: unknown) =>
-    fs.outputFile(p, toBuffer(data) as string | NodeJS.ArrayBufferView)
-  )
-  ipcMain.handle('mt::fs::move', (event, src: string, dest: string) => {
-    const move = () => fs.move(src, dest, { overwrite: false })
-    if (operations) return operations.move(event.sender, src, dest, move)
+  handleRendererMessage('mt::fs::output-file', async({ sender }, p: string, data: unknown) => {
+    if (data !== '') throw new Error('Only an empty file can be created here')
+    await fs.outputFile(await requireWorkspaceMutation(sender, p), '', { flag: 'wx' })
+  })
+  handleRendererMessage('mt::fs::move', async({ sender }, src: string, dest: string) => {
+    const move = async() => {
+      await requireWorkspaceMutation(sender, src)
+      const target = await requireWorkspaceMutation(sender, dest)
+      await fs.move(src, target, { overwrite: false })
+    }
+    await requireWorkspaceMutation(sender, src)
+    await requireWorkspaceMutation(sender, dest)
+    if (operations) return operations.move(sender, src, dest, move)
     return move()
   })
-  ipcMain.handle('mt::fs::stat', async(_e, p: string) => serializeStat(await fs.stat(p)))
+  handleRendererMessage('mt::fs::stat', async(_e, p: string) => serializeStat(await fs.stat(requirePath(p))))
 
-  ipcMain.handle('mt::fs::write-file', (_e, p: string, data: unknown) =>
-    fs.writeFile(p, toBuffer(data) as string | NodeJS.ArrayBufferView)
-  )
-  ipcMain.handle('mt::fs::read-file', async(_e, p: string, encoding?: BufferEncoding) => {
-    const buf = await fs.readFile(p, encoding)
-    return buf
+  handleRendererMessage('mt::fs::write-file', async({ sender }, p: string, data: unknown) => {
+    const image = toBuffer(data)
+    if (typeof image === 'string' || !image.length || image.length > 64 * 1024 * 1024)
+      throw new Error('Invalid image bytes')
+    const selected = await claimImageSave(sender, p)
+    if (!selected && (!isLocalAbsolutePath(p) || !/^[a-f0-9]{40}\./i.test(path.basename(p)) || !isImagePath(p)))
+      throw new Error('An image save location has not been authorized')
+    const target = selected ?? await requireImageOutput(sender, p)
+    if (!isImagePath(target)) throw new Error('Invalid image destination')
+    await fs.writeFile(target, image)
+    if (selected) await allowSelectedImage(sender, target)
   })
-  ipcMain.handle('mt::fs::path-exists', (_e, p: string) => fs.pathExists(p))
-  ipcMain.handle('mt::fs::unlink', (_e, p: string) => fs.unlink(p))
-  ipcMain.handle('mt::fs::readdir', (_e, p: string) => fs.readdir(p))
+  handleRendererMessage('mt::fs::read-file', async(_e, p: string, encoding?: BufferEncoding) => {
+    if (encoding !== undefined && (typeof encoding !== 'string' || !Buffer.isEncoding(encoding)))
+      throw new Error('Invalid file encoding')
+    const [root, target] = await Promise.all([
+      canonicalLocalPath(operations?.exportThemeDirectory),
+      canonicalLocalPath(p)
+    ])
+    if (!root || !target || !containsPath(root, target) ||
+        path.extname(target).toLowerCase() !== '.css')
+      throw new Error('Invalid export theme file')
+    return fs.readFile(target, encoding)
+  })
+  handleRendererMessage('mt::fs::path-exists', (_e, p: string) => isLocalAbsolutePath(p) && fs.pathExists(p))
+  handleRendererMessage('mt::fs::unlink', async(event, p: string) => {
+    await requireWorkspaceMutation(event.sender, p)
+    await fs.unlink(p)
+  })
+  handleRendererMessage('mt::fs::readdir', async(_e, p: string) => {
+    const root = await canonicalLocalPath(operations?.exportThemeDirectory)
+    const target = await canonicalLocalPath(p)
+    if (!root || root !== target) throw new Error('Invalid export theme directory')
+    return fs.readdir(root)
+  })
   // The same predicate the main process spawns by, or the preferences panel
   // green-ticks a cliScript that then fails with EACCES.
-  ipcMain.handle('mt::fs::is-executable', (_e, p: string) => isExecutableFile(p))
+  handleRendererMessage('mt::fs::is-executable', (_e, p: string) => isExecutableFile(p))
 }

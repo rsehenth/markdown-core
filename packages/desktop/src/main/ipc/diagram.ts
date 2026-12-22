@@ -1,4 +1,5 @@
-import { ipcMain, net } from 'electron'
+import { handleRendererMessage } from './trusted'
+import { net } from 'electron'
 import log from 'electron-log'
 import type { PlantumlFetchResult } from '@shared/types/ipc'
 import { buildPlantumlUrl, type PlantumlFormat } from './plantumlUrl'
@@ -12,8 +13,16 @@ export const setPlantumlServerSource = (source: () => string): void => {
   configuredServer = source
 }
 
+export const isConfiguredPlantumlImage = (url: string): boolean => {
+  const server = configuredServer?.()
+  if (!server) return false
+  const match = /^(.*)\/(svg|png)\/([A-Za-z0-9_-]+)$/.exec(url)
+  if (!match) return false
+  return buildPlantumlUrl(match[1], match[3], match[2] as PlantumlFormat, server) === url
+}
+
 export const registerDiagramHandlers = (): void => {
-  ipcMain.handle(
+  handleRendererMessage(
     'mt::diagram::fetch-plantuml',
     async(
       _e,
@@ -28,9 +37,9 @@ export const registerDiagramHandlers = (): void => {
 
       try {
         return await fetchPlantumlImage(url, net.fetch)
-      } catch (err) {
-        log.error('plantuml fetch failed:', err)
-        return { ok: false, error: String(err instanceof Error ? err.message : err) }
+      } catch {
+        log.warn('PlantUML image request failed')
+        return { ok: false, error: 'PlantUML image request failed' }
       }
     }
   )

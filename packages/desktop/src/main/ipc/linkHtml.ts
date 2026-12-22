@@ -1,4 +1,5 @@
-import { ipcMain, net } from 'electron'
+import { net } from 'electron'
+import { handleRendererMessage } from './trusted'
 
 const TIMEOUT_MS = 1500
 const MAX_BYTES = 1024 * 1024
@@ -12,14 +13,15 @@ export const fetchLinkHtml = async(url: string, fetchImpl: FetchLinkHtml): Promi
   } catch {
     return ''
   }
-  if (!['http:', 'https:'].includes(parsed.protocol)) return ''
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return ''
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
   try {
     const response = await fetchImpl(url, {
       signal: controller.signal,
-      credentials: 'omit'
+      credentials: 'omit',
+      redirect: 'error'
     })
     if (
       response.status !== 200 ||
@@ -52,6 +54,8 @@ export const fetchLinkHtml = async(url: string, fetchImpl: FetchLinkHtml): Promi
   }
 }
 
-export const registerLinkHtmlHandler = (): void => {
-  ipcMain.handle('mt::link::fetch-html', (_event, url: string) => fetchLinkHtml(url, net.fetch))
+export const registerLinkHtmlHandler = (allowed: () => boolean): void => {
+  handleRendererMessage('mt::link::fetch-html', (_event, url: string) =>
+    allowed() && typeof url === 'string' && url.length <= 2048 ? fetchLinkHtml(url, net.fetch) : ''
+  )
 }

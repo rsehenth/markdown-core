@@ -13,7 +13,7 @@ from the installed dependency tree described by `pnpm-lock.yaml`.
 1. @electron-toolkit/utils 4.0.0 (MIT)
 2. @element-plus/icons-vue 2.3.2 (MIT)
 3. @floating-ui/dom 1.8.0 (MIT)
-4. @intlify/core-base 11.4.16 (MIT)
+4. @intlify/core-base 11.4.22 (MIT)
 5. @jsr/std__path 1.1.6 (MIT*)
 6. @marktext/file-icons 1.1.0 (MIT)
 7. @vscode/ripgrep 1.18.0 (MIT)
@@ -24,7 +24,7 @@ from the installed dependency tree described by `pnpm-lock.yaml`.
 12. codemirror 5.65.21 (MIT)
 13. command-exists 1.2.9 (MIT)
 14. dom-autoscroller 2.3.4 (MIT)
-15. dompurify 3.4.17 ((MPL-2.0 OR Apache-2.0))
+15. dompurify 3.5.0 ((MPL-2.0 OR Apache-2.0))
 16. dragula 3.7.3 (MIT)
 17. electron-log 5.4.4 (MIT)
 18. electron-store 11.0.2 (MIT)
@@ -67,7 +67,7 @@ from the installed dependency tree described by `pnpm-lock.yaml`.
 55. vega 6.4.0 (BSD-3-Clause)
 56. vega-embed 7.3.0 (BSD-3-Clause)
 57. vega-lite 6.5.0 (BSD-3-Clause)
-58. vue-i18n 11.4.16 (MIT)
+58. vue-i18n 11.4.22 (MIT)
 59. vue-router 5.4.0 (MIT)
 60. webfontloader 1.6.28 (Apache-2.0)
 61. write-file-atomic 8.0.0 (ISC)
@@ -160,7 +160,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## @intlify/core-base 11.4.16
+## @intlify/core-base 11.4.22
 
 - License: MIT
 - Repository: https://github.com/intlify/vue-i18n
@@ -657,7 +657,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## dompurify 3.4.17
+## dompurify 3.5.0
 
 - License: (MPL-2.0 OR Apache-2.0)
 - Repository: https://github.com/cure53/DOMPurify
@@ -3079,7 +3079,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## vue-i18n 11.4.16
+## vue-i18n 11.4.22
 
 - License: MIT
 - Repository: https://github.com/intlify/vue-i18n

@@ -8,6 +8,8 @@ import { CommandManager, loadDefaultCommands } from '../commands'
 import type { AppEnvironment } from './env'
 import type AppPaths from './paths'
 import type EditorWindow from '../windows/editor'
+import { BrowserWindow } from 'electron'
+import { WindowType } from '../windows/base'
 import { SessionHost } from '../applicationState/sessionHost'
 
 class Accessor {
@@ -28,7 +30,8 @@ class Accessor {
     this.paths = appEnvironment.paths
 
     this.preferences = new Preference(this.paths)
-    this.dataCenter = new DataCenter(this.paths)
+    this.dataCenter = new DataCenter(this.paths, sender =>
+      this.windowManager?.get(BrowserWindow.fromWebContents(sender)?.id ?? null)?.type === WindowType.SETTINGS)
 
     this.commandManager = CommandManager
     this._loadCommands()

@@ -9,7 +9,7 @@ export default class Diagram {
     static parse(input: string, plantumlServer?: string) {
         const diagram = new Diagram();
         diagram._encode(input);
-        if (plantumlServer)
+        if (plantumlServer !== undefined)
             diagram.plantumlServer = plantumlServer;
 
         return diagram;
@@ -27,8 +27,11 @@ export default class Diagram {
         if (div === null || !div.tagName)
             throw new Error(`Invalid container: ${container}`);
 
-        const src = `${this.plantumlServer}/svg/${this.encodedInput}`;
-
-        div.innerHTML = `<img src="${src}" >`;
+        if (!/^https?:\/\//i.test(this.plantumlServer))
+            throw new Error('PlantUML endpoint unavailable');
+        const image = document.createElement('img');
+        image.referrerPolicy = 'no-referrer';
+        image.src = `${this.plantumlServer.replace(/\/+$/, '')}/svg/${this.encodedInput}`;
+        div.appendChild(image);
     }
 }

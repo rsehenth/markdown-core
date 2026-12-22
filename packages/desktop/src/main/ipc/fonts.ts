@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { handleRendererMessage } from './trusted'
 import log from 'electron-log'
 
 interface FontListShape {
@@ -7,7 +7,7 @@ interface FontListShape {
 }
 
 export const registerFontsHandlers = (): void => {
-  ipcMain.handle('mt::fonts::list', async() => {
+  handleRendererMessage('mt::fonts::list', async() => {
     try {
       const fontList = (await import('font-list')) as FontListShape
       const getFonts = fontList.getFonts || fontList.default?.getFonts

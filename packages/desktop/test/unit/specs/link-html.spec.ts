@@ -3,19 +3,28 @@ import { fetchLinkHtml, registerLinkHtmlHandler } from 'main_renderer/ipc/linkHt
 
 const { handle, fetchImpl } = vi.hoisted(() => ({ handle: vi.fn(), fetchImpl: vi.fn() }))
 vi.mock('electron', () => ({ ipcMain: { handle }, net: { fetch: fetchImpl } }))
+vi.mock('main_renderer/ipc/trusted', () => ({ handleRendererMessage: handle }))
 
 const htmlResponse = (body: string, init: ResponseInit = {}) =>
   new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8' }, ...init })
 
 describe('link HTML transport', () => {
   it('returns HTML through a registered IPC handler without sending session cookies', async() => {
-    registerLinkHtmlHandler()
+    registerLinkHtmlHandler(() => true)
     const handler = handle.mock.calls.find(([channel]) => channel === 'mt::link::fetch-html')?.[1]
     fetchImpl.mockResolvedValueOnce(htmlResponse('<title>Example &amp; title</title>'))
     expect(await handler({}, 'https://example.com')).toBe('<title>Example &amp; title</title>')
     expect(fetchImpl).toHaveBeenCalledWith('https://example.com', {
-      signal: expect.any(AbortSignal), credentials: 'omit'
+      signal: expect.any(AbortSignal), credentials: 'omit', redirect: 'error'
     })
+  })
+
+  it('does not send a request until online resources are authorized', async() => {
+    const before = fetchImpl.mock.calls.length
+    registerLinkHtmlHandler(() => false)
+    const handler = handle.mock.lastCall?.[1]
+    expect(await handler({}, 'https://example.test')).toBe('')
+    expect(fetchImpl).toHaveBeenCalledTimes(before)
   })
 
   it.each(['file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,test', 'invalid'])('rejects %s', async(url) => {

@@ -1,5 +1,6 @@
+import { emitInternalChannel } from '../utils/internalIpc'
 import path from 'path'
-import { BrowserWindow, dialog, ipcMain } from 'electron'
+import { BrowserWindow, dialog } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import log from 'electron-log'
 import { isChildOfDirectory } from 'common/filesystem/paths'
@@ -31,6 +32,13 @@ class EditorWindow extends BaseWindow {
   public readonly sessionStateId: string
   public sessionReady: Promise<void> = Promise.resolve()
 
+  get documentResourceRoots(): readonly string[] {
+    return [
+      ...this._openedFiles.map(pathname => path.dirname(pathname)),
+      ...this.projectRoots.roots.map(root => root.pathname)
+    ]
+  }
+
   constructor(accessor: Accessor, private _preparedSession?: PreparedSessionWindow) {
     super(accessor)
     this.type = WindowType.EDITOR
@@ -40,13 +48,13 @@ class EditorWindow extends BaseWindow {
       publish: snapshot => this.browserWindow?.webContents.send('mt::project-roots-changed', snapshot),
       watch: root => {
         const { key, watchToken } = root
-        ipcMain.emit('watcher-watch-directory', this.browserWindow, root.pathname, {
+        emitInternalChannel('watcher-watch-directory', this.browserWindow, root.pathname, {
           rootKey: key,
           watchToken,
           onStatus: (status: 'ready' | 'unavailable', error?: string) => this.projectRoots.setStatus(key, watchToken, status, error)
         })
       },
-      unwatch: root => ipcMain.emit('watcher-unwatch-directory', this.browserWindow, root.pathname),
+      unwatch: root => emitInternalChannel('watcher-unwatch-directory', this.browserWindow, root.pathname),
       remember: pathname => {
         this._accessor.menu.addRecentlyUsedDocument(pathname)
       }
@@ -275,7 +283,7 @@ class EditorWindow extends BaseWindow {
   addToOpenedFiles(filePath: string): void {
     const { _openedFiles, browserWindow } = this
     if (!_openedFiles.includes(filePath)) _openedFiles.push(filePath)
-    ipcMain.emit('watcher-watch-file', browserWindow, filePath)
+    emitInternalChannel('watcher-watch-file', browserWindow, filePath)
   }
 
   changeOpenedFilePath(pathname: string, oldPathname: string): void {
@@ -286,8 +294,8 @@ class EditorWindow extends BaseWindow {
     } else {
       _openedFiles[index] = pathname
     }
-    ipcMain.emit('watcher-unwatch-file', browserWindow, oldPathname)
-    ipcMain.emit('watcher-watch-file', browserWindow, pathname)
+    emitInternalChannel('watcher-unwatch-file', browserWindow, oldPathname)
+    emitInternalChannel('watcher-watch-file', browserWindow, pathname)
   }
 
   removeFromOpenedFiles(pathname: string): void {
@@ -296,7 +304,7 @@ class EditorWindow extends BaseWindow {
     if (index !== -1) {
       _openedFiles.splice(index, 1)
     }
-    ipcMain.emit('watcher-unwatch-file', browserWindow, pathname)
+    emitInternalChannel('watcher-unwatch-file', browserWindow, pathname)
   }
 
   getCandidateScores(fileList: string[]): CandidateScore[] {

@@ -1,4 +1,5 @@
-import { ipcMain, type BrowserWindow, type Menu } from 'electron'
+import { emitInternalChannel } from '../../utils/internalIpc'
+import { type BrowserWindow, type Menu } from 'electron'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
 import { requireMenuItem } from '../lookup'
@@ -28,7 +29,7 @@ export const debugToggleDevTools = (win: Win): void => {
 
 export const debugReloadWindow = (win: Win): void => {
   if (win && global.MARKTEXT_DEBUG) {
-    ipcMain.emit('window-reload-by-id', win.id)
+    emitInternalChannel('window-reload-by-id', win.id)
   }
 }
 

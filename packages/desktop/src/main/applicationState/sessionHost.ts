@@ -1,4 +1,6 @@
-import { app, BrowserWindow, dialog, ipcMain, screen, type WebContents } from 'electron'
+import { emitInternalChannel } from '../utils/internalIpc'
+import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
+import { app, BrowserWindow, dialog, screen, type WebContents } from 'electron'
 import { readFile, stat, rename, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import log from 'electron-log'
@@ -1033,7 +1035,7 @@ export class SessionHost {
           editor?.changeOpenedFilePath(saved.resource.location.path, previousPath)
         else editor?.addToOpenedFiles(saved.resource.location.path)
         this._accessor.menu.addRecentlyUsedDocument(saved.resource.location.path)
-        ipcMain.emit('window-file-saved', this._native(windowId).id, saved.resource.location.path)
+        emitInternalChannel('window-file-saved', this._native(windowId).id, saved.resource.location.path)
       }
       const response: Extract<ManagedSaveResult, { status: 'saved' }> = {
         status: 'saved',
@@ -1347,7 +1349,7 @@ export class SessionHost {
       if (!editor) throw new Error('Unrecognized editor window')
       return editor
     }
-    ipcMain.on('mt::window-initialized', (event) => {
+    onRendererMessage('mt::window-initialized', (event) => {
       const editor = this._findEditor(event.sender)
       if (editor?.sessionStateId) {
         this._readyRenderers.add(editor.sessionStateId)
@@ -1362,7 +1364,7 @@ export class SessionHost {
         }
       }
     })
-    ipcMain.handle('mt::state::get-window-initialization', (event) => {
+    handleRendererMessage('mt::state::get-window-initialization', (event) => {
       const editor = editorFor(event.sender)
       if (this.isRendererInitialized(editor.sessionStateId)) {
         // A replacement renderer needs the initial directory scan, not only future changes.
@@ -1370,21 +1372,21 @@ export class SessionHost {
       }
       return this._initialization(editor)
     })
-    ipcMain.handle('mt::preferences::get', () => this._accessor.preferences.getAll())
-    ipcMain.handle('mt::preferences::update', (_event, patch) => {
+    handleRendererMessage('mt::preferences::get', () => this._accessor.preferences.getAll())
+    handleRendererMessage('mt::preferences::update', (_event, patch) => {
       const result = this._accessor.preferences.update(patch)
       if (result.status === 'persisted')
         for (const window of BrowserWindow.getAllWindows())
           window.webContents.send('mt::preferences::changed', result.preferences)
       return result
     })
-    ipcMain.handle('mt::preferences::choose-directory', async(event) => {
+    handleRendererMessage('mt::preferences::choose-directory', async(event) => {
       const window = BrowserWindow.fromWebContents(event.sender)
       if (!window) return null
       const result = await dialog.showOpenDialog(window, { properties: ['openDirectory'] })
       return result.canceled ? null : (result.filePaths[0] ?? null)
     })
-    ipcMain.handle(
+    handleRendererMessage(
       'mt::state::register-untitled',
       async(
         event,
@@ -1408,7 +1410,7 @@ export class SessionHost {
         return { status: 'registered', document }
       }
     )
-    ipcMain.handle(
+    handleRendererMessage(
       'mt::state::checkpoint',
       async(event, request: WindowCheckpointRequest): Promise<PersistResult> => {
         const editor = editorFor(event.sender)
@@ -1436,7 +1438,7 @@ export class SessionHost {
         return result
       }
     )
-    ipcMain.handle(
+    handleRendererMessage(
       'mt::state::save-document',
       async(event, token: string, id: string, saveAs: boolean) => {
         const editor = editorFor(event.sender)
@@ -1444,7 +1446,7 @@ export class SessionHost {
         return this.saveDocument(editor.sessionStateId!, id, saveAs)
       }
     )
-    ipcMain.handle('mt::state::close-documents', (event, token: string, ids: string[]) => {
+    handleRendererMessage('mt::state::close-documents', (event, token: string, ids: string[]) => {
       const editor = editorFor(event.sender)
       if (
         !this._contextMatches(editor.sessionStateId!, token) ||

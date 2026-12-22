@@ -102,32 +102,51 @@ Measured before and after on the same machine, documents and harness; see `docs/
 - Diagnosed the intermittent E2E failure when closing a modified document in reading mode: a race in the test, not a defect in the application. The old test could also pass without exercising Cancel.
 - The corrected test verifies that Cancel keeps the document and its edits, Save writes before closing, and Discard requires its own confirmation. See `docs/tasks/ETAPA-06B.md`.
 
-### Stage 07 — Security, Privacy and Offline Hardening
+### Stage 07 — Security, Privacy and Offline Hardening (complete, technically approved by the owner)
 
-Tracked from the Stage 00 audit for dedicated treatment:
+- Default-deny Electron permissions and renderer network access. External resources use explicit preferences or user actions.
+- Validate application IPC senders, scope document resources, and allowlist the OS shell operations exposed by the editor.
+- Audit untrusted content, on-disk data, clipboard handling, dependencies and repository supply-chain controls.
+- See [Stage 07](docs/tasks/ETAPA-07.md) for the original validation and Stage 07B for the final release-security assessment.
 
-- IPC hardening: enforce URL scheme allowlists in `mt::shell::open-external` and safe path validation in `mt::shell::open-path`.
-- Electron permissions: configure `session.setPermissionRequestHandler` and review default permission behavior.
-- CSP review: tighten `img-src`, inline style usage and other policies while preserving Markdown rendering/themes.
-- Development vs. production security: keep `webSecurity` enabled outside the minimal dev exception and document it.
-- Remote services: make PlantUML local/offline by default and review uploaders and other network-capable integrations.
-- Update channel: design a Markdown Core-owned update mechanism; never contact MarkText update servers.
-- Sanitization boundaries: keep DOMPurify protections for preview and HTML export when adding features.
-- Offline verification.
+### Stage 07B — Security Release Gate (complete, technically approved by the owner)
 
-### Stage 08 — Final Validation, Localization and Packaging
+- Completed dependency and Electron security triage, privileged IPC and supply-chain review, and Windows dirty-draft line-ending validation.
+- Block the stable release while any reachable critical or high-severity vulnerability in the distributed application or release build remains unmitigated.
+- The owner approved progression to Stage 08A. Apply the mandatory testing, performance, architecture, English documentation and clipboard protection policies in `AGENTS.md` throughout.
+- See the [Stage 07B release-security assessment](docs/tasks/ETAPA-07B.md). Stable Windows distribution remains gated on the packaged-app, update and signing checks in Stage 08C.
 
-- Official PT-BR and EN-US languages (including Muya UI); `en` and generic `pt` exist today.
-- Windows 10/11 x64 installer and portable distribution.
-- Reduce application/package size (Electron packaging, asar contents, unused assets/locales).
+### Stage 08A — Settings Experience and File Associations
+
+- Redesign settings for usability, organization, accessibility and responsiveness. Preserve existing preferences and localization.
+- Add a dedicated file-association section in settings and optional per-extension selection in the NSIS installer. Both surfaces offer individual selection, Select All and Deselect All.
+- Make `.md` the primary extension. Preselect it in the installer and let the user deselect it.
+- Leave `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.txt`, `.text`, `.log`, `.ini`, `.cfg` and `.conf` optional and unselected by default. Reflect the user's saved choices in app settings. Evaluate other text extensions only when opening, editing and saving are supported.
+- Treat `.txt`, `.text` and `.log` as plain text and `.ini`, `.cfg` and `.conf` as configuration text, with syntax highlighting where applicable. Preserve original content, encoding, BOM and line endings where supported. Save files in their original format unless the user explicitly requests conversion.
+- Use supported Windows mechanisms to register Markdown Core and its file associations. Provide access to Windows Default Apps and respect the user's choice and protected default-app controls.
+- Verify activation with filenames containing spaces and Unicode. Confirm uninstallation removes only Markdown Core's registrations. Test in isolation and require explicit authorization before changing associations on the owner's machine.
+
+### Stage 08B — Secure Automatic Updates and Release Signing
+
+- Use published GitHub Releases tied to version tags in `rsehenth/markdown-core`. Reuse `electron-updater` where appropriate. Review WinCore Manager's update and signing architecture as a reference and ask the owner for the source location if it is unavailable. Assess the reference before adopting code. Use independent signing keys for Markdown Core.
+- Offer manual checks and configurable automatic checks. Require explicit authorization for background network access to preserve offline-first behavior. Keep prerelease channels disabled by default.
+- Show the installed and available versions, release notes, download progress and errors.
+- Validate release metadata, platform, architecture, version and artifact integrity. Establish trusted signing and verification and reject tampered artifacts, invalid signatures and unauthorized downgrades. Evaluate Windows Authenticode independently of signed update metadata.
+- Keep private signing keys, GitHub tokens and credentials out of the application and repository. Resolve unsaved document changes before any update-triggered restart.
+- Validate installed and portable update strategies separately. Use test fixtures and isolated environments without publishing real releases.
+
+### Stage 08C — Final Validation, Localization and Packaging
+
+- Complete the PT-BR and EN-US localization review, including Muya UI. The current baseline provides `en` and generic `pt`.
+- Validate the Windows 10/11 x64 NSIS installer with optional file associations and the portable distribution. Test installation, upgrade and uninstallation in isolated environments.
+- Reduce application and package size, including Electron packaging, ASAR contents and unused assets or locales.
 - Final validation, including the items under "Required before the first stable release".
-- Validate closing with unsaved changes in the packaged application, not covered by Stage 06B (see `docs/tasks/ETAPA-06B.md`):
-  - The native confirmation dialog: Save, Don't save, Cancel, Escape and the dialog close button.
-  - Closing the whole window and quitting, with one and with several modified documents.
+- Verify packaged Electron fuses, document recovery, file associations, offline behavior, secure updates, signature and integrity checks, and the production dependency inventory from the final artifacts.
+- Validate native close confirmation with unsaved changes in the packaged application. See [Stage 06B](docs/tasks/ETAPA-06B.md). Cover Save, Don't Save, Cancel, Escape and the dialog close button. Test closing a window and quitting with one or several modified documents.
 
 ### Stage 09 — Official Release
 
-- Release and update infrastructure owned by Markdown Core (manual, explicit publishing only).
+- Publish approved Markdown Core 1.0.0 artifacts and signed update metadata to GitHub Releases manually, after explicit owner approval. Markdown Core owns the release and update infrastructure.
 
 ## Required before the first stable release
 
@@ -148,5 +167,5 @@ Tracked from the Stage 00 audit for dedicated treatment:
 | Error/warning/success/log visuals | Done in Stage 05 for reading mode (see `docs/tasks/ETAPA-05.md`); GitHub Alerts remain opt-in                |
 | Export HTML / PDF                 | Already available (styled HTML, PDF, Pandoc conversions)                                                     |
 | PT-BR / EN-US                     | English and generic Portuguese (`pt`) exist; no dedicated `pt-BR` locale yet                                 |
-| Offline operation                 | Local editing is offline; PlantUML defaults to a remote server and uploaders need review                     |
+| Offline operation                 | Core editing works offline. Stage 07 requires opt-in for remote images and PlantUML.                           |
 | Windows x64 distribution          | NSIS + zip targets exist; portable data folder convention exists; installer identity must stay fork-specific |

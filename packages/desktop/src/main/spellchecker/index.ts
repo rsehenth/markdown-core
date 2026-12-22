@@ -1,4 +1,5 @@
-import { BrowserWindow, ipcMain } from 'electron'
+import { handleRendererMessage } from '../ipc/trusted'
+import { BrowserWindow } from 'electron'
 import log from 'electron-log'
 import { isOsx } from '../config'
 
@@ -41,23 +42,23 @@ export const getAvailableDictionaries = (win: BrowserWindow): string[] => {
 }
 
 const registerSpellcheckerHandlers = (): void => {
-  ipcMain.handle('mt::spellchecker-remove-word', async(e, word: string) => {
+  handleRendererMessage('mt::spellchecker-remove-word', async(e, word: string) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win) return false
     return removeFromDictionary(win, word)
   })
-  ipcMain.handle('mt::spellchecker-switch-language', async(e, lang: string) => {
+  handleRendererMessage('mt::spellchecker-switch-language', async(e, lang: string) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (win) switchLanguage(win, lang)
     return null
   })
-  ipcMain.handle('mt::spellchecker-get-available-dictionaries', async(e) => {
+  handleRendererMessage('mt::spellchecker-get-available-dictionaries', async(e) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win) return []
     return getAvailableDictionaries(win)
   })
   // We have to set a language or call `switchLanguage` on Linux and Windows.
-  ipcMain.handle('mt::spellchecker-set-enabled', async(e, enabled: boolean) => {
+  handleRendererMessage('mt::spellchecker-set-enabled', async(e, enabled: boolean) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win) return false
     if (!setSpellCheckerEnabled(win, enabled)) {
@@ -66,7 +67,7 @@ const registerSpellcheckerHandlers = (): void => {
     }
     return true
   })
-  ipcMain.handle('mt::spellchecker-get-custom-dictionary-words', async(e) => {
+  handleRendererMessage('mt::spellchecker-get-custom-dictionary-words', async(e) => {
     const win = BrowserWindow.fromWebContents(e.sender)
     if (!win) return []
     return getCustomDictionaryWords(win)

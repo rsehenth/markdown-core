@@ -665,6 +665,12 @@
         "mermaidDarkTheme": {
           "title": "Markdown Core 使用深色主題時的 Mermaid 主題"
         },
+        "remoteImagesEnabled": {
+          "title": "載入遠端圖片和貼上連結的標題 (HTTPS)"
+        },
+        "plantumlOnlineEnabled": {
+          "title": "將 PlantUML 圖表原始碼傳送至設定的伺服器"
+        },
         "plantumlServer": {
           "title": "PlantUML 伺服器 URL"
         }
@@ -948,11 +954,7 @@
     "exportWarningMore": "…另有 {count} 條",
     "replace": "取代",
     "save": "儲存",
-    "saveChanges": "儲存變更",
-    "unsafeFileTitle": "潛在不安全的檔案",
-    "unsafeFileMessage": "此連結將開啟一個可執行程式碼的檔案",
-    "unsafeFileDetail": "「{name}」是可執行檔或指令碼檔案。開啟它可能會在你的電腦上執行程式。請僅在信任此文件時繼續。",
-    "openAnyway": "仍要開啟"
+    "saveChanges": "儲存變更"
   },
   "error": {
     "configSchemaViolation": "設定結構違規",

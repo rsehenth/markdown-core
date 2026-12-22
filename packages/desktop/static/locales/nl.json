@@ -665,6 +665,12 @@
         "mermaidDarkTheme": {
           "title": "Mermaid-thema voor donkere Markdown Core-thema's"
         },
+        "remoteImagesEnabled": {
+          "title": "Externe afbeeldingen en titels van geplakte links laden (HTTPS)"
+        },
+        "plantumlOnlineEnabled": {
+          "title": "Broncode van PlantUML-diagrammen naar de ingestelde server verzenden"
+        },
         "plantumlServer": {
           "title": "PlantUML server"
         }
@@ -948,11 +954,7 @@
     "exportWarningMore": "…en nog {count}",
     "replace": "Vervangen",
     "save": "Opslaan",
-    "saveChanges": "Wijzigingen opslaan",
-    "unsafeFileTitle": "Mogelijk onveilig bestand",
-    "unsafeFileMessage": "Deze link opent een bestand dat code kan uitvoeren",
-    "unsafeFileDetail": "\"{name}\" is een uitvoerbaar bestand of script. Het openen kan programma's op je computer uitvoeren. Ga alleen door als je dit document vertrouwt.",
-    "openAnyway": "Toch openen"
+    "saveChanges": "Wijzigingen opslaan"
   },
   "error": {
     "configSchemaViolation": "Configuratieschemaovertreding",

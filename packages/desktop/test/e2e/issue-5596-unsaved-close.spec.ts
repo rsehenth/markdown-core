@@ -68,14 +68,21 @@ const closeWindow = async(app: ElectronApplication): Promise<void> => {
   await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].close() })
 }
 
-const setup = async(draft: boolean) => {
+const setup = async(draft: boolean, existingEol = '\n') => {
   const directory = mkdtempSync(join(tmpdir(), 'marktext-5596-'))
   directories.push(directory)
   const filePath = join(directory, 'existing.md')
   const savePath = draft ? join(directory, 'saved-draft.md') : filePath
-  writeFileSync(filePath, original)
+  writeFileSync(filePath, original.replace(/\n/g, existingEol))
   const { app, page } = await launchElectron(draft ? [] : [filePath], { windowLayout: { showTabBar: true },
-    preferences: { language: 'en', autoSave: false, startUpAction: 'restoreAll', defaultOpenMode: 'edit',}
+    preferences: {
+      language: 'en',
+      autoSave: false,
+      startUpAction: 'restoreAll',
+      defaultOpenMode: 'edit',
+      endOfLine: 'default',
+      autoNormalizeLineEndings: false
+    }
   })
   apps.push(app)
   await waitForEditor(page)
@@ -83,6 +90,7 @@ const setup = async(draft: boolean) => {
   await typeIntoEditor(page, changed)
   await expect(page.locator('.tabs-container > li.unsaved')).toHaveCount(1)
   const expectedMarkdown = (await readTabs(page))[0].markdown
+  expect(expectedMarkdown).toContain(changed)
   return { app, page, filePath, savePath, profile, expectedMarkdown }
 }
 
@@ -138,7 +146,8 @@ for (const draft of [false, true]) {
       await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
 
       if (response === 0) {
-        expect(readFileSync(savePath, 'utf8')).toBe(expectedMarkdown)
+        const diskEol = draft && process.platform === 'win32' ? '\r\n' : '\n'
+        expect(readFileSync(savePath, 'utf8')).toBe(expectedMarkdown.replace(/\n/g, diskEol))
         const restored = await restart(profile)
         await expect.poll(() => readTabs(restored.page)).toContainEqual(
           expect.objectContaining({ pathname: savePath, markdown: expectedMarkdown, isSaved: true })
@@ -153,6 +162,22 @@ for (const draft of [false, true]) {
     })
   }
 }
+
+test('save on close preserves the existing CRLF file and restores its saved document', async() => {
+  const { app, page, filePath, profile, expectedMarkdown } = await setup(false, '\r\n')
+  await mockDialogs(app, 0, filePath)
+
+  const closed = page.waitForEvent('close')
+  await closeWindow(app)
+  await closed
+  expect(readFileSync(filePath, 'utf8')).toBe(expectedMarkdown.replace(/\n/g, '\r\n'))
+  await app.evaluate(({ app }) => app.exit(0)).catch(() => {})
+
+  const restored = await restart(profile)
+  await expect.poll(() => readTabs(restored.page)).toContainEqual(
+    expect.objectContaining({ pathname: filePath, markdown: expectedMarkdown, isSaved: true })
+  )
+})
 
 test('canceling Save As keeps an untitled draft open', async() => {
   const { app, page, savePath, expectedMarkdown } = await setup(true)

@@ -1,9 +1,10 @@
+import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
 import path from 'path'
 import fsPromises from 'fs/promises'
 import { exec } from 'child_process'
 import dayjs from 'dayjs'
 import log from 'electron-log'
-import { app, BrowserWindow, clipboard, nativeTheme, ipcMain } from 'electron'
+import { app, BrowserWindow, clipboard, nativeTheme } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import { isChildOfDirectory } from 'common/filesystem/paths'
 import type { UserPreferencesPatch } from '@shared/types/preferences'
@@ -17,7 +18,7 @@ import { selectTheme } from '../menu/actions/theme'
 import { dockMenu } from '../menu/templates'
 import registerSpellcheckerListeners from '../spellchecker'
 import { watchers } from '../utils/imagePathAutoComplement'
-import { onInternalChannel } from '../utils/internalIpc'
+import { emitInternalChannel, onInternalChannel } from '../utils/internalIpc'
 import { WindowType } from '../windows/base'
 import { resolveExistingPath } from '../windows/projectRoots'
 import EditorWindow, { type FileOpenOptions } from '../windows/editor'
@@ -25,6 +26,8 @@ import SettingWindow from '../windows/setting'
 import { setLanguage } from '../i18n'
 import { matchSupportedLanguage } from 'common/i18n'
 import { getNativeThemeSource, isDarkApplicationTheme } from './nativeTheme'
+import { configureRendererSession } from './rendererSession'
+import { isLocalAbsolutePath, resolveDocumentResource } from '../ipc/localAccess'
 import type Accessor from './accessor'
 import type WindowManager from './windowManager'
 import type { PreparedSessionWindow } from '@shared/types/applicationState'
@@ -136,7 +139,10 @@ class App {
       contents.on('will-attach-webview', (event) => {
         event.preventDefault()
       })
-      contents.on('will-navigate', (event) => {
+      contents.on('will-frame-navigate', (event) => {
+        event.preventDefault()
+      })
+      contents.on('will-redirect', (event) => {
         event.preventDefault()
       })
       contents.setWindowOpenHandler(() => {
@@ -182,6 +188,7 @@ class App {
   }
 
   ready = (): void => {
+    configureRendererSession(() => this._accessor.preferences.getItem<boolean>('remoteImagesEnabled') === true)
     const { _args: args, _openFilesCache } = this
     const { preferences } = this._accessor
 
@@ -544,14 +551,12 @@ class App {
     registerKeyboardListeners()
     registerSpellcheckerListeners()
 
-    ipcMain.on('mt::get-current-language', (event) => {
+    onRendererMessage('mt::get-current-language', (event) => {
       const { language } = this._accessor.preferences.getAll()
       event.reply('mt::current-language', language || 'en')
     })
 
-    ipcMain.on('app-create-editor-window', () => {
-      this._createEditorWindow()
-    })
+    onInternalChannel('app-create-editor-window', () => this._createEditorWindow())
 
     onInternalChannel('screen-capture', async(win: BrowserWindow) => {
       if (isOsx) {
@@ -653,11 +658,15 @@ class App {
       }
     )
 
-    ipcMain.on('mt::app-try-quit', () => {
+    onRendererMessage('mt::app-try-quit', () => {
       app.quit()
     })
 
-    ipcMain.on('mt::open-file-by-window-id', (_e, windowId: number, filePath: string) => {
+    onRendererMessage('mt::open-file-by-window-id', async(e, windowId: number, filePath: string) => {
+      if (BrowserWindow.fromWebContents(e.sender)?.id !== windowId || !isLocalAbsolutePath(filePath))
+        return
+      if (!this._accessor.menu.getRecentDocuments().some(item => item.pathname === filePath) &&
+          !await resolveDocumentResource(e.sender, filePath)) return
       const resolvedPath = normalizeAndResolvePath(filePath)
       const openFilesInNewWindow = this._accessor.preferences.getItem<boolean>('openFilesInNewWindow')
       if (openFilesInNewWindow) {
@@ -670,39 +679,45 @@ class App {
       }
     })
 
-    ipcMain.on('mt::open-directory-by-window-id', (_e, windowId: number, dirPath: string) => {
-      ipcMain.emit('app-open-directory-by-id', windowId, dirPath)
+    onRendererMessage('mt::open-directory-by-window-id', (e, windowId: number, dirPath: string) => {
+      if (BrowserWindow.fromWebContents(e.sender)?.id !== windowId || !isLocalAbsolutePath(dirPath))
+        return
+      if (!this._accessor.menu.getRecentDocuments().some(item => item.pathname === dirPath)) return
+      emitInternalChannel('app-open-directory-by-id', windowId, dirPath)
     })
 
-    ipcMain.on('mt::open-setting-window', () => {
+    onRendererMessage('mt::open-setting-window', () => {
       this._openSettingsWindow()
     })
 
-    ipcMain.on('mt::make-screenshot', (e) => {
+    onRendererMessage('mt::make-screenshot', (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
-      ipcMain.emit('screen-capture', win)
+      emitInternalChannel('screen-capture', win)
     })
 
-    ipcMain.on('mt::request-keybindings', (e) => {
+    onRendererMessage('mt::request-keybindings', (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return
       const { keybindings } = this._accessor
       win.webContents.send('mt::keybindings-response', Object.fromEntries(keybindings.keys))
     })
 
-    ipcMain.on('mt::open-keybindings-config', () => {
+    onRendererMessage('mt::open-keybindings-config', () => {
       const { keybindings } = this._accessor
       keybindings.openConfigInFileManager()
     })
 
-    ipcMain.handle('mt::keybinding-get-pref-keybindings', () => {
+    handleRendererMessage('mt::keybinding-get-pref-keybindings', () => {
       const { keybindings } = this._accessor
       const defaultKeybindings = keybindings.getDefaultKeybindings()
       const userKeybindings = keybindings.getUserKeybindings()
       return { defaultKeybindings, userKeybindings }
     })
 
-    ipcMain.handle('mt::keybinding-save-user-keybindings', async(_event, userKeybindings) => {
+    handleRendererMessage('mt::keybinding-save-user-keybindings', async(_event, userKeybindings: [string, string][]) => {
+      if (!Array.isArray(userKeybindings) || userKeybindings.some(entry =>
+        !Array.isArray(entry) || entry.length !== 2 || entry.some(value => typeof value !== 'string')
+      )) return false
       const { keybindings, menu } = this._accessor
       const editorWindows = this._windowManager
         .getWindowsByType(WindowType.EDITOR)
@@ -719,8 +734,9 @@ class App {
       return saved
     })
 
-    ipcMain.handle('mt::fs-trash-item', async(event, fullPath: string) => {
+    handleRendererMessage('mt::fs-trash-item', async(event, fullPath: string) => {
       const win = BrowserWindow.fromWebContents(event.sender)
+      if (!win || !await resolveDocumentResource(event.sender, fullPath)) return false
       return confirmAndTrashItem(win, fullPath)
     })
   }

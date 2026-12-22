@@ -13,12 +13,16 @@ import { registerDiagramHandlers } from './diagram'
 import { registerLinkHtmlHandler } from './linkHtml'
 import { registerImageClipboardHandlers } from './clipboardImage'
 
-export const registerSandboxIpcHandlers = (fileOperations?: FileOperations): void => {
+export const registerSandboxIpcHandlers = (
+  fileOperations: FileOperations,
+  allowRemoteImages: () => boolean,
+  getUploader: Parameters<typeof registerUploaderHandlers>[0]
+): void => {
   registerBootInfo()
   registerFsHandlers(fileOperations)
   registerPathHandlers()
   registerRipgrepHandlers()
-  registerUploaderHandlers()
+  registerUploaderHandlers(getUploader)
   registerFontsHandlers()
   registerShellHandlers()
   registerWindowHandlers()
@@ -26,6 +30,6 @@ export const registerSandboxIpcHandlers = (fileOperations?: FileOperations): voi
   registerI18nHandlers()
   registerDialogHandlers()
   registerDiagramHandlers()
-  registerLinkHtmlHandler()
-  registerImageClipboardHandlers()
+  registerImageClipboardHandlers(allowRemoteImages)
+  registerLinkHtmlHandler(allowRemoteImages)
 }

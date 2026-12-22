@@ -1,5 +1,7 @@
+import { emitInternalChannel } from '../../utils/internalIpc'
+import { onRendererMessage } from '../../ipc/trusted'
 import path from 'path'
-import { BrowserWindow, ipcMain, Menu } from 'electron'
+import { BrowserWindow, Menu } from 'electron'
 import log from 'electron-log'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
@@ -10,7 +12,7 @@ import { requireMenuItem } from '../lookup'
 type Win = BrowserWindow | null | undefined
 
 // TODO(Refactor): Move to filesystem and provide generic API to search files in directories.
-ipcMain.on('mt::ask-for-image-auto-path', (e, { pathname, src, id }) => {
+onRendererMessage('mt::ask-for-image-auto-path', (e, { pathname, src, id }) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   if (!win) {
     return
@@ -154,7 +156,7 @@ export const editorCopyAll = (win: Win): void => {
 }
 
 export const screenshot = (win: Win): void => {
-  ipcMain.emit('screen-capture', win)
+  emitInternalChannel('screen-capture', win)
 }
 
 export const lineEnding = (win: Win, lineEnding: string): void => {

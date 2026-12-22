@@ -85,10 +85,8 @@ describe('buildPlantumlUrl server identity', () => {
     expect(buildPlantumlUrl(server, ENCODED, 'png', DEFAULT_SERVER)).toBeNull()
   })
 
-  it('treats an unset preference as the public server, which is what muya renders', () => {
-    expect(buildPlantumlUrl(DEFAULT_SERVER, ENCODED, 'svg', '')).toBe(
-      `${DEFAULT_SERVER}/svg/${ENCODED}`
-    )
+  it('makes no endpoint available when rendering has not been authorized', () => {
+    expect(buildPlantumlUrl(DEFAULT_SERVER, ENCODED, 'svg', '')).toBeNull()
     expect(buildPlantumlUrl('http://127.0.0.1:9200', ENCODED, 'svg', '')).toBeNull()
   })
 

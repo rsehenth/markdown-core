@@ -1,10 +1,14 @@
-import { ipcMain } from 'electron'
-import type { IpcMainEvent } from 'electron'
+import { EventEmitter } from 'node:events'
 
-// ipcMain.emit forwards payload arguments verbatim; internal channels have no synthetic IpcMainEvent.
+// Keep main-process events off the renderer IPC transport.
+const internal = new EventEmitter()
+
 export function onInternalChannel<TArgs extends unknown[]>(
   channel: string,
   listener: (...args: TArgs) => void
 ): void {
-  ipcMain.on(channel, listener as unknown as (event: IpcMainEvent, ...args: unknown[]) => void)
+  internal.on(channel, listener)
 }
+
+export const emitInternalChannel = (channel: string, ...args: unknown[]): boolean =>
+  internal.emit(channel, ...args)

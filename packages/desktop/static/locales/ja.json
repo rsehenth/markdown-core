@@ -665,6 +665,12 @@
         "mermaidDarkTheme": {
           "title": "Markdown Core のダークテーマ用 Mermaid テーマ"
         },
+        "remoteImagesEnabled": {
+          "title": "リモート画像と貼り付けたリンクのタイトルを読み込む (HTTPS)"
+        },
+        "plantumlOnlineEnabled": {
+          "title": "PlantUML ダイアグラムのソースを設定済みサーバーに送信する"
+        },
         "plantumlServer": {
           "title": "PlantUML サーバーの URL"
         }
@@ -948,11 +954,7 @@
     "exportWarningMore": "…ほか {count} 件",
     "replace": "置換",
     "save": "保存",
-    "saveChanges": "変更を保存",
-    "unsafeFileTitle": "安全でない可能性のあるファイル",
-    "unsafeFileMessage": "このリンクはコードを実行できるファイルを開きます",
-    "unsafeFileDetail": "「{name}」は実行可能ファイルまたはスクリプトファイルです。開くとコンピューター上でプログラムが実行される可能性があります。この文書を信頼できる場合のみ続行してください。",
-    "openAnyway": "それでも開く"
+    "saveChanges": "変更を保存"
   },
   "error": {
     "configSchemaViolation": "設定スキーマ違反",

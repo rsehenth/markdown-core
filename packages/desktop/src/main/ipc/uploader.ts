@@ -1,8 +1,12 @@
+import { BrowserWindow, dialog } from 'electron'
+import { isLocalAbsolutePath, resolveDocumentResource } from './localAccess'
+import { safeExternalUrl } from './externalUrl'
+import { t } from '../i18n'
+import { handleRendererMessage } from './trusted'
 import path from 'path'
 import { tmpdir } from 'os'
 import { exec, execFile } from 'child_process'
 import fs from 'fs-extra'
-import { ipcMain } from 'electron'
 import { isImageFile } from 'common/filesystem/paths'
 import { ensureShellEnvPath } from '../app/envPath'
 import { resolveCommand } from '../utils/resolveCommand'
@@ -56,21 +60,19 @@ const uploadByPicgo = async(localPath: string): Promise<string> => {
   if (!cmd) throw new Error('PicGo command not found in PATH')
   return new Promise((resolve, reject) => {
     const done = (err: Error | null, stdout: string | Buffer, stderr: string | Buffer) => {
-      if (err) return reject(err)
+      if (err) return reject(new Error('Image uploader failed'))
       const text = String(stdout || '') + (stderr ? `\n${String(stderr)}` : '')
       const url = parsePicgoOutput(text)
       if (url) resolve(url)
-      else reject(new Error(`PicGo upload error: cannot parse output\n${text.slice(0, 400)}`))
+      else reject(new Error('PicGo returned no image URL'))
     }
     if (process.platform === 'win32') {
-      // Left exactly as it was, and still a shell: `picgo` here is a .cmd shim,
-      // which execFile cannot start without a shell, and `shell: true` would be
-      // worse (node joins argv with spaces and escapes nothing). A Windows
-      // filename cannot contain `"`, so the quoting holds against the injection
-      // this branch's POSIX sibling had; `%VAR%` still expands inside quotes
-      // though, so a name like `%TEMP%.png` is mangled. Fixing that needs real
-      // .exe-vs-.cmd resolution and a Windows machine to verify on.
-      exec(`${cmd} u "${localPath}"`, done)
+      // PicGo may be a Windows command shim. Keep shell metacharacters out of arguments.
+      if (/[%"!\r\n]/.test(cmd) || /[%"!\r\n]/.test(localPath)) {
+        reject(new Error('Unsupported PicGo path'))
+        return
+      }
+      exec(`"${cmd}" u "${localPath}"`, done)
     } else {
       // Elsewhere the path goes through as its own argv entry, so quotes, `$`
       // and backticks in a filename reach picgo verbatim instead of being
@@ -85,7 +87,7 @@ const uploadByCli = async(cliScript: string, localPath: string): Promise<string>
   await ensureShellEnvPath()
   return new Promise((resolve, reject) => {
     execFile(cliScript, [localPath], (err, data) => {
-      if (err) return reject(err)
+      if (err) return reject(new Error('Image uploader failed'))
       resolve(String(data || '').trim())
     })
   })
@@ -103,7 +105,7 @@ const writeBinaryToTmp = async(
   const buf = data instanceof Uint8Array ? Buffer.from(data) : Buffer.from(data || [])
   const dir = await fs.mkdtemp(path.join(tmpdir(), 'marktext-upload-'))
   const tmpPath = path.join(dir, `${Date.now()}${suffix}`)
-  await fs.writeFile(tmpPath, buf)
+  await fs.writeFile(tmpPath, buf, { flag: 'wx', mode: 0o600 })
   return tmpPath
 }
 
@@ -152,16 +154,52 @@ interface UploadRequest {
   preferences: { currentUploader: string; cliScript: string }
 }
 
-export const registerUploaderHandlers = (): void => {
-  ipcMain.handle('mt::uploader::upload', async(_event, req: UploadRequest) => {
-    const { pathname, image, isPath, preferences } = req
+export const registerUploaderHandlers = (
+  getConfiguration: () => Promise<UploadRequest['preferences']>
+): void => {
+  handleRendererMessage('mt::uploader::upload', async(event, request: UploadRequest) => {
+    if (!request || typeof request !== 'object' || typeof request.isPath !== 'boolean') return ''
+    const { image, pathname, isPath } = request
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win) return ''
+
+    const configuration = await getConfiguration()
+    if (!['picgo', 'cliScript'].includes(configuration.currentUploader)) return ''
+    if (configuration.currentUploader === 'cliScript' && !isLocalAbsolutePath(configuration.cliScript))
+      return ''
+
+    let imagePath: string | null = null
     if (isPath) {
-      const dir = path.dirname(pathname)
-      const imagePath = path.resolve(dir, image as string)
-      const isImg = isImageFile(imagePath)
-      if (!isImg) return image
-      return uploadFromPath(imagePath, preferences)
+      if (typeof image !== 'string' || typeof pathname !== 'string') return ''
+      const candidate = path.isAbsolute(image)
+        ? image
+        : isLocalAbsolutePath(pathname) ? path.resolve(path.dirname(pathname), image) : ''
+      imagePath = await resolveDocumentResource(event.sender, candidate)
+      if (!imagePath || !isImageFile(imagePath)) return image
+    } else {
+      if (!image || typeof image !== 'object' || typeof image.name !== 'string') return ''
+      const suffix = path.extname(image.name)
+      if (!/^\.(?:png|jpe?g|gif|webp|svg)$/i.test(suffix)) return ''
+      if (!(image.data instanceof Uint8Array) && !Array.isArray(image.data)) return ''
+      if (!image.data.length || image.data.length > 20 * 1024 * 1024) return ''
     }
-    return uploadFromBuffer(image as BufferImagePayload, preferences)
+
+    const { response } = await dialog.showMessageBox(win, {
+      type: 'question',
+      buttons: [t('dialog.cancel'), t('preferences.image.actions.upload')],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+      message: t('preferences.image.actions.upload'),
+      detail: imagePath ? path.basename(imagePath) : path.basename((image as BufferImagePayload).name)
+    })
+    if (response !== 1) return ''
+
+    const uploaded = imagePath
+      ? await uploadFromPath(imagePath, configuration)
+      : await uploadFromBuffer(image as BufferImagePayload, configuration)
+    const url = safeExternalUrl(uploaded)
+    if (!url || !/^https?:/.test(url)) throw new Error('Image uploader returned an unsupported URL')
+    return url
   })
 }

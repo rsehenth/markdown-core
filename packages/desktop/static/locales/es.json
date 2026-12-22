@@ -665,6 +665,12 @@
         "mermaidDarkTheme": {
           "title": "Tema de Mermaid para temas oscuros de Markdown Core"
         },
+        "remoteImagesEnabled": {
+          "title": "Cargar imágenes remotas y títulos de enlaces pegados (HTTPS)"
+        },
+        "plantumlOnlineEnabled": {
+          "title": "Enviar el código de los diagramas PlantUML al servidor configurado"
+        },
         "plantumlServer": {
           "title": "URL del servidor PlantUML"
         }
@@ -948,11 +954,7 @@
     "exportWarningMore": "…y {count} más",
     "replace": "Reemplazar",
     "save": "Guardar",
-    "saveChanges": "Guardar cambios",
-    "unsafeFileTitle": "Archivo potencialmente peligroso",
-    "unsafeFileMessage": "Este enlace abre un archivo que puede ejecutar código",
-    "unsafeFileDetail": "«{name}» es un archivo ejecutable o de script. Abrirlo podría ejecutar programas en tu equipo. Continúa solo si confías en este documento.",
-    "openAnyway": "Abrir de todos modos"
+    "saveChanges": "Guardar cambios"
   },
   "error": {
     "configSchemaViolation": "Violación del esquema de configuración",

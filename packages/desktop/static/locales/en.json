@@ -665,6 +665,12 @@
         "mermaidDarkTheme": {
           "title": "Mermaid theme for dark Markdown Core themes"
         },
+        "remoteImagesEnabled": {
+          "title": "Load remote images and titles for pasted links (HTTPS)"
+        },
+        "plantumlOnlineEnabled": {
+          "title": "Send PlantUML diagram source to the configured server"
+        },
         "plantumlServer": {
           "title": "PlantUML Server URL"
         }
@@ -948,11 +954,7 @@
     "exportWarningMore": "…and {count} more",
     "replace": "Replace",
     "save": "Save",
-    "saveChanges": "Save changes",
-    "unsafeFileTitle": "Potentially unsafe file",
-    "unsafeFileMessage": "This link opens a file that can run code",
-    "unsafeFileDetail": "\"{name}\" is an executable or script file. Opening it may run programs on your computer. Only continue if you trust this document.",
-    "openAnyway": "Open Anyway"
+    "saveChanges": "Save changes"
   },
   "error": {
     "configSchemaViolation": "Configuration schema violation",

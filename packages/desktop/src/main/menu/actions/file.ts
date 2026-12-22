@@ -1,3 +1,7 @@
+import { safeExternalUrl } from '../../ipc/externalUrl'
+import { isImagePath, isLocalAbsolutePath, resolveDocumentResource } from '../../ipc/localAccess'
+import { emitInternalChannel } from '../../utils/internalIpc'
+import { handleRendererMessage, onRendererMessage } from '../../ipc/trusted'
 
 import { stat } from 'fs/promises'
 import path from 'path'
@@ -6,7 +10,6 @@ import {
   app,
   dialog,
   shell,
-  ipcMain,
   type IpcMainEvent,
   type MenuItem,
   type WebContents
@@ -15,13 +18,12 @@ import log from 'electron-log'
 import { isDirectory, isFile } from 'common/filesystem'
 import {
   MARKDOWN_EXTENSIONS,
-  isDangerousExecutableFile,
   isMarkdownFile
 } from 'common/filesystem/paths'
 import { checkUpdates, userSetting } from './marktext'
 import { COMMANDS } from '../../commands'
 import type { CommandManager } from '../../commands'
-import { EXTENSION_HASN, PANDOC_EXTENSIONS, URL_REG } from '../../config'
+import { EXTENSION_HASN, PANDOC_EXTENSIONS } from '../../config'
 import { normalizeAndResolvePath, resolveLocalLinkTarget, writeFile } from '../../filesystem'
 
 import { documentWrites } from '../../filesystem/documentWrites'
@@ -296,7 +298,7 @@ const noticePandocNotFound = (win: BrowserWindow, titleKey = 'dialog.importWarni
 const openPandocFile = async(windowId: number, pathname: string): Promise<void> => {
   try {
     const data = await pandoc(pathname, 'markdown')
-    ipcMain.emit('app-open-markdown-by-id', windowId, data)
+    emitInternalChannel('app-open-markdown-by-id', windowId, data)
   } catch (err) {
     log.error('Error while converting file:', err)
   }
@@ -306,13 +308,13 @@ const removePrintServiceFromWindow = (win: BrowserWindow): void => {
   win.webContents.send('mt::print-service-clearup')
 }
 
-ipcMain.on('mt::response-export', handleResponseForExport as Parameters<typeof ipcMain.on>[1])
+onRendererMessage('mt::response-export', handleResponseForExport as Parameters<typeof onRendererMessage>[1])
 
-ipcMain.on('mt::response-pandoc-export', handlePandocExport as Parameters<typeof ipcMain.on>[1])
+onRendererMessage('mt::response-pandoc-export', handlePandocExport as Parameters<typeof onRendererMessage>[1])
 
-ipcMain.on('mt::response-print', handleResponseForPrint as Parameters<typeof ipcMain.on>[1])
+onRendererMessage('mt::response-print', handleResponseForPrint as Parameters<typeof onRendererMessage>[1])
 
-ipcMain.on('mt::window::drop', async(e, fileList: string[]) => {
+onRendererMessage('mt::window::drop', async(e, fileList: string[]) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   if (!win) {
     return
@@ -341,21 +343,21 @@ interface RenamePayload {
   newPathname: string
 }
 
-ipcMain.on('mt::rename', async(e, { id, newPathname }: RenamePayload) => {
+onRendererMessage('mt::rename', async(e, { id, newPathname }: RenamePayload) => {
   const operations = managedFileActions(e.sender)
   if (operations) await operations.rename(id, newPathname)
 })
 
-ipcMain.on('mt::response-file-move-to', async(e, { id }: { id: string; pathname: string }) => {
+onRendererMessage('mt::response-file-move-to', async(e, { id }: { id: string; pathname: string }) => {
   const operations = managedFileActions(e.sender)
   if (operations) await operations.move(id)
 })
 
-ipcMain.on('mt::ask-for-open-project-in-sidebar', event => {
+onRendererMessage('mt::ask-for-open-project-in-sidebar', event => {
   addFolder(BrowserWindow.fromWebContents(event.sender))
 })
 
-ipcMain.on('mt::cmd-add-folder', event => {
+onRendererMessage('mt::cmd-add-folder', event => {
   addFolder(BrowserWindow.fromWebContents(event.sender))
 })
 
@@ -365,88 +367,58 @@ interface FormatLinkPayload {
   readOnly?: boolean
 }
 
-ipcMain.on('mt::format-link-click', async(e, { data, dirname, readOnly }: FormatLinkPayload) => {
-  if (!data || (!data.href && !data.text)) {
-    return
-  }
-  const win = BrowserWindow.fromWebContents(e.sender)
-  if (!win) {
-    return
-  }
+onRendererMessage('mt::format-link-click', async(event, payload: FormatLinkPayload) => {
+  if (!payload || typeof payload !== 'object') return
+  const { data, dirname, readOnly } = payload
+  const raw = data?.href || data?.text
+  if (typeof raw !== 'string' || raw.length > 4096) return
+  const win = BrowserWindow.fromWebContents(event.sender)
+  if (!win) return
 
-  const rawUrl = data.href || data.text!
-  const urlCandidate = rawUrl.replace(/^<(.+)>$/, '$1') // Replace any <> CommonMark #489
-  if (urlCandidate === rawUrl) {
-    if (/\s/.test(rawUrl)) {
-      win.webContents.send('mt::show-notification', {
-        title: 'Links cannot contain spaces',
-        type: 'error',
-        message:
-          'Either URI encode: <code>My%20Link.md</code> <br> or wrap it in brackets: <br> <code><./My Link.md></code>. <br> See CommonMark #488 for details.'
-      })
-      return
-    }
-  }
-
-  if (URL_REG.test(urlCandidate)) {
-    shell.openExternal(urlCandidate)
-    return
-  } else if (/^[a-z0-9]+:\/\//i.test(urlCandidate)) {
+  const link = raw.replace(/^<(.+)>$/, '$1')
+  const external = safeExternalUrl(link)
+  if (external) {
+    await shell.openExternal(external)
     return
   }
-
-  const { pathname, anchor } = resolveLocalLinkTarget(urlCandidate, dirname ?? '')
-  if (pathname) {
-    if (isMarkdownFile(pathname)) {
-      const innerWin = BrowserWindow.fromWebContents(e.sender)
-      if (innerWin) {
-        openFileOrFolder(innerWin, pathname, { anchor, readOnly })
-      }
-    } else {
-      // A link in an untrusted document could point at a co-located script or
-      // executable; opening it via the OS shell would run code silently (#3575).
-      if (isDangerousExecutableFile(pathname)) {
-        const { response } = await dialog.showMessageBox(win, {
-          type: 'warning',
-          buttons: [t('dialog.cancel'), t('dialog.openAnyway')],
-          defaultId: 0,
-          cancelId: 0,
-          noLink: true,
-          title: t('dialog.unsafeFileTitle'),
-          message: t('dialog.unsafeFileMessage'),
-          detail: t('dialog.unsafeFileDetail', { name: path.basename(pathname) })
-        })
-        if (response !== 1) {
-          return
-        }
-      }
-      shell.openPath(pathname)
-    }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(link) && !/^[a-z]:[\\/]/i.test(link)) return
+  const base = typeof dirname === 'string' && isLocalAbsolutePath(dirname) ? dirname : ''
+  const { pathname, anchor } = resolveLocalLinkTarget(link, base, isLocalAbsolutePath)
+  const target = await resolveDocumentResource(event.sender, pathname)
+  if (!target || !(await stat(target)).isFile()) return
+  if (isMarkdownFile(target)) {
+    openFileOrFolder(win, target, { anchor, readOnly: readOnly === true })
+    return
+  }
+  // SVG stays in image preview. The OS may open it as an active document.
+  const extension = path.extname(target).toLowerCase()
+  if ((isImagePath(target) && extension !== '.svg') || extension === '.pdf') {
+    await shell.openPath(target)
   }
 })
 
-ipcMain.on('mt::cmd-open-file', (e) => {
+onRendererMessage('mt::cmd-open-file', (e) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   openFile(win)
 })
 
-ipcMain.on('mt::cmd-new-editor-window', () => {
+onRendererMessage('mt::cmd-new-editor-window', () => {
   newEditorWindow()
 })
 
-ipcMain.on('mt::cmd-open-folder', (e) => {
+onRendererMessage('mt::cmd-open-folder', (e) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   openFolder(win)
 })
 
-ipcMain.on('mt::cmd-close-window', (e) => {
+onRendererMessage('mt::cmd-close-window', (e) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   if (win) {
     win.close()
   }
 })
 
-ipcMain.on('mt::cmd-import-file', (e) => {
+onRendererMessage('mt::cmd-import-file', (e) => {
   const win = BrowserWindow.fromWebContents(e.sender)
   if (win) {
     importFile(win)
@@ -513,7 +485,7 @@ export const openFile = async(win: BrowserWindow | null): Promise<void> => {
   })
 
   if (Array.isArray(filePaths) && filePaths.length > 0) {
-    ipcMain.emit('app-open-files-by-id', win.id, filePaths)
+    emitInternalChannel('app-open-files-by-id', win.id, filePaths)
   }
 }
 
@@ -528,7 +500,7 @@ export const addFolder = async(win: Win): Promise<void> => {
       properties: ['openDirectory', 'createDirectory']
     })
     if (!win.isDestroyed() && filePaths?.[0]) {
-      ipcMain.emit('app-add-directory-by-id', win.id, filePaths[0])
+      emitInternalChannel('app-add-directory-by-id', win.id, filePaths[0])
     }
   } catch (error) {
     log.error('Unable to choose a project folder:', error)
@@ -560,9 +532,9 @@ export const openFileOrFolder = (
 ): void => {
   const resolvedPath = normalizeAndResolvePath(pathname)
   if (isFile(resolvedPath)) {
-    ipcMain.emit('app-open-file-by-id', win.id, resolvedPath, options)
+    emitInternalChannel('app-open-file-by-id', win.id, resolvedPath, options)
   } else if (isDirectory(resolvedPath)) {
-    ipcMain.emit('app-open-directory-by-id', win.id, resolvedPath)
+    emitInternalChannel('app-open-directory-by-id', win.id, resolvedPath)
   } else {
     console.error(`[ERROR] Cannot open unknown file: "${resolvedPath}"`)
   }
@@ -575,7 +547,7 @@ export const newBlankTab = (win: Win): void => {
 }
 
 export const newEditorWindow = (): void => {
-  ipcMain.emit('app-create-editor-window')
+  emitInternalChannel('app-create-editor-window')
 }
 
 export const closeTab = (win: Win): void => {
@@ -610,7 +582,7 @@ export const exportPDF = (win: Win): void => {
 
 export const autoSave = (menuItem: MenuItem, _browserWindow: BrowserWindow | undefined): void => {
   const { checked } = menuItem
-  ipcMain.emit('set-user-preference', { autoSave: checked })
+  emitInternalChannel('set-user-preference', { autoSave: checked })
 }
 
 export const moveTo = (win: Win): void => {
@@ -626,7 +598,7 @@ export const rename = (win: Win): void => {
 }
 
 export const clearRecentlyUsed = (): void => {
-  ipcMain.emit('menu-clear-recently-used')
+  emitInternalChannel('menu-clear-recently-used')
 }
 
 export const loadFileCommands = (
@@ -663,7 +635,7 @@ function registerDocumentOwner(sender: WebContents): void {
     documentWrites.clearOwner(sender.id)
   })
 }
-ipcMain.handle('mt::set-document-read-only', async(event, tabId: string, readOnly: boolean) => {
+handleRendererMessage('mt::set-document-read-only', async(event, tabId: string, readOnly: boolean) => {
   if (typeof tabId !== 'string' || typeof readOnly !== 'boolean')
     throw new Error('Invalid document mode')
   const owner = event.sender.id
@@ -689,7 +661,7 @@ async function assertExportDestination(
   }
 }
 
-ipcMain.on('mt::forget-document', (event, tabId: string) => {
+onRendererMessage('mt::forget-document', (event, tabId: string) => {
   registerDocumentOwner(event.sender)
   documentWrites.forget(event.sender.id, tabId)
 })

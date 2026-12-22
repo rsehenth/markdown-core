@@ -1,4 +1,4 @@
-import path from 'path'
+import { getRendererEntry } from '../ipc/trusted'
 import { app, type BrowserWindow } from 'electron'
 import { TypedEmitter } from '@shared/types/typedEmitter'
 import type Accessor from '../app/accessor'
@@ -105,13 +105,7 @@ class BaseWindow extends TypedEmitter<BaseWindowEvents> {
     const { codeFontFamily, codeFontSize, hideScrollbar, theme, titleBarStyle } =
       userPreference.getAll()
 
-    // Decided at build time: a NODE_ENV inherited from the user's environment
-    // must not point a built app at the dev server URL (#5053).
-    const baseUrl = import.meta.env.DEV
-      ? process.env['ELECTRON_RENDERER_URL']!
-      : `file://${path.join(__dirname, '../renderer/index.html')}`
-
-    const url = new URL(baseUrl)
+    const url = getRendererEntry()
     url.searchParams.set('udp', paths.userDataPath)
     url.searchParams.set('debug', debug ? '1' : '0')
     url.searchParams.set('wid', String(windowId))

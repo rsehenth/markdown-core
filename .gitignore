@@ -23,5 +23,8 @@ playwright-report/
 .agents/
 .agent/
 .commandcode/
+.env
+.env.*
+!.env.example
 # Isolated Node.js runtimes used for local validation
 /.stage*-runtime/

@@ -10,12 +10,21 @@ import { PNG, restoreEnv, setPlatform, writeFakePicgo, writeFakeShell } from '..
 type Handler = (event: unknown, req: unknown) => Promise<unknown>
 const handlers = new Map<string, Handler>()
 
+vi.mock('main_renderer/ipc/trusted', () => ({
+  handleRendererMessage: (channel: string, handler: Handler) =>
+    handlers.set(channel, handler),
+  onRendererMessage: vi.fn()
+}))
+
 vi.mock('electron', () => ({
+  BrowserWindow: { fromWebContents: () => ({}) },
+  dialog: { showMessageBox: async() => ({ response: 1 }) },
   ipcMain: {
     handle: (channel: string, fn: Handler) => handlers.set(channel, fn)
   }
 }))
 
+const uploaderSender = {}
 const skipOnWindows = process.platform === 'win32'
 const origPlatform = process.platform
 
@@ -47,7 +56,7 @@ beforeAll(async() => {
   const { registerCmdHandlers } = await import('main_renderer/ipc/cmd')
   const { registerUploaderHandlers } = await import('main_renderer/ipc/uploader')
   registerCmdHandlers()
-  registerUploaderHandlers()
+  registerUploaderHandlers(async() => ({ currentUploader: 'picgo', cliScript: '' }))
 })
 
 afterAll(async() => {
@@ -62,7 +71,7 @@ afterAll(async() => {
 const call = async(channel: string, req: unknown) => {
   const handler = handlers.get(channel)
   if (!handler) throw new Error(`${channel} was never registered`)
-  return handler(null, req)
+  return handler({ sender: uploaderSender }, req)
 }
 
 describe.skipIf(skipOnWindows)('picgo found through the login shell (#5518)', () => {

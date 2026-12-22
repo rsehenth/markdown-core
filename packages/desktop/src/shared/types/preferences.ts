@@ -148,6 +148,8 @@ export interface UserPreferences extends RecoveryPreferences {
     | 'redux-dark'
     | 'redux-color'
     | 'redux-dark-color'
+  remoteImagesEnabled: boolean
+  plantumlOnlineEnabled: boolean
   plantumlServer: string
   theme: string
   followSystemTheme: boolean

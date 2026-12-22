@@ -1,17 +1,20 @@
+import { emitInternalChannel } from '../utils/internalIpc'
+import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
 import fs from 'fs'
 import path from 'path'
-import { BrowserWindow, dialog, ipcMain } from 'electron'
+import { BrowserWindow, dialog, type WebContents } from 'electron'
 import keytar from 'keytar'
 import schema from './schema.json'
 import Store, { type Schema } from 'electron-store'
 import log from 'electron-log'
 import { ensureDirSync } from 'common/filesystem'
 import { IMAGE_EXTENSIONS } from 'common/filesystem/paths'
+import { allowSelectedImage, isLocalAbsolutePath } from '../ipc/localAccess'
 import { TypedEmitter } from '@shared/types/typedEmitter'
 
 const DATA_CENTER_NAME = 'dataCenter'
 
-// No events emitted directly on `this`. ipcMain.emit is used for cross-
+// The internal event bus is used for cross-
 // process broadcasts but those don't fire through this instance.
 type DataCenterEvents = Record<string, unknown[]>
 
@@ -27,7 +30,10 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
   // Unavailable storage uses detached defaults without allowing writes to replace the original.
   private readonly _store: Store<Record<string, unknown>> | null = null
 
-  constructor(paths: DataCenterPaths) {
+  constructor(
+    paths: DataCenterPaths,
+    private readonly canConfigure: (sender: WebContents) => boolean = () => false
+  ) {
     super()
 
     const { dataCenterPath, userDataPath } = paths
@@ -95,7 +101,7 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
     }
 
     this._store.set(key, items)
-    ipcMain.emit('broadcast-web-image-added', { type: key, item })
+    emitInternalChannel('broadcast-web-image-added', { type: key, item })
   }
 
   removeImage(type: string, url: string): unknown {
@@ -106,7 +112,7 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
     if (index === -1) return
     items.splice(index, 1)
     this._store.set(type, items)
-    ipcMain.emit('broadcast-web-image-removed', { type, item })
+    emitInternalChannel('broadcast-web-image-removed', { type, item })
   }
 
   getItem(key: string): Promise<unknown> {
@@ -116,6 +122,11 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
       const value = this._store ? this._store.get(key) : structuredClone(this._defaults[key])
       return Promise.resolve(value)
     }
+  }
+
+  get imageFolderPath(): string {
+    const value = this._store?.get('imageFolderPath') ?? this._defaults.imageFolderPath
+    return typeof value === 'string' ? value : ''
   }
 
   async setItem(key: string, value: unknown): Promise<void> {
@@ -136,7 +147,7 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
     } else {
       this._store.set(key, value)
     }
-    ipcMain.emit('broadcast-user-data-changed', { [key]: value })
+    emitInternalChannel('broadcast-user-data-changed', { [key]: value })
   }
 
   setItems(settings: Record<string, unknown>): void {
@@ -153,18 +164,15 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
   }
 
   private _listenForIpcMain(): void {
-    ipcMain.on('set-image-folder-path', (newPath) => {
-      this.setItem('imageFolderPath', newPath)
-    })
-
-    ipcMain.on('mt::ask-for-user-data', async(e) => {
+    onRendererMessage('mt::ask-for-user-data', async(e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return
       const userData = await this.getAll()
       win.webContents.send('mt::user-preference', userData)
     })
 
-    ipcMain.on('mt::ask-for-modify-image-folder-path', async(e, imagePath?: string) => {
+    onRendererMessage('mt::ask-for-modify-image-folder-path', async(e, imagePath?: string) => {
+      if (!this.canConfigure(e.sender)) return
       if (!imagePath) {
         const win = BrowserWindow.fromWebContents(e.sender)
         if (!win) return
@@ -175,16 +183,20 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
           imagePath = filePaths[0]
         }
       }
-      if (imagePath) {
-        this.setItem('imageFolderPath', imagePath)
+      if (isLocalAbsolutePath(imagePath)) {
+        await this.setItem('imageFolderPath', imagePath)
       }
     })
 
-    ipcMain.on('mt::set-user-data', (_e, userData: Record<string, unknown>) => {
-      this.setItems(userData)
+    onRendererMessage('mt::set-user-data', async(e, userData: Record<string, unknown>) => {
+      if (!this.canConfigure(e.sender) || !userData || typeof userData !== 'object') return
+      const { currentUploader, cliScript } = userData
+      if (currentUploader === 'picgo' || currentUploader === 'cliScript')
+        await this.setItem('currentUploader', currentUploader)
+      if (cliScript === '' || isLocalAbsolutePath(cliScript)) await this.setItem('cliScript', cliScript)
     })
 
-    ipcMain.handle('mt::ask-for-image-path', async(e) => {
+    handleRendererMessage('mt::ask-for-image-path', async(e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return ''
       const { filePaths } = await dialog.showOpenDialog(win, {
@@ -198,6 +210,7 @@ class DataCenter extends TypedEmitter<DataCenterEvents> {
       })
 
       if (filePaths && filePaths[0]) {
+        await allowSelectedImage(e.sender, filePaths[0])
         return filePaths[0]
       } else {
         return ''

@@ -446,7 +446,8 @@ export const PREVIEW_DOMPURIFY_CONFIG = {
     // `style` is allowed (matching EXPORT_DOMPURIFY_CONFIG) so inline-styled HTML
     // blocks render the same in the editor as on export; DOMPurify still
     // sanitizes the style values themselves.
-    FORBID_ATTR: ['contenteditable'],
+    FORBID_TAGS: ['base', 'form', 'iframe', 'object', 'embed', 'style', 'meta', 'link'],
+    FORBID_ATTR: ['contenteditable', 'ping', 'srcset'],
     ALLOW_DATA_ATTR: false,
     USE_PROFILES: {
         html: true,
@@ -457,7 +458,8 @@ export const PREVIEW_DOMPURIFY_CONFIG = {
     RETURN_TRUSTED_TYPE: false,
 };
 export const EXPORT_DOMPURIFY_CONFIG = {
-    FORBID_ATTR: ['contenteditable'],
+    FORBID_TAGS: ['base', 'form', 'iframe', 'object', 'embed', 'meta', 'link'],
+    FORBID_ATTR: ['contenteditable', 'ping', 'srcset'],
     ALLOW_DATA_ATTR: false,
     ADD_ATTR: ['data-align'],
     USE_PROFILES: {

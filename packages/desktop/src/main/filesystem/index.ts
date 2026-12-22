@@ -35,7 +35,8 @@ export const normalizeAndResolvePath = (pathname: string): string => {
  */
 export const resolveLocalLinkTarget = (
   link: string,
-  dirname: string
+  dirname: string,
+  canStat: (pathname: string) => boolean = () => true
 ): { pathname: string; anchor: string } => {
   const toPathname = (target: string): string => {
     // Only the target is decoded: it comes from the document as URL-encoded text,
@@ -56,7 +57,7 @@ export const resolveLocalLinkTarget = (
 
   const pathname = toPathname(link)
   const hashIndex = link.indexOf('#')
-  if (hashIndex <= 0 || isFile(pathname)) {
+  if (hashIndex <= 0 || (canStat(pathname) && isFile(pathname))) {
     return { pathname, anchor: '' }
   }
   return { pathname: toPathname(link.slice(0, hashIndex)), anchor: link.slice(hashIndex + 1) }

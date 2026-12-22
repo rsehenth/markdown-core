@@ -1,7 +1,8 @@
-import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
+import { onRendererMessage } from '../ipc/trusted'
+import { BrowserWindow, nativeTheme } from 'electron'
 import log from 'electron-log'
 import { isWindows } from '../config'
-import { onInternalChannel } from '../utils/internalIpc'
+import { emitInternalChannel, onInternalChannel } from '../utils/internalIpc'
 import { TypedEmitter } from '@shared/types/typedEmitter'
 import { PreferenceFile } from './preferenceFile'
 import type { PreferenceUpdateResult, UserPreferences } from '@shared/types/preferences'
@@ -33,7 +34,7 @@ class Preference extends TypedEmitter<PreferenceEvents> {
   update(patch: unknown): PreferenceUpdateResult {
     const result = this.file.update(patch)
     if (result.status === 'persisted') {
-      ipcMain.emit('broadcast-preferences-changed', { ...(patch as Record<string, unknown>) })
+      emitInternalChannel('broadcast-preferences-changed', { ...(patch as Record<string, unknown>) })
     }
     return result
   }
@@ -68,16 +69,16 @@ class Preference extends TypedEmitter<PreferenceEvents> {
   }
 
   _listenForIpcMain(): void {
-    ipcMain.on('mt::ask-for-user-preference', (e) => {
+    onRendererMessage('mt::ask-for-user-preference', (e) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       if (win) {
         win.webContents.send('mt::user-preference', this.getAll())
       }
     })
-    ipcMain.on('mt::set-user-preference', (_e, settings: Record<string, unknown>) => {
+    onRendererMessage('mt::set-user-preference', (_e, settings: Record<string, unknown>) => {
       this.setItems(settings)
     })
-    ipcMain.on('mt::cmd-toggle-autosave', () => {
+    onRendererMessage('mt::cmd-toggle-autosave', () => {
       this.setItem('autoSave', !this.getItem('autoSave'))
     })
 

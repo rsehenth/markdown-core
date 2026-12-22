@@ -1,8 +1,10 @@
+import { handleRendererMessage, onRendererMessage } from './trusted'
 import { spawn, type ChildProcess } from 'child_process'
 import path from 'path'
-import { ipcMain, type WebContents } from 'electron'
+import { type WebContents } from 'electron'
 import log from 'electron-log'
 import { rgPath as bundledRgPath } from '@vscode/ripgrep'
+import { resolveDocumentResource } from './localAccess'
 
 const resolveRgPath = (): string => {
   if (process.env.MARKTEXT_RIPGREP_PATH) return process.env.MARKTEXT_RIPGREP_PATH
@@ -15,6 +17,7 @@ interface ActiveSearch {
 }
 
 const activeSearches = new Map<string, ActiveSearch>()
+const observedSenders = new WeakSet<WebContents>()
 
 const sendIfAlive = (
   sender: WebContents | null | undefined,
@@ -29,7 +32,8 @@ const sendIfAlive = (
 }
 
 const cleanupAtSenderDestroy = (sender: WebContents | null | undefined): void => {
-  if (!sender) return
+  if (!sender || observedSenders.has(sender)) return
+  observedSenders.add(sender)
   const handler = (): void => {
     for (const [id, entry] of activeSearches.entries()) {
       if (entry.sender === sender) {
@@ -446,15 +450,37 @@ interface RipgrepRequest {
 }
 
 export const registerRipgrepHandlers = (): void => {
-  ipcMain.handle('mt::rg::start', (event, req: RipgrepRequest) => {
+  handleRendererMessage('mt::rg::start', async(event, req: RipgrepRequest) => {
+    if (!req || typeof req !== 'object') throw new Error('Invalid search request')
     const { searchId, mode, directories, pattern, options } = req
-    cleanupAtSenderDestroy(event.sender)
+    if (typeof searchId !== 'string' || searchId.length > 128 ||
+        (mode !== 'files' && mode !== 'text') || typeof pattern !== 'string' ||
+        !Array.isArray(directories) || directories.some(directory => typeof directory !== 'string') ||
+        activeSearches.has(searchId))
+      throw new Error('Invalid search request')
+    const { sender } = event
+    cleanupAtSenderDestroy(sender)
+    const pending = {
+      sender,
+      cancel: () => {
+        activeSearches.delete(searchId)
+        sendIfAlive(sender, 'mt::rg::cancelled', { searchId })
+      }
+    }
+    activeSearches.set(searchId, pending)
+    const allowed = await Promise.all(directories.map(directory =>
+      resolveDocumentResource(sender, directory)
+    )).catch(() => null)
+    if (activeSearches.get(searchId) !== pending) return false
+    activeSearches.delete(searchId)
+    if (!allowed || allowed.some(directory => !directory))
+      throw new Error('Search path outside document workspace')
     if (mode === 'files') startFileSearch(event.sender, searchId, directories, options || {})
     else startTextSearch(event.sender, searchId, directories, pattern, options || {})
     return true
   })
-  ipcMain.on('mt::rg::cancel', (_event, searchId: string) => {
+  onRendererMessage('mt::rg::cancel', (event, searchId: string) => {
     const entry = activeSearches.get(searchId)
-    if (entry) entry.cancel()
+    if (entry?.sender === event.sender) entry.cancel()
   })
 }

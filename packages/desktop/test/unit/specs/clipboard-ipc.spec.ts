@@ -10,6 +10,12 @@ const { handlers, clipboard } = vi.hoisted(() => ({
   }
 }))
 
+vi.mock('main_renderer/ipc/trusted', () => ({
+  handleRendererMessage: (channel: string, handler: (...args: unknown[]) => Promise<unknown>) =>
+    handlers.set(channel, handler),
+  onRendererMessage: vi.fn()
+}))
+
 vi.mock('electron', () => ({
   ipcMain: {
     handle: (channel: string, handler: (...args: unknown[]) => Promise<unknown>) =>

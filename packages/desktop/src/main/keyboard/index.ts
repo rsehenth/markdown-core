@@ -1,4 +1,5 @@
-import { shell, ipcMain } from 'electron'
+import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
+import { shell } from 'electron'
 import log from 'electron-log'
 import EventEmitter from 'events'
 import fsPromises from 'fs/promises'
@@ -83,10 +84,10 @@ class KeyboardLayoutMonitor extends EventEmitter {
 export const keyboardLayoutMonitor = new KeyboardLayoutMonitor()
 
 export const registerKeyboardListeners = (): void => {
-  ipcMain.handle('mt::keybinding-get-keyboard-info', async() => {
+  handleRendererMessage('mt::keybinding-get-keyboard-info', async() => {
     return getKeyboardInfo()
   })
-  ipcMain.on('mt::keybinding-debug-dump-keyboard-info', async() => {
+  onRendererMessage('mt::keybinding-debug-dump-keyboard-info', async() => {
     const dumpPath = path.join(os.tmpdir(), 'marktext_keyboard_info.json')
     const content = JSON.stringify(getKeyboardInfo(), null, 2)
     fsPromises

@@ -1,6 +1,7 @@
+import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
 import { applyReadingMenu } from './readingMode'
 import path from 'path'
-import { app, Menu, ipcMain, BrowserWindow } from 'electron'
+import { app, Menu, BrowserWindow } from 'electron'
 import log from 'electron-log'
 import { isOsx, isWindows } from '../config'
 import { updateSidebarMenu } from '../menu/actions/edit'
@@ -403,25 +404,25 @@ class AppMenu {
   }
 
   _listenForIpcMain(): void {
-    ipcMain.on('mt::update-document-mode', (event, readOnly: boolean, hasDocument = true) => {
+    onRendererMessage('mt::update-document-mode', (event, readOnly: boolean, hasDocument: boolean = true) => {
       const win = BrowserWindow.fromWebContents(event.sender)
       if (!win) return
       this._documentModes.set(win.id, readOnly)
       this._documentPresence.set(win.id, hasDocument)
       this._applyDocumentMode(win.id)
     })
-    ipcMain.on('mt::add-recently-used-document', (_e, pathname: string) => {
+    onRendererMessage('mt::add-recently-used-document', (_e, pathname: string) => {
       this.addRecentlyUsedDocument(pathname)
     })
-    ipcMain.handle('mt::get-recently-used-documents', () => this.getRecentDocuments())
-    ipcMain.on('mt::remove-recently-used-document', (_e, pathname: string) => {
+    handleRendererMessage('mt::get-recently-used-documents', () => this.getRecentDocuments())
+    onRendererMessage('mt::remove-recently-used-document', (_e, pathname: string) => {
       this.removeRecentlyUsedDocument(pathname)
     })
-    ipcMain.on('mt::update-line-ending-menu', (_e, windowId: number, lineEnding: string) => {
+    onRendererMessage('mt::update-line-ending-menu', (_e, windowId: number, lineEnding: string) => {
       if (!this.has(windowId)) return
       this._applyDocumentMode(windowId, () => this.updateLineEndingMenu(windowId, lineEnding))
     })
-    ipcMain.on(
+    onRendererMessage(
       'mt::update-format-menu',
       (_e, windowId: number, formats: Record<string, boolean>) => {
         if (!this.has(windowId)) {
@@ -431,7 +432,7 @@ class AppMenu {
         this._applyDocumentMode(windowId, (menu) => updateFormatMenu(menu, formats))
       }
     )
-    ipcMain.on('mt::update-sidebar-menu', (_e, windowId: number, value: unknown) => {
+    onRendererMessage('mt::update-sidebar-menu', (_e, windowId: number, value: unknown) => {
       if (!this.has(windowId)) {
         log.error(`UpdateApplicationMenu: Cannot find window menu for window id ${windowId}.`)
         return
@@ -439,7 +440,7 @@ class AppMenu {
       const menu = this.getWindowMenuById(windowId)
       if (menu) updateSidebarMenu(menu, value)
     })
-    ipcMain.on(
+    onRendererMessage(
       'mt::view-layout-changed',
       (_e, windowId: number, viewSettings: Record<string, unknown>) => {
         if (!this.has(windowId)) {
@@ -449,7 +450,7 @@ class AppMenu {
         this._applyDocumentMode(windowId, (menu) => viewLayoutChanged(menu, viewSettings))
       }
     )
-    ipcMain.on('mt::editor-selection-changed', (_e, windowId: number, changes: SelectionState) => {
+    onRendererMessage('mt::editor-selection-changed', (_e, windowId: number, changes: SelectionState) => {
       if (!this.has(windowId)) {
         log.error(`UpdateApplicationMenu: Cannot find window menu for window id ${windowId}.`)
         return
@@ -460,7 +461,7 @@ class AppMenu {
     // In source-code mode the Paragraph and Format commands act on the hidden
     // WYSIWYG engine, so grey them out; on return to WYSIWYG they are re-enabled
     // and the next selection change refines them (#3531).
-    ipcMain.on('mt::set-editor-format-menus-enabled', (_e, windowId: number, enabled: boolean) => {
+    onRendererMessage('mt::set-editor-format-menus-enabled', (_e, windowId: number, enabled: boolean) => {
       if (!this.has(windowId)) return
       this._applyDocumentMode(windowId, (menu) => {
         for (const id of ['paragraphMenuEntry', 'formatMenuItem']) {
@@ -473,7 +474,7 @@ class AppMenu {
     onInternalChannel('menu-add-recently-used', (pathname: string) => {
       this.addRecentlyUsedDocument(pathname)
     })
-    ipcMain.on('menu-clear-recently-used', () => {
+    onInternalChannel('menu-clear-recently-used', () => {
       this.clearRecentlyUsedDocuments()
     })
 

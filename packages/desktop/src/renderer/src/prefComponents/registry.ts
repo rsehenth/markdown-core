@@ -291,6 +291,14 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "markdown",
     "label": "preferences.markdown.diagrams.sequenceTheme.title"
   },
+  "remoteImagesEnabled": {
+    "category": "markdown",
+    "label": "preferences.markdown.diagrams.remoteImagesEnabled.title"
+  },
+  "plantumlOnlineEnabled": {
+    "category": "markdown",
+    "label": "preferences.markdown.diagrams.plantumlOnlineEnabled.title"
+  },
   "plantumlServer": {
     "category": "markdown",
     "label": "preferences.markdown.diagrams.plantumlServer.title"

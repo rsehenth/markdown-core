@@ -65,11 +65,12 @@ Measured on the same machine, documents and harness before and after (medians; s
 - Offscreen code blocks stay plain text until they near the viewport; `electron-updater` loads on demand; renderer JavaScript is minified; per-keystroke TOC comparison and content hashing no longer allocate per character or walk reactive proxies.
 - The 250–350 MiB small-document target is not reachable while Electron runs four processes: about 274 MiB of the aggregate figure is shared binary pages counted once per process. Private working set is about 138 MiB.
 
-### Stage 03 — Reading, editing, export and offline
+### Stage 03 — Advanced Reading Experience (pending owner approval)
 
-- Refine reading, editing and source-code modes (all three already exist).
-- Improve HTML/PDF export for technical documents and logs (existing exporters are reusable).
-- Ensure all core features work offline, including diagrams with local rendering options instead of the default remote PlantUML server.
+- Improve Ulysses blockquote and GitHub Alert contrast, code-comment readability in the reviewed themes, and footnote readability.
+- Review one technical document in light, dark and Ulysses themes at standard and narrow widths.
+- Reuse the existing reading-mode preference, navigation, code-block controls and clipboard workflows. See `docs/tasks/ETAPA-03.md` for evidence and limitations.
+- The previously listed export and offline work is outside the approved Stage 03 scope and remains subject to owner prioritization.
 
 ### Stage 04 — Localization and distribution
 

@@ -476,6 +476,14 @@ button.button-primary:not(.custom):focus,
   opacity: 1;
 }
 
+.token.comment {
+  color: var(--mc-line-number-color);
+}
+
+.editor-component .mu-container figure.mu-footnote {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

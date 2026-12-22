@@ -3,6 +3,7 @@ import type { ICodeBlockState } from '../../../state/types';
 import type Content from '../../base/content';
 import type { TBlockPath } from '../../types';
 import diff from 'fast-diff';
+import { hasSelectionEndpoint } from '../../../selection/dom';
 import { ChangeSource } from '../../../types';
 import { diffToTextOp, firstWordOfInfo } from '../../../utils';
 import { operateClassName } from '../../../utils/dom';
@@ -287,8 +288,8 @@ class CodeBlock extends Parent {
             this._renderedGrammar = grammar;
             return;
         }
-        // Automatic language changes can land while the caret is inside the block.
-        const selectionState = this.muya.editor.activeContentBlock === content
+        // The caret, or one end of a longer selection, can be inside the block.
+        const selectionState = this.muya.editor.activeContentBlock === content || hasSelectionEndpoint(content.domNode!)
             ? this.muya.getSelectionState()
             : null;
         this._renderedGrammar = grammar;
@@ -301,9 +302,10 @@ class CodeBlock extends Parent {
         this.muya.codeLanguageDetection?.unwatch(this);
         if (this.domNode)
             this.muya.visibilityGate?.cancel(this.domNode);
-        const content = this.lastContentInDescendant()?.domNode;
-        if (content)
-            this.muya.lineNumberLayout.unobserve(content);
+        const content = this.lastContentInDescendant() as (Content & { releaseChunks?: () => void }) | null;
+        content?.releaseChunks?.();
+        if (content?.domNode)
+            this.muya.lineNumberLayout.unobserve(content.domNode);
         return super.remove(source);
     }
 

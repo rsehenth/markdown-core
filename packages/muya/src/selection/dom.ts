@@ -307,3 +307,9 @@ export function getLegalOffset(node: Node, offset: number): number {
 
     return Math.min(offset, max);
 }
+
+/** Whether replacing the element's children would move the user's selection. */
+export function hasSelectionEndpoint(element: Node): boolean {
+    const selection = element.ownerDocument?.getSelection();
+    return !!selection && (element.contains(selection.anchorNode) || element.contains(selection.focusNode));
+}

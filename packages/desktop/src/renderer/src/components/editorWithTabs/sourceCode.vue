@@ -413,9 +413,8 @@ const handleScrollToHeader = (slug: unknown) => {
 onMounted(() => {
   if (!currentTab.value) return
   const { id } = currentTab.value
-  // Reset WYSIWYG scroll, block and cursor state; source mode uses different coordinates.
+  // Reset WYSIWYG scroll and cursor state; source mode uses different coordinates.
   currentTab.value.scrollTop = 0
-  currentTab.value.blocks = undefined
   currentTab.value.cursor = undefined
 
   const { markdown, muyaIndexCursor, textDirection } = props

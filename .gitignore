@@ -23,3 +23,5 @@ playwright-report/
 .agents/
 .agent/
 .commandcode/
+# Isolated Node.js runtimes used for local validation
+/.stage*-runtime/

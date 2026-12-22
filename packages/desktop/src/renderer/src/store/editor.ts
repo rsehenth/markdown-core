@@ -107,7 +107,6 @@ interface ContentChangePayload {
   muyaIndexCursor?: unknown
   history?: IFileState['history']
   toc?: TocItem[]
-  blocks?: unknown
 }
 
 interface AffiliationEntry {
@@ -674,8 +673,7 @@ export const useEditorStore = defineStore('editor', {
       const oldCurrentFile = this.currentFile
       let didUpdateCurrentFile = false
       if (oldCurrentFile == null || oldCurrentFile.id !== currentFile.id) {
-        const { id, markdown, cursor, history, pathname, scrollTop, blocks, muyaIndexCursor } =
-          currentFile
+        const { id, markdown, cursor, history, pathname, scrollTop, muyaIndexCursor } = currentFile
         // Must run while `currentFile` still points at the outgoing tab, so its
         // flushed edit is attributed to that tab and not lost on switch (#2938).
         if (oldCurrentFile) {
@@ -702,8 +700,7 @@ export const useEditorStore = defineStore('editor', {
           muyaIndexCursor,
           renderCursor: true,
           history,
-          scrollTop,
-          blocks
+          scrollTop
         })
       }
 
@@ -815,8 +812,7 @@ export const useEditorStore = defineStore('editor', {
         this.currentFile = fileState
         this.selectionWordCount = null
         if (fileState && typeof fileState.markdown === 'string') {
-          const { id, markdown, cursor, history, pathname, scrollTop, blocks, muyaIndexCursor } =
-            fileState
+          const { id, markdown, cursor, history, pathname, scrollTop, muyaIndexCursor } = fileState
           window.DIRNAME = pathname ? window.path.dirname(pathname) : ''
           bus.emit('file-changed', {
             id,
@@ -825,8 +821,7 @@ export const useEditorStore = defineStore('editor', {
             muyaIndexCursor,
             renderCursor: true,
             history,
-            scrollTop,
-            blocks
+            scrollTop
           })
         } else {
           window.DIRNAME = ''
@@ -1132,8 +1127,7 @@ export const useEditorStore = defineStore('editor', {
       cursor,
       muyaIndexCursor,
       history,
-      toc,
-      blocks
+      toc
     }: ContentChangePayload): void {
       const preferencesStore = usePreferencesStore()
       const { autoSave } = preferencesStore
@@ -1159,7 +1153,6 @@ export const useEditorStore = defineStore('editor', {
       if (cursor) tab.cursor = cursor
       if (muyaIndexCursor) tab.muyaIndexCursor = muyaIndexCursor
       if (history) tab.history = history
-      if (blocks) tab.blocks = blocks
 
       if (id === this.currentFile?.id && toc && !sameToc(toc, toRaw(this.listToc))) {
         this.listToc = toc

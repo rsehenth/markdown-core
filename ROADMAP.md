@@ -84,24 +84,18 @@ Measured on the same machine, documents and harness before and after (medians; s
 - Painted through the CSS Custom Highlight API: no document DOM, Markdown or clipboard changes; declared and detected languages stay with Prism. See `docs/tasks/ETAPA-05.md`.
 - Future improvements, not scheduled: editing mode, exported documents, and technical identifiers such as hashes, versions and test counters.
 
-### Stage 06 — Advanced Performance and Memory Optimization
+### Stage 06 — Final Performance and Memory Optimization (complete, awaiting owner approval)
 
-Objective: reduce memory usage and startup time without removing features.
+Measured before and after on the same machine, documents and harness; see `docs/tasks/ETAPA-06.md`.
 
-- Investigations recorded at the Stage 05 homologation (see `docs/tasks/ETAPA-05.md`):
-  - Large tables: a 2,000-row table did not enter reading mode within 30 s, with semantic highlighting off. Measure the base commit, find the cause and define a target.
-  - 800 px look-ahead: verify whether `VisibilityGate` preloads blocks inside the editor's nested scroll container (`rootMargin` versus `scrollMargin`), including the effect on Prism timing and the Stage 02B memory figures.
-  - Semantic highlighting limit: evaluate whether 2,000 occurrences per log block is the right bound for very large logs.
-- Baselines, large-document memory/rendering work and the first lazy-loading pass were done in Stage 02B. Mermaid, Vega/Vega-Lite, PlantUML, flowchart, export fonts and Prism grammars were already loaded on demand.
-- Future optimizations identified in Stage 02B (not implemented; see `docs/tasks/ETAPA-02B.md` §9):
-  - Index Muya sibling offsets (`LinkedList.offset`); selection-path computation costs ~7 ms per keystroke on 1,400-block documents.
-  - Lazy-load CodeMirror (source mode), with E2E coverage for starting in source mode.
-  - Make KaTeX inline rendering asynchronous so KaTeX can leave the startup bundle.
-  - Remove the now-unused `deep-equal` and `@types/deep-equal` dependencies (lockfile change; needs approval).
-  - Optionally debounce the per-keystroke `json-change` pipeline (Markdown serialization, word count, TOC, state snapshot) for very large documents.
-- Evaluate code-splitting and on-demand renderer chunks; avoid eagerly loading every grammar/library.
-- Improve startup time and cold-start behavior.
-- Profile and verify regressions with the existing metrics workflow.
+- Large tables: reading mode on 500 rows 4.5 s → 0.32 s and on 1,000 rows 17.7 s → 0.64 s. A 2,000-row table, which did not open within 30 s, takes 1.3 s.
+- 10,000-line log: private working set 496 → 235 MiB; keystroke 146 → 45 ms; reading mode 1.1 s → 0.08 s. All log levels near the viewport are colored, without the previous limit of 2,000 per block.
+- Stress document (1,400 code blocks): reading mode 0.71–1.03 s → 0.41–0.43 s; keystroke 54–73 → 43–46 ms.
+- The 800 px look-ahead now works inside the editor's scroll container.
+- Startup, opening time, and the memory of small and ordinary documents did not change.
+- Removed the unused `deep-equal` and `@types/deep-equal` dependencies.
+- Rejected after measurement: lazy-loading CodeMirror and KaTeX, releasing ordinary code blocks offscreen, and debouncing `json-change`.
+- Remaining limits: large tables are not virtualized (about 113 ms per keystroke and 0.5 GiB of private memory at 2,000 rows), and private memory grows while scrolling through large documents.
 
 ### Stage 07 — Security, Privacy and Offline Hardening
 
@@ -130,6 +124,7 @@ Tracked from the Stage 00 audit for dedicated treatment:
 ## Required before the first stable release
 
 - Investigate the pre-existing failure of the `multi-folder-sidebar` E2E spec: it times out waiting for the application to close after `SIGKILL`, identically on `cd8e7e6b` (before Stage 01), so the restore-after-restart assertions never run on Windows.
+- Investigate the intermittent failure of the `reading-mode` E2E test "closing a locked dirty tab honors Cancel, then explicitly unlocks and saves": it times out in most runs, equally on `7e2a2723` (before Stage 06). It covers unsaved changes.
 
 ## Feature reuse from MarkText v0.24.0
 

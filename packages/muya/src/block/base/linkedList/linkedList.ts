@@ -62,8 +62,16 @@ export class LinkedList<T extends ILinkedNode> {
         this.length += 1;
     }
 
+    // Paths are recomputed several times per keystroke, so these two walk the
+    // nodes directly instead of copying every sibling into an array.
     offset(node: T) {
-        return [...this.iterator()].indexOf(node);
+        let index = 0;
+        for (let current = this.head; current; current = current.next as Nullable<T>) {
+            if (current === node)
+                return index;
+            index++;
+        }
+        return -1;
     }
 
     remove(node: T) {
@@ -88,7 +96,14 @@ export class LinkedList<T extends ILinkedNode> {
         if (index < 0 || index >= this.length)
             return null;
 
-        return [...this.iterator()][index];
+        // Operation paths also carry keys such as 'meta', which must match no node.
+        let position = 0;
+        for (let current = this.head; current; current = current.next as Nullable<T>) {
+            if (position === index)
+                return current;
+            position++;
+        }
+        return undefined;
     }
 
     forEach(callback: (cur: T, i: number) => void) {
@@ -108,9 +123,7 @@ export class LinkedList<T extends ILinkedNode> {
     }
 
     map<M>(callback: (cur: T, i: number) => M): M[] {
-        return this.reduce((acc: M[], node: T, i: number) => {
-            return [...acc, callback(node, i)];
-        }, []);
+        return [...this.iterator()].map((node, i) => callback(node, i));
     }
 
     reduce<M>(callback: (memo: M, cur: T, i: number) => M, memo: M): M {

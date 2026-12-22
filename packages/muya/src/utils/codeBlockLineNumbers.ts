@@ -181,7 +181,7 @@ export class LineNumberLayoutManager {
         if (this._supportsIntersection) {
             this._intersectionObserver = new IntersectionObserver(
                 entries => this._onIntersect(entries),
-                { rootMargin: '200px 0px' },
+                { rootMargin: '200px 0px', scrollMargin: '200px 0px' },
             );
         }
         if (this._supportsResize) {

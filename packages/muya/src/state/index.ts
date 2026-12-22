@@ -137,7 +137,8 @@ class JSONState {
     }
 
     getMarkdown() {
-        return this.getMarkdownFromState(this.getState());
+        // Serialization only reads the tree, and this runs on every keystroke.
+        return this.getMarkdownFromState(this._state);
     }
 
     getTOC() {

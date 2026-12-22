@@ -20,6 +20,9 @@ const WIDE_RANGES: readonly [number, number][] = [
 // Nonspacing (Mn) and enclosing (Me) combining marks render with zero advance.
 const COMBINING_MARK = /\p{Mn}|\p{Me}/u;
 
+// Most table cells; every key press in a table measures all of them.
+const PRINTABLE_ASCII = /^[\x20-\x7E]*$/;
+
 // Format characters that occupy no columns (zero-width space family and BOM).
 function isZeroWidth(codePoint: number): boolean {
     return (
@@ -36,6 +39,9 @@ function isWide(codePoint: number): boolean {
 // Monospace columns: combining/zero-width characters count 0, wide/fullwidth count 2, others 1.
 // This is an approximation for table alignment, not browser text measurement.
 export default function stringWidth(str: string): number {
+    if (PRINTABLE_ASCII.test(str))
+        return str.length;
+
     let width = 0;
 
     for (const char of str) {

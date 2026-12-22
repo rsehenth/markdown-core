@@ -223,3 +223,42 @@ describe('serializeTable — pipe escaping (#3563)', () => {
         expect(reserialized).toBe(md);
     });
 });
+
+describe('serialization input', () => {
+    // JSONState.getMarkdown() passes the live document without copying it.
+    it('is never written to, for every block and list style', () => {
+        const markdown = [
+            '---\ntitle: a\n---',
+            '# H',
+            'Set\n===',
+            'text',
+            '> quote\n>\n> - nested',
+            '- a\n- b\n\n  loose',
+            '- [x] done\n- [ ] open',
+            '3. c\n4. d',
+            'a. x\nb. y',
+            '```js\n1\n```',
+            '    indented',
+            '| a | 中 |\n| :-- | --: |\n| 1 | 2 |',
+            '$$\nx\n$$',
+            '<div>h</div>',
+            '```mermaid\ngraph TD\n```',
+            '***',
+            '[^1]: note',
+            '[ref]: https://example.com',
+        ].join('\n\n');
+        const options = { footnote: true, isGitlabCompatibilityEnabled: true, trimUnnecessaryCodeBlockEmptyLines: false, frontMatter: true, fancyLists: true, math: true };
+        const state = new MarkdownToState(options as ConstructorParameters<typeof MarkdownToState>[0]).generate(markdown);
+        expect(new Set(state.map(({ name }) => name)).size).toBeGreaterThan(10);
+        const expected = new ExportMarkdown({ fancyLists: true }).generate(structuredClone(state));
+
+        const freeze = (value: unknown): void => {
+            if (value && typeof value === 'object') {
+                Object.freeze(value);
+                Object.values(value).forEach(freeze);
+            }
+        };
+        freeze(state);
+        expect(new ExportMarkdown({ fancyLists: true }).generate(state)).toBe(expected);
+    });
+});

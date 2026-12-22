@@ -91,6 +91,15 @@ describe('reading-mode semantic highlights', () => {
         expect(painted()).toEqual(['warning:WARN', 'error:ERROR']);
     });
 
+    it('colours every level of a log longer than one painting pass', () => {
+        const muya = bootMuya(`\`\`\`text\n${'ERROR refused\n'.repeat(2500)}\`\`\`\n`);
+        expect(painted()).toHaveLength(2500);
+        muya.search('refused');
+        expect(painted()).toHaveLength(2500);
+        muya.setReadOnly(false);
+        expect(painted()).toEqual([]);
+    });
+
     it('repaints a block once when search re-renders it', () => {
         const muya = bootMuya('- PASS: login\n');
         muya.search('login');

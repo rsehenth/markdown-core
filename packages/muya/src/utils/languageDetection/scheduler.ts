@@ -38,7 +38,7 @@ export class CodeLanguageDetectionScheduler {
         if (typeof IntersectionObserver !== 'undefined' && hasDomLayout()) {
             this._observer = new IntersectionObserver(
                 entries => this._onIntersect(entries),
-                { rootMargin: '200px 0px' },
+                { rootMargin: '200px 0px', scrollMargin: '200px 0px' },
             );
         }
         if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {

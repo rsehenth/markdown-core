@@ -1,3 +1,4 @@
+import type { IHighlight } from '../../../inline/model/types';
 import type { Muya } from '../../../muya';
 import type { IRenderCursor } from '../../../selection/types';
 import type {
@@ -10,10 +11,12 @@ import type CodeBlock from '../../commonMark/codeBlock';
 import type Code from '../../commonMark/codeBlock/code';
 import type HTMLPreview from '../../commonMark/html/htmlPreview';
 import { CLASS_NAMES, HTML_TAGS, VOID_HTML_TAGS } from '../../../config';
+import { hasSelectionEndpoint } from '../../../selection/dom';
 import { ChangeSource } from '../../../types';
 import { adjustOffset, escapeHTML, firstGraphemeLength, firstWordOfInfo, lastGraphemeLength, lineBounds } from '../../../utils';
 import { computeLineCount, LINE_NUMBERS_SPAN_MODE_CLASS, syncLineNumbersSpans, syncLineNumbersText } from '../../../utils/codeBlockLineNumbers';
 import { getHighlightHtml, MARKER_HASH } from '../../../utils/highlightHTML';
+import { isLogLanguage, splitLogChunks } from '../../../utils/logChunks';
 import prism, { loadedLanguages, transformAliasToOrigin, walkTokens } from '../../../utils/prism/index';
 import { tabText } from '../../../utils/tab';
 import Content from '../../base/content';
@@ -74,6 +77,24 @@ function parseSelector(str = '') {
     }
 
     return { tag, id, className, isVoid };
+}
+
+interface ILogChunk {
+    element: HTMLElement;
+    start: number;
+    text: string;
+    // The final chunk also carries the break that makes a trailing newline reachable.
+    suffix: string;
+}
+
+function highlightsWithin(highlights: IHighlight[], start: number, end: number): IHighlight[] {
+    return highlights
+        .filter(highlight => highlight.start < end && highlight.end > start)
+        .map(highlight => ({
+            ...highlight,
+            start: Math.max(highlight.start, start) - start,
+            end: Math.min(highlight.end, end) - start,
+        }));
 }
 
 const LANG_HASH = {
@@ -170,19 +191,100 @@ class CodeBlockContent extends Content {
             (this.outContainer?.attachments?.head as HTMLPreview).update(text);
     }
 
-    override update(_cursor?: IRenderCursor, highlights = []) {
-        const { _lang: lang, text } = this;
+    // A large log renders as line-aligned chunks, and only those near the viewport
+    // hold token DOM: 10,000 lines would otherwise keep about 240,000 nodes.
+    private _chunks: ILogChunk[] = [];
+    private _revealed = new Set<number>();
+    private _chunkHighlights: IHighlight[] = [];
+
+    get revealedChunks(): HTMLElement[] | null {
+        return this._chunks.length
+            ? this._chunks.filter((_, index) => this._revealed.has(index)).map(({ element }) => element)
+            : null;
+    }
+
+    private _renderChunks(parts: string[], highlights: IHighlight[], suffix: string): void {
+        const domNode = this.domNode!;
+        const { visibilityGate } = this.muya;
+        // Native edits can merge or drop chunk elements.
+        const reusable = this._chunks.length === parts.length
+            && domNode.childNodes.length === parts.length
+            && this._chunks.every(({ element }, index) => element === domNode.childNodes[index]);
+        const elements = reusable
+            ? this._chunks.map(({ element }) => element)
+            : parts.map(() => document.createElement('span'));
+        if (!reusable) {
+            this._cancelChunks();
+            domNode.replaceChildren(...elements);
+        }
+
+        let start = 0;
+        this._chunkHighlights = highlights;
+        this._chunks = parts.map((text, index) => {
+            const chunk = {
+                element: elements[index],
+                start,
+                text,
+                suffix: index === parts.length - 1 ? suffix : '',
+            };
+            start += text.length;
+            return chunk;
+        });
+        this._chunks.forEach((chunk, index) => {
+            this._renderChunk(chunk, this._revealed.has(index));
+            if (!reusable)
+                visibilityGate.track(chunk.element, visible => this._setChunkRevealed(index, visible));
+        });
+    }
+
+    private _renderChunk({ element, start, text, suffix }: ILogChunk, tokenize: boolean): void {
+        this._renderCode(element, text, highlightsWithin(this._chunkHighlights, start, start + text.length), suffix, tokenize);
+    }
+
+    private _setChunkRevealed(index: number, revealed: boolean): void {
+        const chunk = this._chunks[index];
+        if (!chunk || revealed === this._revealed.has(index))
+            return;
+        const { element } = chunk;
+        // Rendering replaces the text nodes a selection may end in.
+        const holdsSelection = hasSelectionEndpoint(element);
+        if (!revealed && holdsSelection)
+            return;
+        const state = holdsSelection ? this.muya.getSelectionState() : null;
+        if (revealed)
+            this._revealed.add(index);
+        else
+            this._revealed.delete(index);
+        this._renderChunk(chunk, revealed);
+        if (revealed)
+            this.muya.semanticHighlights?.paintChunk(this, element);
+        else
+            this.muya.semanticHighlights?.clear(element);
+        if (state)
+            this.muya.setSelection(state);
+    }
+
+    private _cancelChunks(): void {
+        for (const { element } of this._chunks) {
+            this.muya.visibilityGate.cancel(element);
+            this.muya.semanticHighlights.clear(element);
+        }
+        this._chunks = [];
+    }
+
+    /** Stops observing chunks when the block leaves the document. */
+    releaseChunks(): void {
+        this._cancelChunks();
+        this._revealed.clear();
+        this._chunkHighlights = [];
+    }
+
+    /** Without `highlights`, the block keeps the search highlights it currently shows. */
+    override update(_cursor?: IRenderCursor, highlights: IHighlight[] = this.muya.editor.searchModule?.renderedHighlights(this) ?? []) {
+        const { text } = this;
         const parentCode = this.parent as Code | null;
         if (parentCode?.copyButton && parentCode.parent?.blockName === 'code-block')
             parentCode.copyButton.hidden = !text;
-        const fullLengthLang = transformAliasToOrigin([lang])[0];
-        const domNode = this.domNode!;
-        const code = escapeHTML(getHighlightHtml(text, highlights, true))
-            .replace(new RegExp(MARKER_HASH['<'], 'g'), '<')
-            .replace(new RegExp(MARKER_HASH['>'], 'g'), '>')
-            .replace(new RegExp(MARKER_HASH['"'], 'g'), '"')
-            .replace(new RegExp(MARKER_HASH['\''], 'g'), '\'');
-
         // A final newline lays out no line of its own, so the caret after it has
         // nowhere to sit (#5114). Appended after highlighting: Prism's
         // keep-markup drops empty elements. Wrapped: Chromium puts the caret
@@ -193,21 +295,13 @@ class CodeBlockContent extends Content {
             ? `<span class="${CLASS_NAMES.MU_TRAILING_BREAK}"><br></span>`
             : '';
 
-        if (
-            !this.highlightDeferred
-            && fullLengthLang
-            && /\S/.test(code)
-            && loadedLanguages.has(fullLengthLang)
-        ) {
-            const wrapper = document.createElement('div');
-            wrapper.classList.add(`language-${fullLengthLang}`);
-            wrapper.innerHTML = code;
-            prism.highlightElement(wrapper, false, function (this: HTMLElement) {
-                replaceIfChanged(domNode, this.innerHTML + trailingBreak);
-            });
+        const chunks = this._codeBlock && isLogLanguage(this._lang) ? splitLogChunks(text) : null;
+        if (chunks) {
+            this._renderChunks(chunks, highlights, trailingBreak);
         }
         else {
-            replaceIfChanged(domNode, code + trailingBreak);
+            this.releaseChunks();
+            this._renderCode(this.domNode!, text, highlights, trailingBreak, !this.highlightDeferred);
         }
         this.muya.semanticHighlights?.refresh(this);
 
@@ -216,6 +310,32 @@ class CodeBlockContent extends Content {
         // Re-render the math/diagram/html preview too; undo/redo reaches this
         // block only through update(), not inputHandler (#1632).
         this._updatePreviewIfHave(text);
+    }
+
+    private _renderCode(domNode: HTMLElement, text: string, highlights: IHighlight[], suffix: string, tokenize: boolean): void {
+        const fullLengthLang = transformAliasToOrigin([this._lang])[0];
+        const code = escapeHTML(getHighlightHtml(text, highlights, true))
+            .replace(new RegExp(MARKER_HASH['<'], 'g'), '<')
+            .replace(new RegExp(MARKER_HASH['>'], 'g'), '>')
+            .replace(new RegExp(MARKER_HASH['"'], 'g'), '"')
+            .replace(new RegExp(MARKER_HASH['\''], 'g'), '\'');
+
+        if (
+            tokenize
+            && fullLengthLang
+            && /\S/.test(code)
+            && loadedLanguages.has(fullLengthLang)
+        ) {
+            const wrapper = document.createElement('div');
+            wrapper.classList.add(`language-${fullLengthLang}`);
+            wrapper.innerHTML = code;
+            prism.highlightElement(wrapper, false, function (this: HTMLElement) {
+                replaceIfChanged(domNode, this.innerHTML + suffix);
+            });
+        }
+        else {
+            replaceIfChanged(domNode, code + suffix);
+        }
     }
 
     private _lastLineCount = -1;

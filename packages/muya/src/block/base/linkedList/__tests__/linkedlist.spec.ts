@@ -118,6 +118,13 @@ describe('test LinkedList', () => {
             linkedList?.append(node);
             expect(linkedList?.find(0)).toBe(node);
             expect(linkedList?.find(1)).toBeFalsy();
+
+            const second = createLinkedNode();
+            linkedList?.append(second);
+            expect(linkedList?.find(1)).toBe(second);
+            expect(linkedList?.find(-1)).toBeFalsy();
+            // The incremental applier looks up non-positional path keys here.
+            expect(linkedList?.find('meta' as never)).toBeFalsy();
         });
     });
 

@@ -1,16 +1,16 @@
 import type Content from '../block/base/content';
 import type CodeBlock from '../block/commonMark/codeBlock';
+import type CodeBlockContent from '../block/content/codeBlockContent';
 import type { Muya } from '../muya';
 import type { SemanticContext, SemanticKind } from '../utils/semanticStatus';
 import { CLASS_NAMES } from '../config';
+import { isLogLanguage } from '../utils/logChunks';
 import { findStatuses, mayContainStatus } from '../utils/semanticStatus';
 
-const PLAIN_TEXT_LANGUAGES = new Set(['', 'text', 'txt', 'plain', 'plaintext', 'log', 'logs', 'output']);
 // Struck text no longer states a status; hidden markers are not visible text.
 const IGNORED_TEXT = `.${CLASS_NAMES.MU_HIDE}, del`;
-// shortcut: only the first 2,000 levels of one log block are coloured, window by
-// viewport if larger logs need full coverage.
-const MAX_STATUSES_PER_BLOCK = 2000;
+// Bounds one painting pass. Large logs paint chunk by chunk, so they stay below it.
+const MAX_STATUSES_PER_PASS = 2000;
 
 interface IPaintedRange {
     kind: SemanticKind;
@@ -28,7 +28,7 @@ function contextOf(content: Content): SemanticContext | null {
         case 'codeblock.content': {
             const owner = parent?.parent;
             return owner?.blockName === 'code-block'
-                && PLAIN_TEXT_LANGUAGES.has((owner as CodeBlock).displayLanguage.toLowerCase())
+                && isLogLanguage((owner as CodeBlock).displayLanguage)
                 ? 'log'
                 : null;
         }
@@ -52,7 +52,8 @@ function highlightFor(kind: SemanticKind): Highlight {
  * The document DOM, selection, clipboard and Markdown are never touched.
  */
 export class SemanticHighlights {
-    private _painted = new Map<Content, IPaintedRange[]>();
+    // Keyed by the painted element: a block's content, or one chunk of a large log.
+    private _painted = new Map<HTMLElement, IPaintedRange[]>();
     private _supported = typeof Highlight !== 'undefined' && typeof CSS !== 'undefined' && 'highlights' in CSS;
 
     constructor(private _muya: Muya) {}
@@ -61,36 +62,55 @@ export class SemanticHighlights {
     refresh(content: Content): void {
         if (!this._supported || !content.domNode)
             return;
-        this._clear(content);
-        const { isReadOnly, options, visibilityGate } = this._muya;
-        if (!isReadOnly || !options.semanticHighlighting || !mayContainStatus(content.text))
+        const { highlightDeferred, revealedChunks } = content as CodeBlockContent;
+        this._muya.visibilityGate.cancel(content.domNode);
+        this.clear(content.domNode);
+        if (revealedChunks) {
+            for (const chunk of revealedChunks)
+                this.paintChunk(content, chunk);
             return;
-        const context = contextOf(content);
+        }
+        const context = this._isActive && mayContainStatus(content.text) ? contextOf(content) : null;
         if (!context)
             return;
-        if (context !== 'log')
-            visibilityGate.whenVisible(content.domNode, () => this._paint(content, context));
+        if (context !== 'log') {
+            this._muya.visibilityGate.whenVisible(content.domNode, () => this._paint(content.domNode!, context));
+            return;
+        }
         // A deferred code block refreshes again when its own gate reveals it.
-        else if (!(content as Content & { highlightDeferred?: boolean }).highlightDeferred)
-            this._paint(content, context);
+        if (!highlightDeferred)
+            this._paint(content.domNode, context);
+    }
+
+    /** Repaints one chunk of a large log; the other chunks keep their ranges. */
+    paintChunk(content: Content, chunk: HTMLElement): void {
+        this.clear(chunk);
+        const context = this._supported && this._isActive && contextOf(content);
+        if (context)
+            this._paint(chunk, context);
     }
 
     reset(): void {
-        for (const content of [...this._painted.keys()])
-            this._clear(content);
+        for (const root of [...this._painted.keys()])
+            this.clear(root);
     }
 
-    private _clear(content: Content): void {
-        this._muya.visibilityGate.cancel(content.domNode!);
-        for (const { kind, range } of this._painted.get(content) ?? [])
+    /** Drops the ranges of an element whose text nodes are being replaced or removed. */
+    clear(root: HTMLElement): void {
+        for (const { kind, range } of this._painted.get(root) ?? [])
             highlightFor(kind).delete(range);
-        this._painted.delete(content);
+        this._painted.delete(root);
     }
 
-    private _paint(content: Content, context: SemanticContext): void {
+    private get _isActive(): boolean {
+        const { isReadOnly, options } = this._muya;
+        return isReadOnly && !!options.semanticHighlighting;
+    }
+
+    private _paint(root: HTMLElement, context: SemanticContext): void {
         const nodes: { node: Text; start: number }[] = [];
         let text = '';
-        const walker = document.createTreeWalker(content.domNode!, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
             const node = walker.currentNode as Text;
             if (node.parentElement?.closest(IGNORED_TEXT))
@@ -107,7 +127,7 @@ export class SemanticHighlights {
                 index++;
             return { node: nodes[index].node, offset: offset - nodes[index].start };
         };
-        for (const { start, end, kind } of findStatuses(text, context, MAX_STATUSES_PER_BLOCK)) {
+        for (const { start, end, kind } of findStatuses(text, context, MAX_STATUSES_PER_PASS)) {
             const from = locate(start, false);
             const to = locate(end, true);
             const range = new StaticRange({
@@ -120,6 +140,6 @@ export class SemanticHighlights {
             painted.push({ kind, range });
         }
         if (painted.length)
-            this._painted.set(content, painted);
+            this._painted.set(root, painted);
     }
 }

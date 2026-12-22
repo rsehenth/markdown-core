@@ -23,55 +23,54 @@ from the installed dependency tree described by `pnpm-lock.yaml`.
 11. chokidar 5.0.0 (MIT)
 12. codemirror 5.65.21 (MIT)
 13. command-exists 1.2.9 (MIT)
-14. deep-equal 2.2.3 (MIT)
-15. dom-autoscroller 2.3.4 (MIT)
-16. dompurify 3.4.17 ((MPL-2.0 OR Apache-2.0))
-17. dragula 3.7.3 (MIT)
-18. electron-log 5.4.4 (MIT)
-19. electron-store 11.0.2 (MIT)
-20. electron-updater 6.8.12 (MIT)
-21. element-plus 2.14.7 (MIT)
-22. entities 7.0.1 (BSD-2-Clause)
-23. fast-diff 1.3.0 (Apache-2.0)
-24. flowchart.js 1.18.1 (MIT)
-25. font-list 2.1.0 (MIT)
-26. fs-extra 11.4.1 (MIT)
-27. fuse.js 7.5.0 (Apache-2.0)
-28. fuzzaldrin 2.1.0 (MIT)
-29. github-markdown-css 5.9.0 (MIT)
-30. html-tags 5.1.0 (MIT)
-31. iso-639-1 3.1.6 (MIT)
-32. joplin-turndown-plugin-gfm 1.0.12 (MIT)
-33. katex 0.19.1 (MIT)
-34. keytar 7.9.0 (MIT)
-35. lodash 4.18.1 (MIT)
-36. marked 18.2.0 (MIT)
-37. marked-highlight 2.2.4 (MIT)
-38. mermaid 12.2.0 (MIT)
-39. minimatch 10.2.6 (BlueOak-1.0.0)
-40. mitt 3.0.1 (MIT)
-41. ms 2.1.3 (MIT)
-42. native-keymap 3.3.9 (MIT)
-43. ot-json1 1.0.2 (ISC)
-44. ot-text-unicode 4.0.0 (ISC)
-45. pako 3.0.3 ((MIT AND Zlib))
-46. pathe 2.0.3 (MIT)
-47. pinia 4.1.0 (MIT)
-48. plantuml-encoder 1.4.0 (MIT)
-49. prismjs 1.30.0 (MIT)
-50. rxjs 7.8.2 (Apache-2.0)
-51. snabbdom 3.6.4 (MIT)
-52. snabbdom-to-html 7.1.0 (MIT)
-53. snapsvg-cjs 0.0.6 (MIT)
-54. turndown 7.2.4 (MIT)
-55. underscore 1.13.8 (MIT)
-56. vega 6.4.0 (BSD-3-Clause)
-57. vega-embed 7.3.0 (BSD-3-Clause)
-58. vega-lite 6.5.0 (BSD-3-Clause)
-59. vue-i18n 11.4.16 (MIT)
-60. vue-router 5.4.0 (MIT)
-61. webfontloader 1.6.28 (Apache-2.0)
-62. write-file-atomic 8.0.0 (ISC)
+14. dom-autoscroller 2.3.4 (MIT)
+15. dompurify 3.4.17 ((MPL-2.0 OR Apache-2.0))
+16. dragula 3.7.3 (MIT)
+17. electron-log 5.4.4 (MIT)
+18. electron-store 11.0.2 (MIT)
+19. electron-updater 6.8.12 (MIT)
+20. element-plus 2.14.7 (MIT)
+21. entities 7.0.1 (BSD-2-Clause)
+22. fast-diff 1.3.0 (Apache-2.0)
+23. flowchart.js 1.18.1 (MIT)
+24. font-list 2.1.0 (MIT)
+25. fs-extra 11.4.1 (MIT)
+26. fuse.js 7.5.0 (Apache-2.0)
+27. fuzzaldrin 2.1.0 (MIT)
+28. github-markdown-css 5.9.0 (MIT)
+29. html-tags 5.1.0 (MIT)
+30. iso-639-1 3.1.6 (MIT)
+31. joplin-turndown-plugin-gfm 1.0.12 (MIT)
+32. katex 0.19.1 (MIT)
+33. keytar 7.9.0 (MIT)
+34. lodash 4.18.1 (MIT)
+35. marked 18.2.0 (MIT)
+36. marked-highlight 2.2.4 (MIT)
+37. mermaid 12.2.0 (MIT)
+38. minimatch 10.2.6 (BlueOak-1.0.0)
+39. mitt 3.0.1 (MIT)
+40. ms 2.1.3 (MIT)
+41. native-keymap 3.3.9 (MIT)
+42. ot-json1 1.0.2 (ISC)
+43. ot-text-unicode 4.0.0 (ISC)
+44. pako 3.0.3 ((MIT AND Zlib))
+45. pathe 2.0.3 (MIT)
+46. pinia 4.1.0 (MIT)
+47. plantuml-encoder 1.4.0 (MIT)
+48. prismjs 1.30.0 (MIT)
+49. rxjs 7.8.2 (Apache-2.0)
+50. snabbdom 3.6.4 (MIT)
+51. snabbdom-to-html 7.1.0 (MIT)
+52. snapsvg-cjs 0.0.6 (MIT)
+53. turndown 7.2.4 (MIT)
+54. underscore 1.13.8 (MIT)
+55. vega 6.4.0 (BSD-3-Clause)
+56. vega-embed 7.3.0 (BSD-3-Clause)
+57. vega-lite 6.5.0 (BSD-3-Clause)
+58. vue-i18n 11.4.16 (MIT)
+59. vue-router 5.4.0 (MIT)
+60. webfontloader 1.6.28 (Apache-2.0)
+61. write-file-atomic 8.0.0 (ISC)
 
 ## License texts
 
@@ -609,35 +608,6 @@ THE SOFTWARE.
 The MIT License (MIT)
 
 Copyright (c) 2014 Matthew Conlen
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## deep-equal 2.2.3
-
-- License: MIT
-- Repository: https://github.com/inspect-js/node-deep-equal
-
-```text
-MIT License
-
-Copyright (c) 2012, 2013, 2014 James Halliday <mail@substack.net>, 2009 Thomas Robinson <280north.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

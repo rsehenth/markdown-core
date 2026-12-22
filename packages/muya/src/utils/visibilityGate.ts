@@ -1,20 +1,21 @@
 import { hasDomLayout } from './layoutSupport';
 
 // Look one viewport ahead so blocks are usually highlighted before they scroll in.
-const ROOT_MARGIN = '800px 0px';
+const LOOK_AHEAD = '800px 0px';
 
-// One shared observer that runs a callback once, the first time an element
-// nears the viewport. Without real layout (tests, no IntersectionObserver)
-// callbacks run immediately, so behaviour matches the ungated path.
+// One shared observer for every element whose rendering depends on being near the
+// viewport. Without real layout (tests, no IntersectionObserver) callbacks run
+// immediately, so behaviour matches the ungated path.
 export class VisibilityGate {
-    private _callbacks = new Map<Element, () => void>();
+    private _callbacks = new Map<Element, (visible: boolean) => void>();
     private _observer: IntersectionObserver | null = null;
 
     constructor() {
         if (typeof IntersectionObserver !== 'undefined' && hasDomLayout()) {
             this._observer = new IntersectionObserver(
                 entries => this._onIntersect(entries),
-                { rootMargin: ROOT_MARGIN },
+                // rootMargin only grows the window; hosts that scroll the editor itself need scrollMargin.
+                { rootMargin: LOOK_AHEAD, scrollMargin: LOOK_AHEAD },
             );
         }
     }
@@ -23,9 +24,20 @@ export class VisibilityGate {
         return this._observer !== null;
     }
 
+    /** Runs once, the first time the element nears the viewport. */
     whenVisible(element: Element, callback: () => void): void {
-        if (!this._observer) {
+        this.track(element, (visible) => {
+            if (!visible)
+                return;
+            this.cancel(element);
             callback();
+        });
+    }
+
+    /** Runs whenever the element nears or leaves the viewport, starting with its current state. */
+    track(element: Element, callback: (visible: boolean) => void): void {
+        if (!this._observer) {
+            callback(true);
             return;
         }
         this._callbacks.set(element, callback);
@@ -50,14 +62,7 @@ export class VisibilityGate {
     }
 
     private _onIntersect(entries: IntersectionObserverEntry[]): void {
-        for (const entry of entries) {
-            if (!entry.isIntersecting)
-                continue;
-            const callback = this._callbacks.get(entry.target);
-            if (!callback)
-                continue;
-            this.cancel(entry.target);
-            callback();
-        }
+        for (const entry of entries)
+            this._callbacks.get(entry.target)?.(entry.isIntersecting);
     }
 }

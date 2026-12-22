@@ -147,7 +147,7 @@ class Selection {
 
     getTextSelection(): IResolvedTextSelection | null {
         const state = this.getSelectionState();
-        const selection = state?.kind === SelectionType.TEXT ? this._resolveText(state, { includeFormats: false, validateOffsets: false }) : null;
+        const selection = state?.kind === SelectionType.TEXT ? this._resolveText(state, { includePresentation: false, validateOffsets: false }) : null;
         if (!selection)
             return null;
         const { anchor, focus, context } = selection;
@@ -170,6 +170,10 @@ class Selection {
     }
 
     getImageSelection(): IImageSelection | null {
+        // Every block render asks for the selected image; resolving a text selection
+        // here would force a layout per block.
+        if (this.type !== SelectionType.IMAGE)
+            return null;
         const selection = this.getSelection();
         return selection?.kind === SelectionType.IMAGE ? selection : null;
     }
@@ -353,7 +357,7 @@ class Selection {
 
     private _resolveText(
         state: Extract<TSelectionState, { kind: SelectionType.TEXT }>,
-        { includeFormats = true, validateOffsets = true } = {},
+        { includePresentation = true, validateOffsets = true } = {},
     ): ITextSelection | null {
         const endpoints = resolveTextSelectionEndpoints(this._muya, state, { validateOffsets });
         if (!endpoints)
@@ -370,10 +374,10 @@ class Selection {
         if (!isCollapsed)
             direction = order < 0 ? SelectionDirection.FORWARD : SelectionDirection.BACKWARD;
         const format = anchorBlock as Format;
-        const native = this._readNative();
+        const native = includePresentation ? this._readNative() : null;
         const cursorCoords = native ? getCursorCoords(direction === SelectionDirection.FORWARD) : null;
         const range = native ? document.getSelection()?.getRangeAt(0) : null;
-        const formats = includeFormats && isSelectionInSameBlock && typeof format.getFormatsInRange === 'function'
+        const formats = includePresentation && isSelectionInSameBlock && typeof format.getFormatsInRange === 'function'
             ? format.getFormatsInRange().formats
             : [];
         return {

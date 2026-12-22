@@ -80,8 +80,6 @@ export interface IFileState {
   viewState?: DocumentViewState | null
   muyaIndexCursor: unknown
   notifications: FileNotification[]
-  // Muya block tree; only populated for the actively edited tab.
-  blocks?: unknown
   isMixedLineEndings?: boolean
 }
 

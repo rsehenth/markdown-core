@@ -1,6 +1,6 @@
 # Stage 08D — First-run experience, project identity and usability
 
-**Status: approved by the owner and closed on 2026-12-22.** Base commit: `e572890b5a85aac2c935d3df19e30ad938094f7c` (previous 1.0.0 candidate). The definitive candidate below is built from local commit `1b53d9ca8bd2c7222da40e8d2c6e350f795b541b`; its manifest signature is pending the owner. No push, tag or release was made. Earlier candidates under `dist/` were not modified.
+**Status: approved by the owner and closed on 2026-12-22.** Base commit: `e572890b5a85aac2c935d3df19e30ad938094f7c` (previous 1.0.0 candidate). The definitive candidate below is built from local commit `1b53d9ca8bd2c7222da40e8d2c6e350f795b541b`; the owner signed its manifest and the signature was verified. No push, tag or release was made. Earlier candidates under `dist/` were not modified.
 
 ## Delivered
 
@@ -89,6 +89,8 @@ Built once from a clean detached checkout with Node.js 24.24.0, pnpm 10.33.4, El
 | `markdown-core-win-x64-1.0.0-portable.exe` | 131,976,428 | `dcae2a0d7a71b081ec6ebeb9be50248b816875ea6fc7a39c0a48df921a367fd1` |
 | `markdown-core-win-x64-1.0.0.zip` | 193,641,298 | `169848a12193dcd5e35d3a6b66cb38693f29137a77851df873bb5845d681a54c` |
 | `markdown-core-update.json` | 1,103 | `d7990324f86cae6481ca7f085c168beb5a58a606051dbe12e955faba8eddda4d` |
-| `markdown-core-update.json.sig` | 64 | Pending owner signature |
+| `markdown-core-update.json.sig` | 64 | `e79c800d86bdba5443238b34b77a10972c2a21cbe49ed556803ddc189606bb23` |
 
-Verification: the ZIP test passed; the setup, portable and ZIP payloads match the unpacked build in 113 files each; 18,941 ASAR file hashes (55 unpacked) and the executable's ASAR header record match; the fuse settings are as required; the embedded public key matches the approved fingerprint `e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059`; the MIT license and third-party notices ship under `resources/licenses`; Authenticode is `NotSigned`, as intended; `--version` reports 1.0.0. ASAR SHA-256: `55252e75be4e7e90af6207713623b1ee05d3dc787deed636d3200392b9755f4c`.
+Verification: the ZIP test passed; the setup, portable and ZIP payloads match the unpacked build in 113 files each; 18,941 ASAR file hashes (55 unpacked) and the executable's ASAR header record match; the fuse settings are as required; the embedded public key matches the approved fingerprint `e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059`; the MIT license and third-party notices ship under `resources/licenses`; Authenticode is `NotSigned`, as intended; `--version` reports 1.0.0. The owner signed the manifest in a local console. `update-release.ts verify` accepted the detached signature against the approved public key and rechecked the size and SHA-256 of all three artifacts. Stage 09 needs separate owner authorization.
+
+ASAR SHA-256: `55252e75be4e7e90af6207713623b1ee05d3dc787deed636d3200392b9755f4c`.

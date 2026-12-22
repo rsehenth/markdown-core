@@ -144,7 +144,7 @@ Measured before and after on the same machine, documents and harness; see `docs/
 
 ### Stage 08D — First-run experience, project identity and usability
 
-- **Complete, approved by the owner:** welcome guide on new profiles (reopenable from Help), one shared About presentation naming the project owner, a toolbar print button, and fixes for plain-text printing and for the installer's association selection on new profiles. The definitive 1.0.0 packages were built from this stage; the manifest signature is pending the owner. See the [Stage 08D report](docs/tasks/ETAPA-08D.md).
+- **Complete, approved by the owner:** welcome guide on new profiles (reopenable from Help), one shared About presentation naming the project owner, a toolbar print button, and fixes for plain-text printing and for the installer's association selection on new profiles. The definitive 1.0.0 packages were built from this stage, and their signed manifest is verified. See the [Stage 08D report](docs/tasks/ETAPA-08D.md).
 
 ### Stage 08E — Final performance and memory audit (waived by the owner)
 

@@ -95,4 +95,23 @@ test.describe('Theme switching', () => {
 
     expect(lightColor).not.toBe(darkColor)
   })
+  test('Independent document and code themes swap CSS without rebuilding highlighted code', async() => {
+    await clickMenuById(app, 'light')
+    await setSourceMarkdown(page, app, '```js\n// note\nconst answer = 42\n```\n')
+    const keyword = page.locator('.mu-code-block .token.keyword').first()
+    await keyword.waitFor()
+    await keyword.evaluate((node) => node.setAttribute('data-kept', ''))
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.emit('set-user-preference', { documentTheme: 'dark', codeTheme: 'nord' })
+    })
+    await expect(page.locator('.mu-code-block').first()).toHaveCSS('background-color', 'rgb(59, 66, 82)')
+    // Nord's own comment colour is below 2:1; the line-number colour replaces it.
+    await expect(page.locator('.mu-code-block .token.comment')).toHaveCSS('color', 'rgb(170, 174, 182)')
+    await expect(page.locator('.document-body')).toHaveCSS('background-color', 'rgb(40, 40, 40)')
+    await expect(page.locator('body')).not.toHaveClass(/mc-ui-dark/)
+    await expect(page.locator('.mu-code-block .token[data-kept]')).toHaveCount(1)
+    await app.evaluate(({ ipcMain }) => {
+      ipcMain.emit('set-user-preference', { documentTheme: '', codeTheme: '' })
+    })
+  })
 })

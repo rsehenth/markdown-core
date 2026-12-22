@@ -145,7 +145,7 @@ import {
 } from '@/util/tocNavigation'
 import { findActiveHeadingSlug, type HeadingPosition } from '@/util/findActiveHeading'
 import { addCommonStyle, setEditorWidth } from '@/util/theme'
-import { isDarkThemeId, resolveMermaidTheme } from 'common/theme'
+import { isDarkThemeId, resolveDocumentTheme, resolveMermaidTheme } from 'common/theme'
 import { usePreferencesStore } from '@/store/preferences'
 import {
   registerDocumentView,
@@ -221,6 +221,7 @@ const {
   imageRelativeDirectoryName,
   imageFolderPath,
   theme,
+  documentTheme,
   mermaidLightTheme,
   mermaidDarkTheme,
   sequenceTheme,
@@ -480,18 +481,21 @@ watch(tabSize, (value, oldValue) => {
   }
 })
 
-watch([theme, mermaidLightTheme, mermaidDarkTheme], () => {
+watch([theme, documentTheme, mermaidLightTheme, mermaidDarkTheme], () => {
   if (!editor.value) return
-  const dark = isDarkThemeId(theme.value)
+  const themeId = resolveDocumentTheme(theme.value, documentTheme.value)
+  const dark = isDarkThemeId(themeId)
   const mermaidTheme = resolveMermaidTheme(
-    theme.value,
+    themeId,
     mermaidLightTheme.value,
     mermaidDarkTheme.value
   )
   const vegaTheme = dark ? 'dark' : 'latimes'
   const options = editor.value.options
   if (mermaidTheme === options.mermaidTheme && vegaTheme === options.vegaTheme) return
-  editor.value.setOptions({ mermaidTheme, vegaTheme }, true)
+  // Only rendered diagrams bake a theme in; without one, a rebuild would just drop highlighting.
+  const hasDiagrams = !!editor.value.domNode.querySelector('.mu-diagram-block')
+  editor.value.setOptions({ mermaidTheme, vegaTheme }, hasDiagrams)
 })
 
 watch(sequenceTheme, (value, oldValue) => {
@@ -1810,10 +1814,11 @@ onMounted(() => {
     getPathForFile: (file: File) => window.electron.webUtils.getPathForFile(file)
   }
 
-  const darkTheme = isDarkThemeId(theme.value)
+  const themeId = resolveDocumentTheme(theme.value, documentTheme.value)
+  const darkTheme = isDarkThemeId(themeId)
   Object.assign(options, {
     mermaidTheme: resolveMermaidTheme(
-      theme.value,
+      themeId,
       mermaidLightTheme.value,
       mermaidDarkTheme.value
     ),

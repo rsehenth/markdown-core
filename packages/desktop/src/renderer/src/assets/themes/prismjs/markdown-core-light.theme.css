@@ -1,0 +1,69 @@
+:root {
+  --editorBgColor: #f3f6f8;
+  --codeBlockBgColor: #f3f6f8;
+  --codeBlockColor: #152238;
+  --mc-line-number-color: #56657a;
+}
+
+code[class*='language-'],
+pre[class*='language-'] {
+  color: #152238;
+}
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #56657a;
+  font-style: italic;
+}
+.token.punctuation {
+  color: #152238;
+}
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.attr-name,
+.token.deleted {
+  color: #9b2452;
+}
+.token.boolean,
+.token.number {
+  color: #6f3fb0;
+}
+.token.selector,
+.token.string,
+.token.char,
+.token.builtin,
+.token.attr-value,
+.token.inserted {
+  color: #8a3d12;
+}
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+  color: #44526a;
+  background: none;
+}
+.token.function,
+.token.class-name {
+  color: #1f52a3;
+}
+.token.keyword,
+.token.atrule {
+  color: #0b6b63;
+}
+.token.regex,
+.token.important,
+.token.variable {
+  color: #7a5200;
+}
+.token.important,
+.token.bold {
+  font-weight: bold;
+}
+.token.italic {
+  font-style: italic;
+}

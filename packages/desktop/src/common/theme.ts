@@ -87,3 +87,27 @@ export const getThemeBackgroundColor = (theme: string | undefined): string => {
   if (exact) return exact
   return isDarkThemeId(theme) ? DARK_FALLBACK_BACKGROUND : LIGHT_FALLBACK_BACKGROUND
 }
+
+/** Palettes that colour code blocks only; they are not application themes. */
+export const CODE_ONLY_THEMES: readonly string[] = Object.freeze([
+  'markdown-core-light',
+  'markdown-core-dark'
+])
+
+export const isDarkCodeThemeId = (theme: unknown): boolean =>
+  theme === 'markdown-core-dark' || isDarkThemeId(theme)
+
+/** An empty `documentTheme` keeps the document linked to the interface theme. */
+export const resolveDocumentTheme = (theme: string, documentTheme?: string): string =>
+  documentTheme || theme
+
+export const APPEARANCE_DEFAULTS = Object.freeze({
+  theme: 'light',
+  lightModeTheme: 'light',
+  darkModeTheme: 'dark',
+  documentTheme: '',
+  codeTheme: '',
+  accentColor: '',
+  // Last on purpose: enabling it makes the main process apply the system's theme.
+  followSystemTheme: true
+})

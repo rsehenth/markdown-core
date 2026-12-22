@@ -68,7 +68,7 @@ onBeforeUnmount(stopListeningForEscape)
   line-height: 1.5;
 }
 
-body.dark .el-popper.mt-icon-tooltip {
+body.mc-ui-dark .el-popper.mt-icon-tooltip {
   --icon-tooltip-text-tint: #fff;
 }
 </style>

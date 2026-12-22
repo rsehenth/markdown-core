@@ -37,8 +37,14 @@ import {
   solarizedLight,
   ayuLight,
   everforestLight,
-  rosePineDawn
+  rosePineDawn,
+  markdownCoreLightCode,
+  markdownCoreDarkCode
 } from './themeColor'
+import { composeThemeCss } from './themeCompose'
+import { isDarkThemeId, resolveDocumentTheme } from 'common/theme'
+import engineBaseStyle from '../../../../../muya/src/assets/styles/index.css?inline'
+import appBaseStyle from '../assets/styles/index.css?inline'
 import { isLinux } from './index'
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -54,10 +60,70 @@ const getEmojiPickerPatch = (): string => {
     : ''
 }
 
-export const addThemeStyle = (theme: string): void => {
-  const isCmRailscasts = railscastsThemes.includes(theme)
-  const isCmOneDark = oneDarkThemes.includes(theme)
-  const isDarkTheme = isCmOneDark || isCmRailscasts
+const LIGHT_CSS =
+  ':root {\n  --link-color: var(--linkColor);\n  --blockquote-border-color: var(--blockquoteBorderColor);\n}'
+
+const THEME_CSS: Record<string, () => string> = {
+  light: () => LIGHT_CSS,
+  dark,
+  'material-dark': materialDark,
+  ulysses,
+  graphite,
+  'one-dark': oneDark,
+  dracula,
+  nord,
+  'catppuccin-mocha': catppuccinMocha,
+  'gruvbox-dark': gruvboxDark,
+  'tokyo-night': tokyoNight,
+  'tokyo-night-storm': tokyoNightStorm,
+  'solarized-dark': solarizedDark,
+  'ayu-dark': ayuDark,
+  'ayu-mirage': ayuMirage,
+  'everforest-dark': everforestDark,
+  'rose-pine': rosePine,
+  'rose-pine-moon': rosePineMoon,
+  'monokai-pro': monokaiPro,
+  'synthwave-84': synthwave84,
+  'horizon-dark': horizonDark,
+  palenight,
+  'oxocarbon-dark': oxocarbonDark,
+  kanagawa,
+  nightfox,
+  cyberdream,
+  'catppuccin-latte': catppuccinLatte,
+  'gruvbox-light': gruvboxLight,
+  'tokyo-night-light': tokyoNightLight,
+  'solarized-light': solarizedLight,
+  'ayu-light': ayuLight,
+  'everforest-light': everforestLight,
+  'rose-pine-dawn': rosePineDawn
+}
+
+const CODE_CSS: Record<string, () => string> = {
+  ...THEME_CSS,
+  'markdown-core-light': markdownCoreLightCode,
+  'markdown-core-dark': markdownCoreDarkCode
+}
+
+export const BASE_THEME_CSS = `${engineBaseStyle}\n${appBaseStyle}`
+
+/** Stylesheet of a theme or code palette, or `undefined` for an unknown id. */
+export const getThemeCss = (id: string): string | undefined => CODE_CSS[id]?.()
+
+export interface AppearanceOptions {
+  documentTheme?: string
+  codeTheme?: string
+  accentColor?: string
+}
+
+export const addThemeStyle = (theme: string, appearance: AppearanceOptions = {}): void => {
+  const { documentTheme, codeTheme, accentColor } = appearance
+  // Ids come from a user-editable file: anything unknown falls back to the linked theme.
+  const requested = resolveDocumentTheme(theme, documentTheme)
+  const documentId = THEME_CSS[requested] ? requested : theme
+  const codeId = codeTheme && CODE_CSS[codeTheme] ? codeTheme : documentId
+  const isCmRailscasts = railscastsThemes.includes(documentId)
+  const isCmOneDark = oneDarkThemes.includes(documentId)
   let themeStyleEle = document.querySelector(`#${THEME_STYLE_ID}`) as HTMLStyleElement | null
   if (!themeStyleEle) {
     themeStyleEle = document.createElement('style')
@@ -65,117 +131,22 @@ export const addThemeStyle = (theme: string): void => {
     document.head.appendChild(themeStyleEle)
   }
 
-  switch (theme) {
-    case 'light':
-      themeStyleEle.innerHTML = patchTheme(
-        ':root {\n  --link-color: var(--linkColor);\n  --blockquote-border-color: var(--blockquoteBorderColor);\n}'
-      )
-      break
-    case 'dark':
-      themeStyleEle.innerHTML = patchTheme(dark())
-      break
-    case 'material-dark':
-      themeStyleEle.innerHTML = patchTheme(materialDark())
-      break
-    case 'ulysses':
-      themeStyleEle.innerHTML = patchTheme(ulysses())
-      break
-    case 'graphite':
-      themeStyleEle.innerHTML = patchTheme(graphite())
-      break
-    case 'one-dark':
-      themeStyleEle.innerHTML = patchTheme(oneDark())
-      break
-    case 'dracula':
-      themeStyleEle.innerHTML = patchTheme(dracula())
-      break
-    case 'nord':
-      themeStyleEle.innerHTML = patchTheme(nord())
-      break
-    case 'catppuccin-mocha':
-      themeStyleEle.innerHTML = patchTheme(catppuccinMocha())
-      break
-    case 'gruvbox-dark':
-      themeStyleEle.innerHTML = patchTheme(gruvboxDark())
-      break
-    case 'tokyo-night':
-      themeStyleEle.innerHTML = patchTheme(tokyoNight())
-      break
-    case 'tokyo-night-storm':
-      themeStyleEle.innerHTML = patchTheme(tokyoNightStorm())
-      break
-    case 'solarized-dark':
-      themeStyleEle.innerHTML = patchTheme(solarizedDark())
-      break
-    case 'ayu-dark':
-      themeStyleEle.innerHTML = patchTheme(ayuDark())
-      break
-    case 'ayu-mirage':
-      themeStyleEle.innerHTML = patchTheme(ayuMirage())
-      break
-    case 'everforest-dark':
-      themeStyleEle.innerHTML = patchTheme(everforestDark())
-      break
-    case 'rose-pine':
-      themeStyleEle.innerHTML = patchTheme(rosePine())
-      break
-    case 'rose-pine-moon':
-      themeStyleEle.innerHTML = patchTheme(rosePineMoon())
-      break
-    case 'monokai-pro':
-      themeStyleEle.innerHTML = patchTheme(monokaiPro())
-      break
-    case 'synthwave-84':
-      themeStyleEle.innerHTML = patchTheme(synthwave84())
-      break
-    case 'horizon-dark':
-      themeStyleEle.innerHTML = patchTheme(horizonDark())
-      break
-    case 'palenight':
-      themeStyleEle.innerHTML = patchTheme(palenight())
-      break
-    case 'oxocarbon-dark':
-      themeStyleEle.innerHTML = patchTheme(oxocarbonDark())
-      break
-    case 'kanagawa':
-      themeStyleEle.innerHTML = patchTheme(kanagawa())
-      break
-    case 'nightfox':
-      themeStyleEle.innerHTML = patchTheme(nightfox())
-      break
-    case 'cyberdream':
-      themeStyleEle.innerHTML = patchTheme(cyberdream())
-      break
-    case 'catppuccin-latte':
-      themeStyleEle.innerHTML = patchTheme(catppuccinLatte())
-      break
-    case 'gruvbox-light':
-      themeStyleEle.innerHTML = patchTheme(gruvboxLight())
-      break
-    case 'tokyo-night-light':
-      themeStyleEle.innerHTML = patchTheme(tokyoNightLight())
-      break
-    case 'solarized-light':
-      themeStyleEle.innerHTML = patchTheme(solarizedLight())
-      break
-    case 'ayu-light':
-      themeStyleEle.innerHTML = patchTheme(ayuLight())
-      break
-    case 'everforest-light':
-      themeStyleEle.innerHTML = patchTheme(everforestLight())
-      break
-    case 'rose-pine-dawn':
-      themeStyleEle.innerHTML = patchTheme(rosePineDawn())
-      break
-    default:
-      break
+  if (THEME_CSS[theme]) {
+    themeStyleEle.innerHTML = patchTheme(
+      composeThemeCss({
+        ui: { id: theme, css: THEME_CSS[theme]() },
+        document: { id: documentId, css: getThemeCss(documentId) ?? '' },
+        code: { id: codeId, css: getThemeCss(codeId) ?? '' },
+        baseCss: BASE_THEME_CSS,
+        aliasCss: dark(),
+        accent: accentColor
+      })
+    )
   }
 
-  // workaround: use dark icons
-  document.body.classList.remove('dark')
-  if (isDarkTheme) {
-    document.body.classList.add('dark')
-  }
+  // workaround: use dark icons. `dark` follows the document, `mc-ui-dark` the interface.
+  document.body.classList.toggle('dark', isCmOneDark || isCmRailscasts)
+  document.body.classList.toggle('mc-ui-dark', isDarkThemeId(theme))
 
   const cm = document.querySelector('.CodeMirror')
   if (cm) {
@@ -263,13 +234,13 @@ export const addCustomStyle = (options: CustomStyleOptions): void => {
   customStyleEle.innerHTML = customCss
 }
 
-export interface AddStylesOptions extends CommonStyleOptions {
+export interface AddStylesOptions extends CommonStyleOptions, AppearanceOptions {
   theme: string
 }
 
 // Append common sheet and theme at the end of head - order is important.
 export const addStyles = (options: AddStylesOptions): void => {
   const { theme } = options
-  addThemeStyle(theme)
+  addThemeStyle(theme, options)
   addCommonStyle(options)
 }

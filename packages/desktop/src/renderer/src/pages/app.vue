@@ -78,7 +78,8 @@ const timer = ref<ReturnType<typeof setTimeout> | null>(null)
 
 const { windowActive, platform, init } = storeToRefs(mainStore)
 const { showTabBar } = storeToRefs(layoutStore)
-const { sourceCode, theme, customCss, textDirection, zoom } = storeToRefs(preferencesStore)
+const { sourceCode, theme, documentTheme, codeTheme, accentColor, customCss, textDirection, zoom } =
+  storeToRefs(preferencesStore)
 const { projectTree } = storeToRefs(projectStore)
 const { currentFile } = storeToRefs(editorStore)
 
@@ -113,10 +114,12 @@ const hasCurrentFile = computed<boolean>(() => {
   return currentFile.value?.markdown !== undefined
 })
 
-watch(theme, (value, oldValue) => {
-  if (value !== oldValue) {
-    addThemeStyle(value)
-  }
+watch([theme, documentTheme, codeTheme, accentColor], () => {
+  addThemeStyle(theme.value, {
+    documentTheme: documentTheme.value,
+    codeTheme: codeTheme.value,
+    accentColor: accentColor.value
+  })
 })
 
 watch(customCss, (value, oldValue) => {

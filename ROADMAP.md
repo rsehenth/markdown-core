@@ -72,14 +72,20 @@ Measured on the same machine, documents and harness before and after (medians; s
 - Reuse the existing reading-mode preference, navigation, code-block controls and clipboard workflows. See `docs/tasks/ETAPA-03.md` for evidence and limitations.
 - The previously listed export and offline work is outside the approved Stage 03 scope and remains subject to owner prioritization.
 
-### Stage 04 — Localization and distribution
+### Stage 04 — Advanced Theme Engine (complete, technically approved by the owner with reservations)
+
+- Linked theme by default; optional independent interface, document and code themes, accent color and restore defaults.
+- Two original code palettes; code comments readable in all 33 themes; `var(--sideBarTitleColor)` fixed and CSS minification enabled. See `docs/tasks/ETAPA-04.md`.
+- Future improvements, not scheduled: custom theme presets and validated local theme import.
+
+### Stage 05 — Localization and distribution
 
 - Official PT-BR and EN-US languages (including Muya UI); `en` and generic `pt` exist today.
 - Windows 10/11 x64 installer and portable distribution.
 - Release and update infrastructure owned by Markdown Core (manual, explicit publishing only).
 - Offline verification.
 
-### Stage 05 — Performance and packaging optimization
+### Stage 06 — Performance and packaging optimization
 
 Objective: reduce memory usage, startup time and package size without removing features.
 
@@ -89,14 +95,13 @@ Objective: reduce memory usage, startup time and package size without removing f
   - Lazy-load CodeMirror (source mode), with E2E coverage for starting in source mode.
   - Make KaTeX inline rendering asynchronous so KaTeX can leave the startup bundle.
   - Remove the now-unused `deep-equal` and `@types/deep-equal` dependencies (lockfile change; needs approval).
-  - Fix the invalid upstream `var(sideBarTitleColor)` rule in `titleBar/index.vue` (visible hover change), then enable CSS minification.
   - Optionally debounce the per-keystroke `json-change` pipeline (Markdown serialization, word count, TOC, state snapshot) for very large documents.
 - Evaluate code-splitting and on-demand renderer chunks; avoid eagerly loading every grammar/library.
 - Improve startup time and cold-start behavior.
 - Reduce application/package size (Electron packaging, asar contents, unused assets/locales).
 - Profile and verify regressions with the existing metrics workflow.
 
-### Stage 06 — Security and offline hardening
+### Stage 07 — Security and offline hardening
 
 Tracked from the Stage 00 audit for dedicated treatment:
 
@@ -123,7 +128,7 @@ Tracked from the Stage 00 audit for dedicated treatment:
 | Copy whole document Markdown      | Added in Stage 01 (top bar)                                                                                  |
 | Automatic language detection      | Added in Stage 02 for unlabeled fenced blocks (offline heuristics, visible-only, cached)                     |
 | Themes / skins                    | 33 built-in themes, paired Prism themes, `customCss` preference                                              |
-| Independent code colors           | Partial (Prism theme files and custom CSS; no dedicated preference)                                          |
+| Independent code colors           | Done in Stage 04 (code theme preference; see `docs/tasks/ETAPA-04.md`)                                       |
 | Error/warning/success/log visuals | Partial (GitHub Alerts extension, opt-in); no log-level rendering                                            |
 | Export HTML / PDF                 | Already available (styled HTML, PDF, Pandoc conversions)                                                     |
 | PT-BR / EN-US                     | English and generic Portuguese (`pt`) exist; no dedicated `pt-BR` locale yet                                 |

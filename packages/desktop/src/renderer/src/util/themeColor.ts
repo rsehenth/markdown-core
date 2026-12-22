@@ -61,6 +61,8 @@ import ayuLightPrismTheme from '../assets/themes/prismjs/ayu-light.theme.css?inl
 import horizonDarkPrismTheme from '../assets/themes/prismjs/horizon-dark.theme.css?inline'
 import oxocarbonDarkPrismTheme from '../assets/themes/prismjs/oxocarbon-dark.theme.css?inline'
 import nightfoxPrismTheme from '../assets/themes/prismjs/nightfox.theme.css?inline'
+import markdownCoreLightPrismTheme from '../assets/themes/prismjs/markdown-core-light.theme.css?inline'
+import markdownCoreDarkPrismTheme from '../assets/themes/prismjs/markdown-core-dark.theme.css?inline'
 import cyberdreamPrismTheme from '../assets/themes/prismjs/cyberdream.theme.css?inline'
 import graphitePrismTheme from '../assets/themes/prismjs/graphite.theme.css?inline'
 import ulyssesPrismTheme from '../assets/themes/prismjs/ulysses.theme.css?inline'
@@ -191,4 +193,12 @@ export const everforestLight = (): string => {
 
 export const rosePineDawn = (): string => {
   return rosePineDawnTheme + '\n' + rosePineDawnPrismTheme
+}
+
+export const markdownCoreLightCode = (): string => {
+  return markdownCoreLightPrismTheme
+}
+
+export const markdownCoreDarkCode = (): string => {
+  return markdownCoreDarkPrismTheme
 }

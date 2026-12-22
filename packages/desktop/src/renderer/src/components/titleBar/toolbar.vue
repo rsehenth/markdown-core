@@ -139,6 +139,13 @@
         </button>
         <template #dropdown>
           <el-dropdown-menu>
+            <li
+              v-if="documentTheme || codeTheme"
+              class="theme-heading"
+              role="presentation"
+            >
+              {{ t('preferences.theme.interfaceTheme') }}
+            </li>
             <template
               v-for="section of themeSections"
               :key="section.label"
@@ -218,7 +225,8 @@ const editorStore = useEditorStore()
 const projectStore = useProjectStore()
 const preferencesStore = usePreferencesStore()
 const { currentFile } = storeToRefs(editorStore)
-const { sourceCode, theme, followSystemTheme } = storeToRefs(preferencesStore)
+const { sourceCode, theme, documentTheme, codeTheme, followSystemTheme } =
+  storeToRefs(preferencesStore)
 const { showSideBar } = storeToRefs(useLayoutStore())
 
 const commandCenter = useCommandCenterStore()

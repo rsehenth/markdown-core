@@ -387,7 +387,7 @@ div.title > span > .path > bdi > span {
   visibility: visible;
 }
 .title:hover {
-  color: var(sideBarTitleColor);
+  color: var(--sideBarTitleColor);
 }
 
 .left-toolbar,

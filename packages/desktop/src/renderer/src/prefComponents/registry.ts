@@ -381,6 +381,20 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "appearance",
     "label": "preferences.theme.title"
   },
+  "documentTheme": {
+    "category": "appearance",
+    "label": "preferences.theme.documentTheme",
+    "fallback": "theme"
+  },
+  "codeTheme": {
+    "category": "appearance",
+    "label": "preferences.theme.codeTheme",
+    "fallback": "theme"
+  },
+  "accentColor": {
+    "category": "appearance",
+    "label": "preferences.theme.accentColor"
+  },
   "customCss": {
     "category": "appearance",
     "label": "preferences.theme.customCss"

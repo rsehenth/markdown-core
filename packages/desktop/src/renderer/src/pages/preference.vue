@@ -32,14 +32,17 @@ import { isMac } from '@/util'
 useSettingLocation()
 const preferencesStore = usePreferencesStore()
 
-const { theme, titleBarStyle } = storeToRefs(preferencesStore)
+const { theme, documentTheme, codeTheme, accentColor, titleBarStyle } =
+  storeToRefs(preferencesStore)
 
 const showCustomTitleBar = computed(() => !isMac && titleBarStyle.value === 'custom')
 
-watch(theme, (newValue, oldValue) => {
-  if (newValue !== oldValue) {
-    addThemeStyle(newValue)
-  }
+watch([theme, documentTheme, codeTheme, accentColor], () => {
+  addThemeStyle(theme.value, {
+    documentTheme: documentTheme.value,
+    codeTheme: codeTheme.value,
+    accentColor: accentColor.value
+  })
 })
 
 onMounted(() => {

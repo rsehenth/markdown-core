@@ -184,6 +184,11 @@ describe('built-in theme contrast', () => {
     expect(pair('--sideBarColor', '--sideBarBgColor', '--editorBgColor', ulysses.vars)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('Solarized Light quotes are readable', () => {
+    const solarized = must(themeCases.find(t => t.name === 'solarized-light'), 'solarized light theme')
+    expect(pair('--blockquoteTextColor', '--editorBgColor', '--editorBgColor', solarized.vars)).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('notification surfaces keep white text legible', () => {
     const white: Rgb = [255, 255, 255]
     for (const token of ['--notificationInfoBg', '--notificationWarningBg', '--notificationErrorBg']) {

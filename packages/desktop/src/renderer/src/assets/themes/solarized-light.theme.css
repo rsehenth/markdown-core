@@ -63,7 +63,7 @@
   --h4Color: #859900;
   --h5Color: #2aa198;
   --h6Color: #268bd2;
-  --blockquoteTextColor: rgba(101, 123, 131, 0.6);
+  --blockquoteTextColor: var(--editorColor50);
   --blockquoteBorderColor: #93a1a1;
   --hrColor: #dcd6c3;
   --linkColor: #268bd2;

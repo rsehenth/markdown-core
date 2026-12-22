@@ -230,7 +230,9 @@ const clearStage = () => {
 const reason = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
 const canvasBackground = (): string =>
-  getComputedStyle(document.body).getPropertyValue('--editorBgColor').trim() || '#ffffff'
+  getComputedStyle(document.querySelector('.document-body') ?? document.body)
+    .getPropertyValue('--editorBgColor')
+    .trim() || '#ffffff'
 
 const save = async (format: ExportFormat) => {
   const source = diagram.value

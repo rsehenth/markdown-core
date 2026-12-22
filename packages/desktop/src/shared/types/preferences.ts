@@ -152,6 +152,9 @@ export interface UserPreferences extends RecoveryPreferences {
   followSystemTheme: boolean
   lightModeTheme: string
   darkModeTheme: string
+  documentTheme: string
+  codeTheme: string
+  accentColor: string
   customCss: string
   spellcheckerEnabled: boolean
   spellcheckerNoUnderline: boolean

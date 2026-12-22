@@ -96,7 +96,7 @@ Root `package.json` orchestrates desktop scripts via `pnpm --filter markdown-cor
 - Each non-default theme pairs a UI theme CSS with a Prism theme CSS (`assets/themes/prismjs/*.theme.css`, 31 files; `material-dark` reuses `dark` Prism colors); `themeColor.ts` concatenates both.
 - `followSystemTheme`, `lightModeTheme`, `darkModeTheme` preferences supported.
 - `customCss` preference injects arbitrary CSS into `<style id="custom-styles">` (`util/theme.ts`, `pages/app.vue`), which can override code colors today.
-- **No dedicated preference for code color customization**; code colors are tied to the active theme's Prism stylesheet. Code font family/size are independent preferences.
+- Since Stage 04, `documentTheme`, `codeTheme` and `accentColor` preferences (empty = linked to `theme`) are composed by `util/themeCompose.ts`: theme rules are split into variables, chrome, document and code layers; an independent document palette is scoped to `.document-body` and an independent code palette to the code containers. A linked theme is injected as before, followed by one comment-color rule.
 
 ## 10. Internationalization
 

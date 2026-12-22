@@ -6,7 +6,10 @@
       :aria-label="t('preferences.theme.chooseFor', { name: description })"
       @click="$emit('choose')"
     >
-      <theme-preview :name="value" />
+      <theme-preview
+        :name="value"
+        :code="code"
+      />
       <span class="selected-theme-label">
         {{ themeLabel(value) }} · {{ t('preferences.theme.chooseTheme') }}
       </span>
@@ -19,7 +22,7 @@ import { useI18n } from 'vue-i18n'
 import SettingRow from '../common/settingRow.vue'
 import ThemePreview from './preview.vue'
 import { themeLabel } from './config'
-defineProps<{ description: string; value: string }>()
+defineProps<{ description: string; value: string; code?: boolean }>()
 defineEmits<{ choose: [] }>()
 const { t } = useI18n()
 </script>

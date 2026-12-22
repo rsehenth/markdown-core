@@ -30,6 +30,7 @@ import { adjustCursor, isWindows } from '../../util'
 import { getSourceExtraKeys } from '../../codeMirror/keybindings'
 import bus from '../../bus'
 import { oneDarkThemes, railscastsThemes } from '@/config'
+import { resolveDocumentTheme } from 'common/theme'
 
 interface MuyaIndexCursorLike {
   anchor: CodeMirror.Position
@@ -431,9 +432,10 @@ onMounted(() => {
     viewportMargin: Infinity
   }
 
-  if (railscastsThemes.includes(theme.value)) {
+  const documentThemeId = resolveDocumentTheme(theme.value, preferencesStore.documentTheme)
+  if (railscastsThemes.includes(documentThemeId)) {
     codeMirrorConfig.theme = 'railscasts'
-  } else if (oneDarkThemes.includes(theme.value)) {
+  } else if (oneDarkThemes.includes(documentThemeId)) {
     codeMirrorConfig.theme = 'one-dark'
   }
 

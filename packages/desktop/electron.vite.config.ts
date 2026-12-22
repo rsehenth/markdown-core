@@ -52,8 +52,7 @@ export default defineConfig({
     // The sandboxed renderer accesses Node only through preload and IPC.
     assetsInclude: ['**/*.md'],
     // Halving the bundle saves 6–9 MiB of private memory per renderer (Stage 02B).
-    // CSS stays as authored: lightningcss aborts on an invalid upstream rule in titleBar/index.vue.
-    build: { minify: true, cssMinify: false },
+    build: { minify: true, cssMinify: true },
     // Some browser dependencies reference Node’s global; map it to globalThis before imports run.
     define: {
       global: 'globalThis'

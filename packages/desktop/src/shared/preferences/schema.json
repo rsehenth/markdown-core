@@ -442,6 +442,22 @@
     "type": "string",
     "default": "dark"
   },
+  "documentTheme": {
+    "description": "Theme--Theme of the Markdown document. Empty follows the interface theme.",
+    "type": "string",
+    "default": ""
+  },
+  "codeTheme": {
+    "description": "Theme--Color palette of code blocks. Empty follows the document theme.",
+    "type": "string",
+    "default": ""
+  },
+  "accentColor": {
+    "description": "Theme--Accent color override as #rrggbb. Empty keeps the theme accent.",
+    "type": "string",
+    "pattern": "^(?:$|#[0-9a-fA-F]{6})$",
+    "default": ""
+  },
   "customCss": {
     "description": "Custom CSS--Custom CSS to apply to the current theme.--internal",
     "type": "string",

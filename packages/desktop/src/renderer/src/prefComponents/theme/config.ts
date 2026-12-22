@@ -1,3 +1,5 @@
+import { CODE_ONLY_THEMES } from 'common/theme'
+
 export interface ThemeDescriptor {
   name: string
 }
@@ -38,6 +40,12 @@ export const themes: ReadonlyArray<ThemeDescriptor> = [
   { name: 'synthwave-84' },
   { name: 'tokyo-night' },
   { name: 'tokyo-night-storm' }
+]
+
+/** Code blocks can use any theme's palette, plus the two code-only palettes. */
+export const codeThemes: ReadonlyArray<ThemeDescriptor> = [
+  ...CODE_ONLY_THEMES.map((name) => ({ name })),
+  ...themes
 ]
 
 export const themeLabel = (name: string): string => name.split('-')

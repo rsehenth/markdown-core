@@ -1,6 +1,8 @@
 <template>
   <div class="pref-keybindings">
-    <h4>{{ t('preferences.keybindings.title') }}</h4>
+    <header class="pref-page-header">
+      <h4>{{ t('preferences.keybindings.title') }}</h4>
+    </header>
     <setting-note class="shortcut-introduction">
       {{ t('preferences.keybindings.description') }}
       <help-link
@@ -180,12 +182,17 @@ const dumpKeyboardInformation = (): void => {
 </script>
 
 <style scoped>
-.pref-keybindings.pref-setting {
+.pref-keybindings {
   --shortcut-footer-height: 65px;
 
-  container-type: normal;
-  margin-bottom: var(--shortcut-footer-height);
+  container-type: inline-size;
+  padding-bottom: var(--shortcut-footer-height);
   color: var(--editorColor);
+}
+.pref-page-header {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--editorColor10);
 }
 .shortcut-introduction { margin: 20px 0 28px; }
 .shortcut-docs {
@@ -283,6 +290,12 @@ const dumpKeyboardInformation = (): void => {
 }
 .keyboard-debug summary { cursor: pointer; margin-bottom: 12px; }
 .shortcut-load-error { font-size: 14px; }
+@media (max-width: 720px) {
+  .footer {
+    left: 0;
+    padding: 12px 18px;
+  }
+}
 @container (max-width: 480px) {
   .shortcut-row { gap: 8px; }
   .shortcut-row-controls { gap: 0; }

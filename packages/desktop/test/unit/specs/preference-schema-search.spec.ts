@@ -9,7 +9,7 @@ it('finds the relative image copy location by its key and label', () => {
     const result = entries.filter(entry => matchesSearch(entry, query))
     expect(result).toContainEqual(expect.objectContaining({
       key: 'imageRelativeDirectoryBase',
-      routeCategory: 'images'
+      routeCategory: 'editor'
     }))
   }
 })
@@ -18,8 +18,8 @@ it('indexes startup restoration controls alongside existing preferences', () => 
   const entries = getTranslatedSearchContent()
   for (const key of ['autoSave', 'restoreLayoutState', 'restoreEditors', 'restoreViewState']) {
     expect(entries.find(entry => entry.key === key)).toMatchObject({
-      routeCategory: 'files',
-      categoryEn: 'Files',
+      routeCategory: 'editor',
+      categoryEn: 'Editor',
       description: expect.any(String)
     })
   }
@@ -46,19 +46,40 @@ it('indexes automatic code-block language detection by key, label and descriptio
     expect(matchesSearch(entry, query)).toBe(true)
 })
 
-it('routes the fancy-list search result to Markdown preferences', () => {
+it('routes the fancy-list search result to Editor and Reading preferences', () => {
   const entry = getTranslatedSearchContent().find(entry => entry.key === 'fancyLists')
   expect(entry).toMatchObject({
-    routeCategory: 'markdown',
-    categoryEn: 'Markdown',
+    routeCategory: 'editor',
+    categoryEn: 'Editor',
     preference: 'preferences.markdown.extensions.fancyLists'
   })
+})
+
+it('routes network privacy controls to Privacy and Security without duplication', () => {
+  const entries = getTranslatedSearchContent()
+  for (const key of ['remoteImagesEnabled', 'plantumlOnlineEnabled', 'plantumlServer']) {
+    const matches = entries.filter(entry => entry.key === key)
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({ routeCategory: 'privacy' })
+  }
+})
+
+it('indexes file associations across all 11 supported extensions', () => {
+  const entry = getTranslatedSearchContent().find(entry => entry.key === 'fileAssociations')
+  expect(entry).toMatchObject({
+    routeCategory: 'fileAssociations',
+    categoryEn: 'File Associations'
+  })
+  if (!entry) return
+  for (const ext of ['.md', '.markdown', '.txt', '.log', '.ini', '.cfg', '.conf']) {
+    expect(matchesSearch(entry, ext)).toBe(true)
+  }
 })
 
 it('finds CJK compatibility by its key, label and CommonMark explanation', () => {
   const entry = getTranslatedSearchContent().find(entry => entry.key === 'cjkEmphasis')
   expect(entry).toMatchObject({
-    routeCategory: 'markdown',
+    routeCategory: 'editor',
     preference: 'preferences.markdown.compatibility.cjkEmphasis'
   })
   if (!entry) return

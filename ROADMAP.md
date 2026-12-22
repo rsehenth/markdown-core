@@ -116,15 +116,14 @@ Measured before and after on the same machine, documents and harness; see `docs/
 - The owner approved progression to Stage 08A. Apply the mandatory testing, performance, architecture, English documentation and clipboard protection policies in `AGENTS.md` throughout.
 - See the [Stage 07B release-security assessment](docs/tasks/ETAPA-07B.md). Stable Windows distribution remains gated on the packaged-app, update and signing checks in Stage 08C.
 
-### Stage 08A — Settings Experience and File Associations
+### Stage 08A — Settings Experience and File Associations (complete, technically approved by the owner)
 
-- Redesign settings for usability, organization, accessibility and responsiveness. Preserve existing preferences and localization.
-- Add a dedicated file-association section in settings and optional per-extension selection in the NSIS installer. Both surfaces offer individual selection, Select All and Deselect All.
-- Make `.md` the primary extension. Preselect it in the installer and let the user deselect it.
-- Leave `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.txt`, `.text`, `.log`, `.ini`, `.cfg` and `.conf` optional and unselected by default. Reflect the user's saved choices in app settings. Evaluate other text extensions only when opening, editing and saving are supported.
-- Treat `.txt`, `.text` and `.log` as plain text and `.ini`, `.cfg` and `.conf` as configuration text, with syntax highlighting where applicable. Preserve original content, encoding, BOM and line endings where supported. Save files in their original format unless the user explicitly requests conversion.
-- Use supported Windows mechanisms to register Markdown Core and its file associations. Provide access to Windows Default Apps and respect the user's choice and protected default-app controls.
-- Verify activation with filenames containing spaces and Unicode. Confirm uninstallation removes only Markdown Core's registrations. Test in isolation and require explicit authorization before changing associations on the owner's machine.
+- Redesigned Settings with 8 structured categories (General, Appearance, Editor and Reading with sub-tabs, File Associations, Updates placeholder, Privacy and Security, Keyboard Shortcuts, About), preserved search with sub-tab routing, legacy redirects, and responsive layout down to narrow widths.
+- Centralized 11 supported association extensions (`.md` primary; `.markdown`, `.mdown`, `.mkd`, `.mkdn`, `.txt`, `.text`, `.log`, `.ini`, `.cfg`, `.conf` optional) in `common/filesystem/fileFormats.ts`.
+- Plain-text and configuration documents bypass Muya, use CodeMirror (`mode: null` for plain text/log and conservative `properties` highlighting with plain-text fallback for config), preserve content/EOL/BOM, reject binary content and incompatible encodings (`IncompatibleEncodingError`), warn before normalizing mixed line endings on save, and keep Copy All and Save working.
+- Added safe Windows per-user handler registration (`OpenWithProgids`, `Capabilities`, `RegisteredApplications`; zero `UserChoice` writes), honest handler vs default-app status, `ConfiguredExtensions` sync for fresh profiles, and `ms-settings:defaultapps` access.
+- Prepared the NSIS installer custom association-selection page defaulting to `.md` only, with Select All, Deselect All, and scoped uninstall cleanup.
+- Updated EN-US and PT-BR translations (plus parity across all 14 locales) and validated on Electron `45.8.2` (`Chromium 156.0.8078.159`, `Node.js 24.24.0`, `ABI 150`). See [Stage 08A](docs/tasks/ETAPA-08A.md). Real installer validation, OS-level file-association verification, and interactive mixed-EOL normalization dialog validation remain in Stage 08C.
 
 ### Stage 08B — Secure Automatic Updates and Release Signing
 

@@ -412,11 +412,15 @@
     "categories": {
       "general": "Geral",
       "appearance": "Aparência",
-      "editor": "Edição",
+      "editor": "Editor e leitura",
       "files": "Arquivos e salvamento",
       "markdown": "Markdown",
       "images": "Imagens e exportação",
-      "keybindings": "Atalhos de teclado"
+      "keybindings": "Atalhos de teclado",
+      "fileAssociations": "Associações de arquivo",
+      "updates": "Atualizações",
+      "privacy": "Privacidade e segurança",
+      "about": "Sobre"
     },
     "general": {
       "title": "Geral",
@@ -784,6 +788,88 @@
       "checking": "A verificar…",
       "recheck": "Verificar novamente",
       "failed": "A deteção falhou. Verifique novamente."
+    },
+    "editorSubTabs": {
+      "editing": "Edição",
+      "markdown": "Markdown",
+      "files": "Arquivos e codificação",
+      "tools": "Imagens e ferramentas"
+    },
+    "fileAssociations": {
+      "description": "Escolha quais formatos de arquivo o Markdown Core deve registrar como manipulador disponível. O registro faz o aplicativo aparecer em Abrir com e em Aplicativos padrão do Windows sem forçar o aplicativo padrão.",
+      "selectAll": "Selecionar todos",
+      "deselectAll": "Desmarcar todos",
+      "selectedCount": "{count} de {total} selecionados",
+      "registerSelected": "Registrar formatos selecionados",
+      "openDefaultApps": "Abrir Aplicativos padrão do Windows",
+      "openDefaultAppsFailed": "Não foi possível abrir as configurações de Aplicativos padrão do Windows.",
+      "registerSuccess": "Markdown Core registrado como manipulador para {count} formato(s) selecionado(s).",
+      "registerFailed": "Não foi possível atualizar o registro de associações de arquivo.",
+      "primaryBadge": "Principal",
+      "unavailableNonWindows": "O registro de associações no sistema está disponível apenas no Windows. Sua seleção de formatos continua salva.",
+      "unavailableUnpackaged": "O registro de associações fica desativado em execuções de desenvolvimento não empacotadas para não alterar o registro do sistema. Sua seleção é salva para versões instaladas.",
+      "windowsNote": "O Windows protege a escolha de aplicativos padrão. Após registrar os manipuladores, use Aplicativos padrão do Windows para definir ou alterar o programa padrão de cada extensão.",
+      "groups": {
+        "markdown": "Formatos Markdown",
+        "plaintext": "Texto simples e logs",
+        "config": "Formatos de configuração"
+      },
+      "kinds": {
+        "markdown": "Markdown",
+        "plaintext": "Texto simples",
+        "log": "Log",
+        "config": "Configuração"
+      },
+      "extensions": {
+        "md": "Documento Markdown principal",
+        "markdown": "Documento Markdown",
+        "mdown": "Documento Markdown",
+        "mkd": "Documento Markdown",
+        "mkdn": "Documento Markdown",
+        "txt": "Documento de texto simples",
+        "text": "Documento de texto simples",
+        "log": "Arquivo de texto de log",
+        "ini": "Arquivo de configuração INI",
+        "cfg": "Arquivo de configuração",
+        "conf": "Arquivo de configuração"
+      },
+      "status": {
+        "registered": "Registrado",
+        "notRegistered": "Não registrado",
+        "defaultApp": "Aplicativo padrão",
+        "otherDefault": "Outro aplicativo é padrão",
+        "noDefault": "Sem padrão definido",
+        "defaultUnconfirmed": "Padrão não confirmado"
+      }
+    },
+    "updates": {
+      "description": "Status de atualização desta instalação. O Markdown Core opera offline por padrão e não acessa servidores externos sem configuração.",
+      "currentVersion": "Versão instalada",
+      "channelStatus": "Canal de atualização",
+      "notConfigured": "Não configurado",
+      "networkMode": "Comportamento de rede",
+      "offlineFirst": "Offline por padrão",
+      "stageNotice": "Atualizações automáticas, verificação de assinatura de releases e controles de atualização serão adicionados na Etapa 08B."
+    },
+    "privacy": {
+      "description": "Gerencie acessos opcionais de rede e revise os padrões locais de segurança aplicados aos documentos e janelas.",
+      "networkTitle": "Acesso opcional à rede",
+      "localPostureTitle": "Padrões de segurança",
+      "posture": {
+        "isolation": "Isolamento de contexto e sandbox",
+        "enabled": "Ativado",
+        "permissions": "Permissões do navegador e dispositivos",
+        "deniedByDefault": "Negadas por padrão",
+        "recovery": "Armazenamento de recuperação",
+        "localOnly": "Somente local",
+        "telemetry": "Telemetria do aplicativo",
+        "none": "Nenhuma"
+      }
+    },
+    "about": {
+      "version": "Versão",
+      "license": "Licença",
+      "repository": "Abrir repositório no GitHub"
     }
   },
   "about": {
@@ -954,7 +1040,10 @@
     "exportWarningMore": "…e mais {count}",
     "replace": "Substituir",
     "save": "Salvar",
-    "saveChanges": "Salvar alterações"
+    "saveChanges": "Salvar alterações",
+    "mixedLineEndingsTitle": "Finais de linha mistos detectados",
+    "mixedLineEndingsMessage": "\"{filename}\" contém finais de linha LF e CRLF misturados. Ao salvar, todos os finais de linha serão normalizados para {lineEnding}.",
+    "saveAndNormalize": "Salvar e normalizar para {lineEnding}"
   },
   "error": {
     "configSchemaViolation": "Violação do esquema de configuração",
@@ -1083,6 +1172,10 @@
     "saved": "Salvo",
     "unsaved": "Não salvo",
     "lines": "Linhas: {count}",
-    "characters": "Caracteres: {count}"
+    "characters": "Caracteres: {count}",
+    "formatMarkdown": "Markdown",
+    "formatPlainText": "Texto simples",
+    "formatLog": "Log",
+    "formatConfig": "Configuração"
   }
 }

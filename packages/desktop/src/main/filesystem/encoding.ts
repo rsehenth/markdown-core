@@ -25,17 +25,42 @@ const CED_ICONV_ENCODINGS: Record<string, string> = {
   MACINTOSH: 'macintosh'
 }
 
-const BOM_ENCODINGS: Record<string, number[]> = {
-  utf8: [0xef, 0xbb, 0xbf],
-  utf16be: [0xfe, 0xff],
-  utf16le: [0xff, 0xfe]
-}
+// Check 4-byte UTF-32 BOMs before 2-byte UTF-16 LE, which shares the FF FE prefix.
+const BOM_ENCODINGS: ReadonlyArray<readonly [string, readonly number[]]> = [
+  ['utf32be', [0x00, 0x00, 0xfe, 0xff]],
+  ['utf32le', [0xff, 0xfe, 0x00, 0x00]],
+  ['utf8', [0xef, 0xbb, 0xbf]],
+  ['utf16be', [0xfe, 0xff]],
+  ['utf16le', [0xff, 0xfe]]
+]
 
-const checkSequence = (buffer: Buffer, sequence: number[]): boolean => {
+const checkSequence = (buffer: Buffer, sequence: readonly number[]): boolean => {
   if (buffer.length < sequence.length) {
     return false
   }
   return sequence.every((v, i) => v === buffer[i])
+}
+
+export const detectBomEncoding = (buffer: Buffer): Encoding | null => {
+  for (const [encoding, sequence] of BOM_ENCODINGS) {
+    if (checkSequence(buffer, sequence)) {
+      return { encoding, isBom: true }
+    }
+  }
+  return null
+}
+
+/**
+ * Returns true when the buffer contains NUL bytes without a UTF-16/UTF-32 BOM,
+ * indicating binary data that would be silently corrupted if decoded as text.
+ */
+export const isLikelyBinaryBuffer = (buffer: Buffer): boolean => {
+  const bom = detectBomEncoding(buffer)
+  if (bom && (bom.encoding === 'utf16le' || bom.encoding === 'utf16be' || bom.encoding === 'utf32le' || bom.encoding === 'utf32be')) {
+    return false
+  }
+  const sampleLength = Math.min(buffer.length, 64 * 1024)
+  return buffer.subarray(0, sampleLength).includes(0)
 }
 
 // `ced` occasionally misdetects a valid UTF-8 file as a legacy double-byte
@@ -58,10 +83,9 @@ export const guessEncoding = (buffer: Buffer, autoGuessEncoding: boolean): Encod
   const isBom = false
   let encoding = 'utf8'
 
-  for (const [key, value] of Object.entries(BOM_ENCODINGS)) {
-    if (checkSequence(buffer, value)) {
-      return { encoding: key, isBom: true }
-    }
+  const bom = detectBomEncoding(buffer)
+  if (bom) {
+    return bom
   }
 
   if (autoGuessEncoding) {

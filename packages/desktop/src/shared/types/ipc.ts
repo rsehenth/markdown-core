@@ -8,6 +8,7 @@ import type { IKeyboardLayoutInfo, IKeyboardMapping } from 'native-keymap'
 import type { TabOptions, SidebarOpenOptions, PageOptions, ExportType, SerializedStat, LineEnding, FileChangeDetail, PandocExportPayload } from './files'
 import type { MenuTemplate, MenuPopupPosition } from './menu'
 import type { PandocCommandInfo } from './pandoc'
+import type { FileAssociationsSnapshot, FileAssociationRegisterResult } from './fileAssociations'
 
 export interface SaveDialogRequest {
   title?: string
@@ -98,6 +99,9 @@ export interface IpcInvokeChannels extends StateIpcInvokeChannels {
   'mt::uploader::upload': { args: [req: unknown]; ret: unknown }
   'mt::win::is-fullscreen': { args: []; ret: boolean }
   'mt::win::is-maximized': { args: []; ret: boolean }
+  'mt::file-associations::get-status': { args: []; ret: FileAssociationsSnapshot }
+  'mt::file-associations::register': { args: [extensions: string[]]; ret: FileAssociationRegisterResult }
+  'mt::file-associations::open-system-settings': { args: []; ret: boolean }
   // Main derives the BrowserWindow via BrowserWindow.fromWebContents(e.sender);
   // no need to pass windowId. Payload is the editor+project+layout snapshot.
 }

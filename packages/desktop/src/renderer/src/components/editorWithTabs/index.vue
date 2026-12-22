@@ -5,19 +5,23 @@
   >
     <tabs v-show="showTabBar" />
     <div class="container">
-      <document-outline />
+      <document-outline v-show="documentFormat.usesMarkdownEngine" />
       <div class="document-body">
         <editor
+          v-if="hasMountedMarkdownEditor"
+          v-show="documentFormat.usesMarkdownEngine"
           :markdown="markdown"
           :cursor="cursor"
           :text-direction="textDirection"
           :platform="platform"
         />
         <source-code
-          v-if="sourceCode"
+          v-if="showSourceEditor"
           :markdown="markdown"
           :muya-index-cursor="muyaIndexCursor"
           :text-direction="textDirection"
+          :document-kind="documentFormat.kind"
+          :read-only="currentFileReadOnly"
         />
       </div>
     </div>
@@ -26,27 +30,45 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { getDocumentFormat } from 'common/filesystem/fileFormats'
 import { useLayoutStore } from '@/store/layout'
 import { MIN_EDITOR_WIDTH } from '@/util/editorLayout'
-import { storeToRefs } from 'pinia'
 import DocumentOutline from './outline.vue'
 import Tabs from './tabs.vue'
 import Editor from './editor.vue'
 import SourceCode from './sourceCode.vue'
 import TabNotifications from './notifications.vue'
 
-defineProps<{
+const props = defineProps<{
   markdown: string
   // Tab cursor payloads cross the store boundary as unknown.
   cursor: unknown
   muyaIndexCursor?: unknown
   sourceCode: boolean
+  currentFilePath?: string
+  currentFileReadOnly?: boolean
   showTabBar: boolean
   textDirection: string
   platform: string
 }>()
 
 const { effectiveSideBarWidth } = storeToRefs(useLayoutStore())
+
+const documentFormat = computed(() => getDocumentFormat(props.currentFilePath))
+// Delay mounting Muya until a Markdown document is opened so plain-text and
+// configuration files never instantiate or parse through the Markdown engine.
+const hasMountedMarkdownEditor = ref(documentFormat.value.usesMarkdownEngine)
+watch(
+  () => documentFormat.value.usesMarkdownEngine,
+  (usesMarkdown) => {
+    if (usesMarkdown) hasMountedMarkdownEditor.value = true
+  }
+)
+const showSourceEditor = computed(
+  () => !documentFormat.value.usesMarkdownEngine || props.sourceCode
+)
 </script>
 
 <style scoped>

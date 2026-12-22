@@ -13,7 +13,11 @@
         v-if="!showCustomTitleBar"
         class="title-bar"
       />
-      <router-view class="pref-setting" />
+      <div class="pref-setting">
+        <div class="pref-setting-inner">
+          <router-view />
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -57,7 +61,7 @@ onMounted(() => {
 
 <style>
 .pref-container {
-  --prefSideBarWidth: 220px;
+  --prefSideBarWidth: 240px;
 
   width: 100vw;
   height: 100vh;
@@ -68,6 +72,7 @@ onMounted(() => {
   left: 0;
   display: flex;
   background: var(--editorBgColor);
+  color: var(--editorColor);
 
   &.is-mac .pref-sidebar {
     padding-top: var(--titleBarHeight);
@@ -80,28 +85,29 @@ onMounted(() => {
   & h5,
   & h6 {
     color: var(--editorColor);
-    font-weight: 500;
-    line-height: 1.4;
+    font-weight: 600;
+    line-height: 1.35;
   }
 
   & h4 {
     margin: 0;
-    font-size: 18px;
+    font-size: 20px;
+    letter-spacing: -0.01em;
   }
 
   & h5 {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   & h6 {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   & .notes {
     display: block;
-    margin: 8px 0 0;
-    font-style: italic;
+    margin: 6px 0 0;
     font-size: 12px;
+    line-height: 1.5;
     color: var(--editorColor80);
     /* A Windows path is one unbreakable token, so without this it widens `.pref-content`. */
     overflow-wrap: anywhere;
@@ -110,9 +116,9 @@ onMounted(() => {
   & .pref-content {
     position: relative;
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    max-width: calc(100vw - var(--prefSideBarWidth));
     & .title-bar {
       width: 100%;
       height: var(--titleBarHeight);
@@ -123,11 +129,16 @@ onMounted(() => {
     }
     & .pref-setting {
       container-type: inline-size;
-      padding: 50px 40px;
-      padding-top: var(--titleBarHeight);
       flex: 1;
       height: calc(100vh - var(--titleBarHeight));
-      overflow: auto;
+      padding: 24px 32px 48px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
+    }
+    & .pref-setting-inner {
+      max-width: 760px;
+      margin: 0 auto;
     }
     & span,
     & div,
@@ -143,7 +154,26 @@ onMounted(() => {
   & .pref-content.frameless .pref-setting {
     /* Move the scrollbar below the titlebar */
     margin-top: var(--titleBarHeight);
-    padding-top: 0;
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pref-container {
+    --prefSideBarWidth: 0px;
+    flex-direction: column;
+  }
+  .pref-container .pref-content {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+  .pref-container .pref-content .pref-setting {
+    height: auto;
+    padding: 16px 18px 36px;
+  }
+  .pref-container .pref-content.frameless .pref-setting {
+    margin-top: 0;
   }
 }
 </style>

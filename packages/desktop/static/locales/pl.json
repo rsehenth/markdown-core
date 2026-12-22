@@ -416,7 +416,11 @@
       "files": "Pliki i zapisywanie",
       "markdown": "Markdown",
       "images": "Obrazy i eksport",
-      "keybindings": "Skróty klawiszowe"
+      "keybindings": "Skróty klawiszowe",
+      "fileAssociations": "File Associations",
+      "updates": "Updates",
+      "privacy": "Privacy and Security",
+      "about": "About"
     },
     "general": {
       "title": "Ogólne",
@@ -784,6 +788,88 @@
       "checking": "Sprawdzanie…",
       "recheck": "Sprawdź ponownie",
       "failed": "Wykrywanie nie powiodło się. Sprawdź ponownie."
+    },
+    "editorSubTabs": {
+      "editing": "Editing",
+      "markdown": "Markdown",
+      "files": "Files and Encoding",
+      "tools": "Images and Tools"
+    },
+    "fileAssociations": {
+      "description": "Choose which file formats Markdown Core should register as an available handler. Registering a handler makes Markdown Core appear in Open With and Windows Default Apps without forcing your default application.",
+      "selectAll": "Select all",
+      "deselectAll": "Deselect all",
+      "selectedCount": "{count} of {total} selected",
+      "registerSelected": "Register selected formats",
+      "openDefaultApps": "Open Windows Default Apps",
+      "openDefaultAppsFailed": "Unable to open Windows Default Apps settings.",
+      "registerSuccess": "Registered Markdown Core as a handler for {count} selected format(s).",
+      "registerFailed": "Could not update file-association registrations.",
+      "primaryBadge": "Primary",
+      "unavailableNonWindows": "System file-association registration is currently available only on Windows. Your format selection is still saved.",
+      "unavailableUnpackaged": "File-association registration is disabled in unpackaged development builds to avoid modifying your system registry. Your format selection is saved for packaged builds.",
+      "windowsNote": "Windows protects default application choices. After registering handlers, use Windows Default Apps to choose or change your default program for each extension.",
+      "groups": {
+        "markdown": "Markdown formats",
+        "plaintext": "Plain-text and log formats",
+        "config": "Configuration formats"
+      },
+      "kinds": {
+        "markdown": "Markdown",
+        "plaintext": "Plain Text",
+        "log": "Log",
+        "config": "Configuration"
+      },
+      "extensions": {
+        "md": "Primary Markdown document",
+        "markdown": "Markdown document",
+        "mdown": "Markdown document",
+        "mkd": "Markdown document",
+        "mkdn": "Markdown document",
+        "txt": "Plain text document",
+        "text": "Plain text document",
+        "log": "Log text file",
+        "ini": "INI configuration file",
+        "cfg": "Configuration file",
+        "conf": "Configuration file"
+      },
+      "status": {
+        "registered": "Registered handler",
+        "notRegistered": "Not registered",
+        "defaultApp": "Default app",
+        "otherDefault": "Another app is default",
+        "noDefault": "No default set",
+        "defaultUnconfirmed": "Default unconfirmed"
+      }
+    },
+    "updates": {
+      "description": "Update status for this installation. Markdown Core stays offline by default and does not contact external update feeds without configuration.",
+      "currentVersion": "Installed version",
+      "channelStatus": "Update channel",
+      "notConfigured": "Not configured",
+      "networkMode": "Network behavior",
+      "offlineFirst": "Offline by default",
+      "stageNotice": "Automatic updates, release-signature verification, and update controls will be introduced in Stage 08B."
+    },
+    "privacy": {
+      "description": "Manage optional network access and review the local security defaults applied to documents and windows.",
+      "networkTitle": "Optional network access",
+      "localPostureTitle": "Security defaults",
+      "posture": {
+        "isolation": "Context isolation and sandbox",
+        "enabled": "Enabled",
+        "permissions": "Browser permissions and devices",
+        "deniedByDefault": "Denied by default",
+        "recovery": "Document recovery storage",
+        "localOnly": "Local only",
+        "telemetry": "Application telemetry",
+        "none": "None"
+      }
+    },
+    "about": {
+      "version": "Version",
+      "license": "License",
+      "repository": "Open GitHub repository"
     }
   },
   "about": {
@@ -954,7 +1040,10 @@
     "exportWarningMore": "…i {count} więcej",
     "replace": "Zastąp",
     "save": "Zapisz",
-    "saveChanges": "Zapisz zmiany"
+    "saveChanges": "Zapisz zmiany",
+    "mixedLineEndingsTitle": "Mixed line endings detected",
+    "mixedLineEndingsMessage": "\"{filename}\" contains both LF and CRLF line endings. Saving will normalize all line endings to {lineEnding}.",
+    "saveAndNormalize": "Save and normalize to {lineEnding}"
   },
   "error": {
     "configSchemaViolation": "Naruszenie schematu konfiguracji",
@@ -1083,6 +1172,10 @@
     "saved": "Zapisano",
     "unsaved": "Niezapisane",
     "lines": "Wiersze: {count}",
-    "characters": "Znaki: {count}"
+    "characters": "Znaki: {count}",
+    "formatMarkdown": "Markdown",
+    "formatPlainText": "Plain Text",
+    "formatLog": "Log",
+    "formatConfig": "Configuration"
   }
 }

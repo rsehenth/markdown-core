@@ -136,22 +136,32 @@ const windowControlAPI = {
 
 // Keep pure path predicates synchronous for tab matching without filesystem IPC.
 const MARKDOWN_EXTENSIONS = [
+  'md',
   'markdown',
   'mdown',
-  'mkdn',
-  'md',
   'mkd',
+  'mkdn',
   'mdwn',
   'mdtxt',
   'mdtext',
   'mdx',
+  'txt',
   'text',
-  'txt'
+  'log',
+  'ini',
+  'cfg',
+  'conf'
 ] as const
 
 const hasMarkdownExtension = (filename: string): boolean => {
   if (!filename || typeof filename !== 'string') return false
-  return MARKDOWN_EXTENSIONS.some((ext) => filename.toLowerCase().endsWith(`.${ext}`))
+  const cleaned = filename.replace(/[ .]+$/, '')
+  const lastSep = Math.max(cleaned.lastIndexOf('/'), cleaned.lastIndexOf('\\'))
+  const base = lastSep >= 0 ? cleaned.slice(lastSep + 1) : cleaned
+  const dot = base.lastIndexOf('.')
+  if (dot <= 0 || dot === base.length - 1) return false
+  const ext = base.slice(dot + 1).toLowerCase()
+  return (MARKDOWN_EXTENSIONS as readonly string[]).includes(ext)
 }
 
 const isChildOfDirectory = (dir: string, child: string): boolean => {

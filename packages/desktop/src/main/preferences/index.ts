@@ -47,6 +47,10 @@ class Preference extends TypedEmitter<PreferenceEvents> {
     return this.file.get()[key] as T
   }
 
+  hasExplicitItem(key: string): boolean {
+    return this.file.hasExplicitKey(key)
+  }
+
   setItems(settings: Record<string, unknown> | null | undefined): void {
     const result = this.update(settings)
     if (result.status === 'failed') log.warn(`Cannot persist preferences: ${result.reason}`)

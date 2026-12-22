@@ -91,7 +91,7 @@ registerSandboxIpcHandlers({
 }, () => accessor.preferences.getItem<boolean>('remoteImagesEnabled') === true, async() => ({
   currentUploader: String(await accessor.dataCenter.getItem('currentUploader') ?? ''),
   cliScript: String(await accessor.dataCenter.getItem('cliScript') ?? '')
-}))
+}), () => accessor.preferences.hasExplicitItem('fileAssociations'))
 
 electronApp.setAppUserModelId(APP_ID)
 

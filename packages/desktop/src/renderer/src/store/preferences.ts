@@ -122,6 +122,7 @@ export interface PreferencesState {
   searchFollowSymlinks: boolean
 
   watcherUsePolling: boolean
+  fileAssociations: import('common/filesystem/fileFormats').FileAssociationExtension[]
 
   typewriter: boolean
   focus: boolean
@@ -255,6 +256,7 @@ export const usePreferencesStore = defineStore('preferences', {
     searchFollowSymlinks: true,
 
     watcherUsePolling: false,
+    fileAssociations: ['md'],
 
     // Edit modes of the current window (not part of persistent settings)
     typewriter: false, // typewriter mode

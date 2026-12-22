@@ -83,6 +83,10 @@ export class PreferenceFile {
     return structuredClone(this._value)
   }
 
+  hasExplicitKey(key: string): boolean {
+    return Object.hasOwn(this._raw, key)
+  }
+
   update(patch: unknown): PreferenceUpdateResult {
     if (
       !object(patch) ||

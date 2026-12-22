@@ -5,9 +5,13 @@ import log from 'electron-log'
 import iconv from 'iconv-lite'
 import { LINE_ENDING_REG, LF_LINE_ENDING_REG, CRLF_LINE_ENDING_REG } from '../config'
 import { isDirectory2 } from 'common/filesystem'
-import { hasMarkdownExtension, isMarkdownFile } from 'common/filesystem/paths'
+import {
+  hasMarkdownExtension,
+  isMarkdownFile,
+  isPlainTextOrConfigDocument
+} from 'common/filesystem/paths'
 import { normalizeAndResolvePath, writeFile } from '../filesystem'
-import { guessEncoding } from './encoding'
+import { guessEncoding, isLikelyBinaryBuffer } from './encoding'
 import { getEncodingName, type Encoding } from 'common/encoding'
 import type { LineEnding } from '@shared/types/files'
 import type { DiskBaseline } from '@shared/types/files'
@@ -161,6 +165,35 @@ export const writeMarkdownFile = (
   return writeFile(pathname, buffer)
 }
 
+export const detectMixedLineEndings = (text: string): boolean =>
+  LF_LINE_ENDING_REG.test(text) && CRLF_LINE_ENDING_REG.test(text)
+
+export const isLosslessDecode = (
+  buffer: Buffer,
+  decoded: string,
+  encoding: Encoding
+): boolean => {
+  try {
+    const reencoded = iconv.encode(decoded, encoding.encoding, { addBOM: !!encoding.isBom })
+    return reencoded.equals(buffer)
+  } catch {
+    return false
+  }
+}
+
+export const fileHasMixedLineEndings = async(
+  pathname: string,
+  autoGuessEncoding: boolean = true
+): Promise<{ mixed: boolean; encoding: Encoding }> => {
+  const buffer = await fsPromises.readFile(path.resolve(pathname))
+  const encoding = guessEncoding(buffer, autoGuessEncoding)
+  if (!iconv.encodingExists(encoding.encoding)) {
+    return { mixed: false, encoding }
+  }
+  const text = iconv.decode(buffer, encoding.encoding)
+  return { mixed: detectMixedLineEndings(text), encoding }
+}
+
 export const loadMarkdownFile = async(
   pathname: string,
   preferredEol: LineEnding,
@@ -174,13 +207,30 @@ export const loadMarkdownFile = async(
   const buffer = await fsPromises.readFile(path.resolve(pathname))
   const diskStat = await fsPromises.stat(path.resolve(pathname))
 
+  if (isLikelyBinaryBuffer(buffer)) {
+    const error = new Error(
+      `"${path.basename(pathname)}" appears to be a binary file and cannot be opened as text without corrupting its contents.`
+    )
+    error.name = 'BinaryFileError'
+    throw error
+  }
+
   const encoding = guessEncoding(buffer, autoGuessEncoding)
   const supported = iconv.encodingExists(encoding.encoding)
   if (!supported) {
-    throw new Error(`"${encoding.encoding}" encoding is not supported.`)
+    const error = new Error(`"${encoding.encoding}" encoding is not supported.`)
+    error.name = 'UnsupportedEncodingError'
+    throw error
   }
 
   let markdown = iconv.decode(buffer, encoding.encoding)
+  if (!isLosslessDecode(buffer, markdown, encoding)) {
+    const error = new Error(
+      `"${path.basename(pathname)}" cannot be decoded losslessly using "${getEncodingName(encoding)}". Opening it could corrupt characters. Enable automatic encoding detection or convert the file explicitly before opening.`
+    )
+    error.name = 'IncompatibleEncodingError'
+    throw error
+  }
 
   const isLf = LF_LINE_ENDING_REG.test(markdown)
   const isCrlf = CRLF_LINE_ENDING_REG.test(markdown)
@@ -203,7 +253,10 @@ export const loadMarkdownFile = async(
   }
 
   if (trimTrailingNewline === 2) {
-    if (!markdown) {
+    if (isPlainTextOrConfigDocument(pathname)) {
+      // Preserve plain-text and configuration trailing newlines verbatim.
+      trimTrailingNewline = 3
+    } else if (!markdown) {
       trimTrailingNewline = 3
     } else {
       const lastIndex = markdown.length - 1

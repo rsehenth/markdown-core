@@ -12,11 +12,13 @@ import { registerDialogHandlers } from './dialog'
 import { registerDiagramHandlers } from './diagram'
 import { registerLinkHtmlHandler } from './linkHtml'
 import { registerImageClipboardHandlers } from './clipboardImage'
+import { registerFileAssociationHandlers } from './fileAssociations'
 
 export const registerSandboxIpcHandlers = (
   fileOperations: FileOperations,
   allowRemoteImages: () => boolean,
-  getUploader: Parameters<typeof registerUploaderHandlers>[0]
+  getUploader: Parameters<typeof registerUploaderHandlers>[0],
+  hasExplicitFileAssociations: () => boolean = () => false
 ): void => {
   registerBootInfo()
   registerFsHandlers(fileOperations)
@@ -32,4 +34,5 @@ export const registerSandboxIpcHandlers = (
   registerDiagramHandlers()
   registerImageClipboardHandlers(allowRemoteImages)
   registerLinkHtmlHandler(allowRemoteImages)
+  registerFileAssociationHandlers(hasExplicitFileAssociations)
 }

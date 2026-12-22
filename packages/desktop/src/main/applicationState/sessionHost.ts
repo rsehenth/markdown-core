@@ -10,7 +10,12 @@ import type AppMenu from '../menu'
 import type EditorWindow from '../windows/editor'
 import type WindowManager from '../app/windowManager'
 import type { FileOpenOptions } from '../windows/editor'
-import { loadMarkdownFile, loadCliMarkdownFile, writeMarkdownFile } from '../filesystem/markdown'
+import {
+  loadMarkdownFile,
+  loadCliMarkdownFile,
+  writeMarkdownFile,
+  fileHasMixedLineEndings
+} from '../filesystem/markdown'
 import { t } from '../i18n'
 import { documentWrites } from '../filesystem/documentWrites'
 import { createDefaultLayout } from '@shared/applicationState/defaults'
@@ -995,6 +1000,26 @@ export class SessionHost {
               defaultId: 1,
               cancelId: 1,
               message: t('dialog.fileExists', { filename: destination })
+            })
+            if (choice.response !== 0) return null
+          }
+          // Warn before normalizing a file whose on-disk bytes mix LF and CRLF.
+          const eolCheck = await fileHasMixedLineEndings(
+            destination,
+            this._accessor.preferences.getItem<boolean>('autoGuessEncoding')
+          ).catch(() => null)
+          if (eolCheck?.mixed) {
+            const targetEol = capture.snapshot.saveFormat.lineEnding.toUpperCase()
+            const choice = await dialog.showMessageBox(native, {
+              type: 'warning',
+              title: t('dialog.mixedLineEndingsTitle'),
+              message: t('dialog.mixedLineEndingsMessage', {
+                filename: path.basename(destination),
+                lineEnding: targetEol
+              }),
+              buttons: [t('dialog.saveAndNormalize', { lineEnding: targetEol }), t('dialog.cancel')],
+              defaultId: 1,
+              cancelId: 1
             })
             if (choice.response !== 0) return null
           }

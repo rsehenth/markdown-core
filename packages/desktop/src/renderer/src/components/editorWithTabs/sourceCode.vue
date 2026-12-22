@@ -25,6 +25,7 @@ import {
 import { storeToRefs } from 'pinia'
 import type CodeMirror from 'codemirror'
 import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMirror'
+import { detectConfigSyntaxMode, type DocumentKind } from 'common/filesystem/fileFormats'
 import { wordCount as getWordCount } from '@muyajs/core'
 import { adjustCursor, isWindows } from '../../util'
 import { getSourceExtraKeys } from '../../codeMirror/keybindings'
@@ -37,14 +38,22 @@ interface MuyaIndexCursorLike {
   focus: CodeMirror.Position
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   markdown?: string
   muyaIndexCursor?: unknown
   textDirection: string
-}>()
+  documentKind?: DocumentKind
+  readOnly?: boolean
+}>(), {
+  documentKind: 'markdown',
+  readOnly: false
+})
 
 const editorStore = useEditorStore()
 const preferencesStore = usePreferencesStore()
+
+const isPlainOrConfig = () => props.documentKind !== 'markdown'
+const isSourceActive = () => isPlainOrConfig() || sourceCode.value
 
 const sourceCodeContainer = ref<HTMLDivElement | null>(null)
 
@@ -93,9 +102,54 @@ const markdownMathMode = () => ({
   texMathDoubleBackslash: texMathDoubleBackslash.value
 })
 
+const applyEditorMode = (cm: CodeMirror.Editor, content?: string): void => {
+  if (props.documentKind === 'plaintext') {
+    cm.setOption('mode', null)
+    cm.setOption('autoCloseBrackets', false)
+    cm.setOption('autoCloseTags', false)
+    return
+  }
+  if (props.documentKind === 'config') {
+    const mode = detectConfigSyntaxMode(content ?? cm.getValue())
+    cm.setOption('autoCloseBrackets', false)
+    cm.setOption('autoCloseTags', false)
+    if (mode === 'properties') {
+      const targetTabId = tabId.value
+      const cmWithLoader = codeMirror as typeof codeMirror & {
+        requireMode: (name: string, cont: () => void) => void
+      }
+      cmWithLoader.requireMode('properties', () => {
+        if (!viewDestroyed.value && editor.value === cm && tabId.value === targetTabId && props.documentKind === 'config') {
+          cm.setOption('mode', 'text/x-properties')
+        }
+      })
+    } else {
+      cm.setOption('mode', null)
+    }
+    return
+  }
+  cm.setOption('mode', markdownMathMode())
+}
+
 watch([texMathDollars, texMathGfm, texMathSingleBackslash, texMathDoubleBackslash], () => {
-  editor.value?.setOption('mode', markdownMathMode())
+  if (props.documentKind === 'markdown') {
+    editor.value?.setOption('mode', markdownMathMode())
+  }
 })
+
+watch(
+  () => props.documentKind,
+  () => {
+    if (editor.value) applyEditorMode(editor.value)
+  }
+)
+
+watch(
+  () => props.readOnly,
+  (value) => {
+    editor.value?.setOption('readOnly', !!value)
+  }
+)
 
 const getMarkdownAndCursor = (cm: CodeMirror.Editor) => {
   let focus = cm.getCursor('head')
@@ -201,7 +255,10 @@ const handleFileChange = (payload: unknown) => {
   if (typeof newMarkdown === 'string' && editor.value.getValue() !== newMarkdown) {
     editor.value.setValue(newMarkdown)
   }
-  if (!isSameTabReload) restoreSourceHistory(id, editor.value)
+  if (!isSameTabReload) {
+    restoreSourceHistory(id, editor.value)
+    applyEditorMode(editor.value, typeof newMarkdown === 'string' ? newMarkdown : editor.value.getValue())
+  }
 
   if (isValidMuyaIndexCursor(muyaIndexCursor)) {
     const { anchor, focus } = muyaIndexCursor
@@ -220,7 +277,7 @@ const handleFileChange = (payload: unknown) => {
 }
 
 const handleSelectAll = () => {
-  if (!sourceCode.value) {
+  if (!isSourceActive()) {
     return
   }
 
@@ -239,7 +296,7 @@ const handleSelectAll = () => {
 }
 
 const handleUndo = () => {
-  if (!sourceCode.value) {
+  if (!isSourceActive()) {
     return
   }
 
@@ -249,7 +306,7 @@ const handleUndo = () => {
 }
 
 const handleRedo = () => {
-  if (!sourceCode.value) {
+  if (!isSourceActive()) {
     return
   }
 
@@ -339,6 +396,7 @@ const updateSelectionWordCount = (cm: CodeMirror.Editor) => {
 }
 
 const saveContent = (cm: CodeMirror.Editor) => {
+  if (props.readOnly) return
   const { cursor, markdown: newMarkdown } = getMarkdownAndCursor(cm)
   const wordCount = getWordCount(newMarkdown)
   if (!viewDestroyed.value) {
@@ -356,11 +414,17 @@ const saveContent = (cm: CodeMirror.Editor) => {
   }
 }
 
+const flushActiveEditor = (): void => {
+  if (editor.value && isSourceActive() && !props.readOnly) {
+    saveContent(editor.value)
+  }
+}
+
 let headingMarkdown = ''
 let headingLines: number[] = []
 
 const setActiveHeadingAtLine = (line: number): void => {
-  if (!editor.value) return
+  if (!editor.value || isPlainOrConfig()) return
   const markdown = editor.value.getValue()
   if (markdown !== headingMarkdown) {
     headingMarkdown = markdown
@@ -426,6 +490,7 @@ onMounted(() => {
     autofocus: true,
     lineWrapping: true,
     styleActiveLine: true,
+    readOnly: !!props.readOnly,
     extraKeys: getSourceExtraKeys(isWindows),
     direction: textDirection,
     viewportMargin: Infinity
@@ -445,11 +510,13 @@ onMounted(() => {
   bus.on('redo', handleRedo)
   bus.on('image-action', handleImageAction)
   bus.on('scroll-to-header', handleScrollToHeader)
+  bus.on('flush-active-editor', flushActiveEditor)
 
   // CodeMirror's line tree relies on object identity and must not be proxied by Vue.
   const codeMirrorInstance = markRaw(codeMirror(container, codeMirrorConfig))
 
-  codeMirrorInstance.setOption('mode', markdownMathMode())
+  tabId.value = id
+  applyEditorMode(codeMirrorInstance, markdown)
 
   codeMirrorInstance.on('contextmenu', (_cm: CodeMirror.Editor, event: Event) => {
     event.preventDefault()
@@ -514,8 +581,9 @@ onBeforeUnmount(() => {
   editorStore.SET_SELECTION_WORD_COUNT(null)
   lastSelectionKey = ''
   bus.off('scroll-to-header', handleScrollToHeader)
+  bus.off('flush-active-editor', flushActiveEditor)
 
-  if (editor.value) {
+  if (editor.value && !isPlainOrConfig()) {
     const { cursor, markdown: newMarkdown } = getMarkdownAndCursor(editor.value)
     bus.emit('file-changed', {
       reason: 'source-handoff',

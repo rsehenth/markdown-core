@@ -1,6 +1,8 @@
 <template>
   <div class="pref-markdown">
-    <h4>{{ t('preferences.markdown.title') }}</h4>
+    <h4 v-if="!embedded">
+      {{ t('preferences.markdown.title') }}
+    </h4>
     <compound>
       <template #head>
         <h6 class="title">
@@ -196,25 +198,6 @@
           :on-change="(value) => onSelectChange('sequenceTheme', value)"
           more="https://bramp.github.io/js-sequence-diagrams/"
         />
-        <bool
-          id="setting-remoteImagesEnabled"
-          :description="preferenceLabel('remoteImagesEnabled')"
-          :bool="remoteImagesEnabled"
-          :on-change="(value) => onSelectChange('remoteImagesEnabled', value)"
-        />
-        <bool
-          id="setting-plantumlOnlineEnabled"
-          :description="preferenceLabel('plantumlOnlineEnabled')"
-          :bool="plantumlOnlineEnabled"
-          :on-change="(value) => onSelectChange('plantumlOnlineEnabled', value)"
-        />
-        <text-box
-          id="setting-plantumlServer"
-          :description="preferenceLabel('plantumlServer')"
-          :input="plantumlServer"
-          :on-change="(value) => onSelectChange('plantumlServer', value)"
-          :default-value="'https://www.plantuml.com/plantuml'"
-        />
       </template>
     </compound>
 
@@ -247,7 +230,6 @@ import { usePreferencesStore } from '@/store/preferences'
 import type { PreferencesState } from '@/store/preferences'
 import Bool from '../common/bool/index.vue'
 import CurSelect from '../common/select/index.vue'
-import TextBox from '../common/textBox/index.vue'
 import {
   bulletListMarkerOptions,
   orderListDelimiterOptions,
@@ -258,6 +240,8 @@ import {
   getSequenceThemeOptions
 } from './config'
 import { storeToRefs } from 'pinia'
+
+defineProps<{ embedded?: boolean }>()
 
 const { t } = useI18n()
 
@@ -286,10 +270,7 @@ const {
   softNewlineAsSpace,
   mermaidLightTheme,
   mermaidDarkTheme,
-  sequenceTheme,
-  plantumlServer,
-  plantumlOnlineEnabled,
-  remoteImagesEnabled
+  sequenceTheme
 } = storeToRefs(preferenceStore)
 
 const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {

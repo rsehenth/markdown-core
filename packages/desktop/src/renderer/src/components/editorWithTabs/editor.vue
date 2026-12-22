@@ -154,6 +154,7 @@ import {
 import { popupContextMenu } from '../../contextMenu/popupMenu'
 import { useEditorStore } from '@/store/editor'
 import { useProjectStore } from '@/store/project'
+import { isPlainTextOrConfigDocument } from 'common/filesystem/fileFormats'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { SyntheticHistory, type IFileHistoryLike } from './syntheticHistory'
@@ -238,7 +239,16 @@ const {
 } = storeToRefs(preferencesStore)
 
 const { currentFile, tabs } = storeToRefs(editorStore)
-const sourceCode = computed(() => sourceCodePreference.value && !currentFile.value?.readOnly)
+const isPlainTextTab = computed(() =>
+  isPlainTextOrConfigDocument(currentFile.value?.pathname || currentFile.value?.filename || '')
+)
+const isPlainTextTabById = (id?: string): boolean => {
+  const target = id ? tabs.value.find((tab) => tab.id === id) : currentFile.value
+  return isPlainTextOrConfigDocument(target?.pathname || target?.filename || '')
+}
+const sourceCode = computed(
+  () => isPlainTextTab.value || (sourceCodePreference.value && !currentFile.value?.readOnly)
+)
 const typewriter = computed(() => typewriterPreference.value && !currentFile.value?.readOnly)
 const focus = computed(() => focusPreference.value && !currentFile.value?.readOnly)
 let loadingContent = false
@@ -1535,6 +1545,7 @@ const handleFileChange = (payload: unknown) => {
     reason
   } = (payload ?? {}) as FileChangePayload
   if (!editor.value) return
+  if (isPlainTextTabById(id)) return
   const container = getScrollContainer()
   if (!container) return
 
@@ -1653,6 +1664,7 @@ const blurEditor = () => {
 }
 
 const flushActiveEditor = () => {
+  if (sourceCode.value) return
   editor.value?.flush()
 }
 

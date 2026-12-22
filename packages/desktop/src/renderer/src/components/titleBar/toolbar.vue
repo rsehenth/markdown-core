@@ -211,6 +211,7 @@ import { usePreferencesStore } from '@/store/preferences'
 import { useProjectStore } from '@/store/project'
 import { themes, themeLabel } from '@/prefComponents/theme/config'
 import { isDarkThemeId } from 'common/theme'
+import { getDocumentFormat } from 'common/filesystem/fileFormats'
 import {
   copyDocumentMarkdown,
   documentMode,
@@ -236,12 +237,20 @@ const copyHint = computed(() => {
   return shortcut ? `${t('toolbar.copyAllHint')} (${shortcut})` : t('toolbar.copyAllHint')
 })
 
-const modeOptions: { value: DocumentMode; label: string; icon: Component | null }[] = [
+const isMarkdownTab = computed(() =>
+  getDocumentFormat(currentFile.value?.pathname || currentFile.value?.filename || '').usesMarkdownEngine
+)
+const allModeOptions: { value: DocumentMode; label: string; icon: Component | null }[] = [
   { value: 'read', label: 'toolbar.read', icon: markRaw(Reading) },
   { value: 'edit', label: 'toolbar.edit', icon: markRaw(EditPen) },
   { value: 'source', label: 'toolbar.source', icon: null }
 ]
-const mode = computed(() => documentMode(!!currentFile.value?.readOnly, sourceCode.value))
+const modeOptions = computed(() =>
+  isMarkdownTab.value ? allModeOptions : allModeOptions.filter((option) => option.value !== 'edit')
+)
+const mode = computed(() =>
+  documentMode(!!currentFile.value?.readOnly, sourceCode.value || !isMarkdownTab.value)
+)
 
 const themeSections = [
   { label: 'toolbar.lightThemes', items: themes.filter(({ name }) => !isDarkThemeId(name)) },

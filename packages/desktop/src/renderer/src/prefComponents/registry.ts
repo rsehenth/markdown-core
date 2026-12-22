@@ -4,6 +4,7 @@ import { isMac } from '@/util'
 
 export interface PreferenceDefinition {
   category: string
+  subTab?: 'editing' | 'markdown' | 'files' | 'tools'
   label: string
   notes?: string
   platform?: 'mac' | 'other'
@@ -14,18 +15,20 @@ export interface PreferenceDefinition {
 
 // IDs are persisted keys where available; auxiliary controls use stable UI IDs.
 export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
-  "imageInsertAction": { "category": "images", "label": "preferences.image.defaultBehavior" },
+  "imageInsertAction": { "category": "editor", "subTab": "tools", "label": "preferences.image.defaultBehavior" },
   "defaultOpenMode": {
     "category": "general",
     "label": "readingMode.defaultMode",
     "notes": "readingMode.defaultNote"
   },
   "autoSave": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.general.autoSave.description"
   },
   "autoSaveDelay": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.general.autoSave.delayDescription"
   },
   "titleBarStyle": {
@@ -86,7 +89,8 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.general.sidebar.fileSortOrder.title"
   },
   "showPandocConvert": {
-    "category": "images",
+    "category": "editor",
+    "subTab": "tools",
     "label": "preferences.general.pandoc.description"
   },
   "language": {
@@ -160,24 +164,29 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "endOfLine": {
     "aliases": ["行分隔符", "行區隔符", "Line separator"],
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.editor.fileRepresentation.lineSeparator",
     "notes": "preferences.explanations.lineEndings"
   },
   "defaultEncoding": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.editor.fileRepresentation.defaultEncoding"
   },
   "autoGuessEncoding": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.editor.fileRepresentation.autoDetectEncoding"
   },
   "autoNormalizeLineEndings": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.editor.misc.autoNormalizeLineEndings"
   },
   "trimTrailingNewline": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.editor.fileRepresentation.trailingNewlines.title"
   },
   "textDirection": {
@@ -203,108 +212,131 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.editor.misc.sourceCodeLineNumbers"
   },
   "preferLooseListItem": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.lists.preferLooseListItem"
   },
   "bulletListMarker": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.lists.bulletListMarker"
   },
   "orderListDelimiter": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.lists.orderListDelimiter"
   },
   "listIndentation": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.lists.listIndentation.title"
   },
   "frontmatterType": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.frontmatterType.title"
   },
   "cjkEmphasis": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.compatibility.cjkEmphasis",
     "notes": "preferences.markdown.compatibility.cjkEmphasisNote"
   },
   "superSubScript": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.superSubScript"
   },
   "footnote": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.footnote"
   },
   "texMathDollars": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.texMathDollars"
   },
   "texMathGfm": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.texMathGfm"
   },
   "texMathSingleBackslash": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.texMathSingleBackslash"
   },
   "texMathDoubleBackslash": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.texMathDoubleBackslash"
   },
   "fancyLists": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.fancyLists"
   },
   "highlightSyntax": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.highlightSyntax"
   },
   "inlineDiff": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.inlineDiff"
   },
   "githubAlerts": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.githubAlerts"
   },
   "multilineBlockquote": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.extensions.multilineBlockquote"
   },
   "isHtmlEnabled": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.compatibility.enableHtml"
   },
   "softNewlineAsSpace": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.compatibility.softNewlineAsSpace"
   },
   "mermaidLightTheme": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.diagrams.mermaidLightTheme.title"
   },
   "mermaidDarkTheme": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.diagrams.mermaidDarkTheme.title"
   },
   "sequenceTheme": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.diagrams.sequenceTheme.title"
   },
   "remoteImagesEnabled": {
-    "category": "markdown",
+    "category": "privacy",
     "label": "preferences.markdown.diagrams.remoteImagesEnabled.title"
   },
   "plantumlOnlineEnabled": {
-    "category": "markdown",
+    "category": "privacy",
     "label": "preferences.markdown.diagrams.plantumlOnlineEnabled.title"
   },
   "plantumlServer": {
-    "category": "markdown",
+    "category": "privacy",
     "label": "preferences.markdown.diagrams.plantumlServer.title"
   },
   "preferHeadingStyle": {
-    "category": "markdown",
+    "category": "editor",
+    "subTab": "markdown",
     "label": "preferences.markdown.misc.preferHeadingStyle.title"
   },
   "spellcheckerNoUnderline": {
@@ -327,17 +359,20 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "imagePreferRelativeDirectory": {
     "section": "imageFolder",
-    "category": "images",
+    "category": "editor",
+    "subTab": "tools",
     "label": "preferences.image.folderSetting.preferRelative"
   },
   "imageRelativeDirectoryName": {
     "section": "imageFolder",
-    "category": "images",
+    "category": "editor",
+    "subTab": "tools",
     "label": "preferences.image.folderSetting.relativeFolderName"
   },
   "imageRelativeDirectoryBase": {
     "section": "imageFolder",
-    "category": "images",
+    "category": "editor",
+    "subTab": "tools",
     "label": "preferences.image.folderSetting.relativeCopyLocation"
   },
   "treePathExcludePatterns": {
@@ -346,26 +381,31 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "notes": "preferences.general.sidebar.excludePatternsNotes"
   },
   "startUpAction": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.general.startup.action"
   },
   "defaultDirectoryToOpen": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.general.startup.selectFolder",
     "fallback": "startUpAction"
   },
   "restoreLayoutState": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.general.startup.restoreLayoutState",
     "notes": "preferences.general.startup.restoreLayoutStateNote"
   },
   "restoreEditors": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.general.startup.restoreEditors",
     "notes": "preferences.general.startup.restoreEditorsNote"
   },
   "restoreViewState": {
-    "category": "files",
+    "category": "editor",
+    "subTab": "files",
     "label": "preferences.general.startup.restoreViewState",
     "notes": "preferences.general.startup.restoreViewStateNote"
   },
@@ -413,19 +453,28 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "imageUploader": {
     "section": "imageUploader",
-    "category": "images",
+    "category": "editor",
+    "subTab": "tools",
     "label": "preferences.image.uploader.title"
   },
   "imageFolderPath": {
     "section": "imageFolder",
-    "category": "images",
+    "category": "editor",
+    "subTab": "tools",
     "label": "preferences.image.folderSetting.globalFolder"
   },
   "cliScript": {
     "section": "imageUploader",
-    "category": "images",
+    "category": "editor",
+    "subTab": "tools",
     "label": "preferences.image.uploader.scriptLocation",
     "fallback": "imageUploader"
+  },
+  "fileAssociations": {
+    "aliases": [".md", ".markdown", ".mdown", ".mkd", ".mkdn", ".txt", ".text", ".log", ".ini", ".cfg", ".conf", "default apps"],
+    "category": "fileAssociations",
+    "label": "preferences.categories.fileAssociations",
+    "notes": "preferences.fileAssociations.description"
   }
 }
 

@@ -49,10 +49,13 @@ export const revealSetting = async(key: string): Promise<void> => {
 
 export const openSetting = async(router: Router, category: string, key: string): Promise<void> => {
   const path = `/preference/${category}`
-  if (router.currentRoute.value.path === path && router.currentRoute.value.query.setting === key) {
+  const sub = preferenceDefinitions[key]?.subTab
+  const query = sub ? { sub, setting: key } : { setting: key }
+  const current = router.currentRoute.value
+  if (current.path === path && current.query.setting === key && current.query.sub === sub) {
     await revealSetting(key)
   } else {
-    await router.push({ path, query: { setting: key } })
+    await router.push({ path, query })
   }
 }
 

@@ -2,24 +2,48 @@ import fs from 'fs'
 import path from 'path'
 import { isFile, isFile2, isSymbolicLink } from './index'
 import { minimatch } from 'minimatch'
+import {
+  SUPPORTED_DOCUMENT_EXTENSIONS,
+  SUPPORTED_DOCUMENT_INCLUSIONS,
+  extractExtension
+} from './fileFormats'
 
-export const MARKDOWN_EXTENSIONS: readonly string[] = Object.freeze([
-  'markdown',
-  'mdown',
-  'mkdn',
-  'md',
-  'mkd',
-  'mdwn',
-  'mdtxt',
-  'mdtext',
-  'mdx',
-  'text',
-  'txt'
-])
+export {
+  FILE_ASSOCIATION_CATALOG,
+  FILE_ASSOCIATION_EXTENSIONS,
+  FILE_ASSOCIATION_PROGIDS,
+  DEFAULT_FILE_ASSOCIATIONS,
+  PRIMARY_FILE_EXTENSION,
+  MARKDOWN_ASSOCIATION_EXTENSIONS,
+  PLAIN_TEXT_EXTENSIONS,
+  CONFIG_EXTENSIONS,
+  LEGACY_MARKDOWN_EXTENSIONS,
+  ALL_MARKDOWN_ENGINE_EXTENSIONS,
+  SUPPORTED_DOCUMENT_EXTENSIONS,
+  SUPPORTED_DOCUMENT_INCLUSIONS,
+  getDocumentFormat,
+  isPlainTextOrConfigDocument,
+  hasSupportedDocumentExtension,
+  detectConfigSyntaxMode,
+  normalizeFileAssociationSelection,
+  isFileAssociationExtension,
+  getAssociationDescriptor,
+  extractExtension
+} from './fileFormats'
 
-export const MARKDOWN_INCLUSIONS: readonly string[] = Object.freeze(
-  MARKDOWN_EXTENSIONS.map((x) => '*.' + x)
-)
+export type {
+  FileAssociationExtension,
+  FileAssociationDescriptor,
+  DocumentKind,
+  DocumentFormatInfo
+} from './fileFormats'
+
+// Kept for upstream/legacy callers expecting the full list of openable document
+// extensions (including plain-text and config files). Use `getDocumentFormat()`
+// to distinguish Markdown documents from plain-text/configuration documents.
+export const MARKDOWN_EXTENSIONS: readonly string[] = SUPPORTED_DOCUMENT_EXTENSIONS
+
+export const MARKDOWN_INCLUSIONS: readonly string[] = SUPPORTED_DOCUMENT_INCLUSIONS
 
 export const IMAGE_EXTENSIONS: readonly string[] = Object.freeze([
   'jpeg',
@@ -99,8 +123,8 @@ export const isDangerousExecutableFile = (filepath: string): boolean => {
 }
 
 export const hasMarkdownExtension = (filename: string): boolean => {
-  if (!filename || typeof filename !== 'string') return false
-  return MARKDOWN_EXTENSIONS.some((ext) => filename.toLowerCase().endsWith(`.${ext}`))
+  const ext = extractExtension(filename)
+  return !!ext && MARKDOWN_EXTENSIONS.includes(ext)
 }
 
 export const isImageFile = (filepath: string): boolean => {

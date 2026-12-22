@@ -85,43 +85,6 @@ electronFuses:
 
 asarUnpack:
   - resources/**
-fileAssociations:
-  - ext: md
-    name: MarkdownCore.Document
-    description: Markdown document
-    mimeType: text/markdown
-    role: Editor
-    icon: icons/md.ico
-  - ext: markdown
-    name: MarkdownCore.Document
-    description: Markdown document
-    mimeType: text/markdown
-    role: Editor
-    icon: icons/md.ico
-  - ext: mmd
-    name: MarkdownCore.Document
-    description: Markdown document
-    mimeType: text/markdown
-    role: Editor
-    icon: icons/md.ico
-  - ext: mdown
-    name: MarkdownCore.Document
-    description: Markdown document
-    mimeType: text/markdown
-    role: Editor
-    icon: icons/md.ico
-  - ext: mdtxt
-    name: MarkdownCore.Document
-    description: Markdown document
-    mimeType: text/markdown
-    role: Editor
-    icon: icons/md.ico
-  - ext: mdtext
-    name: MarkdownCore.Document
-    description: Markdown document
-    mimeType: text/markdown
-    role: Editor
-    icon: icons/md.ico
 win:
   executableName: MarkdownCore
   artifactName: 'markdown-core-win-${arch}-${version}.${ext}'
@@ -140,6 +103,43 @@ nsis:
   perMachine: false
   include: windows/installer.nsh
 mac:
+  fileAssociations:
+    - ext: md
+      name: MarkdownCore.Document
+      description: Markdown document
+      mimeType: text/markdown
+      role: Editor
+      icon: icons/md.ico
+    - ext: markdown
+      name: MarkdownCore.Document
+      description: Markdown document
+      mimeType: text/markdown
+      role: Editor
+      icon: icons/md.ico
+    - ext: mmd
+      name: MarkdownCore.Document
+      description: Markdown document
+      mimeType: text/markdown
+      role: Editor
+      icon: icons/md.ico
+    - ext: mdown
+      name: MarkdownCore.Document
+      description: Markdown document
+      mimeType: text/markdown
+      role: Editor
+      icon: icons/md.ico
+    - ext: mdtxt
+      name: MarkdownCore.Document
+      description: Markdown document
+      mimeType: text/markdown
+      role: Editor
+      icon: icons/md.ico
+    - ext: mdtext
+      name: MarkdownCore.Document
+      description: Markdown document
+      mimeType: text/markdown
+      role: Editor
+      icon: icons/md.ico
   artifactName: 'markdown-core-mac-${arch}-${version}.${ext}'
   entitlementsInherit: build/mac/entitlements.mac.plist
   extendInfo:

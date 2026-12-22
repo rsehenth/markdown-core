@@ -177,6 +177,7 @@ export interface UserPreferences extends RecoveryPreferences {
   searchNoIgnore: boolean
   searchFollowSymlinks: boolean
   watcherUsePolling: boolean
+  fileAssociations: import('common/filesystem/fileFormats').FileAssociationExtension[]
 }
 
 export const RECOVERY_DEFAULTS: RecoveryPreferences = {

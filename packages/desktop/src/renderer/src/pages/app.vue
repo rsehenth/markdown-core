@@ -23,6 +23,8 @@
         :cursor="cursor"
         :muya-index-cursor="muyaIndexCursor"
         :source-code="sourceCode && !currentFile?.readOnly"
+        :current-file-path="currentFile?.pathname || currentFile?.filename || ''"
+        :current-file-read-only="!!currentFile?.readOnly"
         :show-tab-bar="showTabBar"
         :text-direction="textDirection"
         :platform="platform"

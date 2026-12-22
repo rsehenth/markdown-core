@@ -17,7 +17,10 @@ import {
 import log from 'electron-log'
 import { isDirectory, isFile } from 'common/filesystem'
 import {
+  ALL_MARKDOWN_ENGINE_EXTENSIONS,
+  CONFIG_EXTENSIONS,
   MARKDOWN_EXTENSIONS,
+  PLAIN_TEXT_EXTENSIONS,
   isMarkdownFile
 } from 'common/filesystem/paths'
 import { checkUpdates, userSetting } from './marktext'
@@ -478,8 +481,20 @@ export const openFile = async(win: BrowserWindow | null): Promise<void> => {
     properties: ['openFile', 'multiSelections'],
     filters: [
       {
-        name: 'Markdown document',
+        name: 'Supported documents',
         extensions: [...MARKDOWN_EXTENSIONS]
+      },
+      {
+        name: 'Markdown documents',
+        extensions: [...ALL_MARKDOWN_ENGINE_EXTENSIONS]
+      },
+      {
+        name: 'Plain text and logs',
+        extensions: [...PLAIN_TEXT_EXTENSIONS]
+      },
+      {
+        name: 'Configuration files',
+        extensions: [...CONFIG_EXTENSIONS]
       }
     ]
   })

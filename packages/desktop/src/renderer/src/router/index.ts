@@ -2,13 +2,21 @@ import type { RouteRecordRaw } from 'vue-router'
 import App from '@/pages/app.vue'
 import Preference from '@/pages/preference.vue'
 import CategoryPage from '@/prefComponents/categoryPage.vue'
-import Markdown from '@/prefComponents/markdown/index.vue'
 import Keybindings from '@/prefComponents/keybindings/index.vue'
 import { preferenceCategories } from '@/prefComponents/categories'
 
+const legacyRedirects: Record<string, string> = {
+  files: '/preference/editor?sub=files',
+  markdown: '/preference/editor?sub=markdown',
+  images: '/preference/editor?sub=tools',
+  theme: '/preference/appearance',
+  spellchecker: '/preference/editor?sub=editing'
+}
+
 const parseSettingsPage = (type: string | null | undefined): string => {
   const category = type?.split('/')[1]
-  return `/preference/${preferenceCategories.find(item => item.id === category)?.id ?? 'general'}`
+  if (category && legacyRedirects[category]) return legacyRedirects[category]
+  return `/preference/${preferenceCategories.find((item) => item.id === category)?.id ?? 'general'}`
 }
 
 const routes = (type: string | null | undefined): RouteRecordRaw[] => [
@@ -22,10 +30,14 @@ const routes = (type: string | null | undefined): RouteRecordRaw[] => [
     component: Preference,
     children: [
       { path: '', redirect: '/preference/general' },
-      ...preferenceCategories.map(category => ({
+      ...Object.entries(legacyRedirects).map(([legacyPath, target]) => ({
+        path: legacyPath,
+        redirect: target
+      })),
+      ...preferenceCategories.map((category) => ({
         path: category.id,
         name: category.id,
-        component: category.id === 'markdown' ? Markdown : category.id === 'keybindings' ? Keybindings : CategoryPage,
+        component: category.id === 'keybindings' ? Keybindings : CategoryPage,
         props: { category: category.id }
       }))
     ]

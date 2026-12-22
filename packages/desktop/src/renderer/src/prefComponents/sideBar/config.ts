@@ -41,7 +41,9 @@ export const getTranslatedSearchContent = (): SearchEntry[] =>
     .map(([key, definition]) => {
       const category = definition.category
       const entry = preferencesSchema[key]
-      const categoryEn = category.charAt(0).toUpperCase() + category.slice(1)
+      const categoryEn = category === 'fileAssociations'
+        ? 'File Associations'
+        : category.charAt(0).toUpperCase() + category.slice(1)
       const preferenceEn = englishText(definition.label)
       return {
         key,

@@ -47,6 +47,7 @@ import { useI18n } from 'vue-i18n'
 import { useEditorStore } from '@/store/editor'
 import { usePreferencesStore } from '@/store/preferences'
 import { getEncodingName } from 'common/encoding'
+import { getDocumentFormat } from 'common/filesystem/fileFormats'
 import DocumentStatistics from '@/components/titleBar/documentStatistics.vue'
 import { documentMode } from '@/components/titleBar/documentActions'
 
@@ -55,7 +56,12 @@ const editorStore = useEditorStore()
 const { currentFile, selectionWordCount } = storeToRefs(editorStore)
 const { sourceCode } = storeToRefs(usePreferencesStore())
 
-const mode = computed(() => documentMode(!!currentFile.value?.readOnly, sourceCode.value))
+const docFormat = computed(() =>
+  getDocumentFormat(currentFile.value?.pathname || currentFile.value?.filename || '')
+)
+const mode = computed(() =>
+  documentMode(!!currentFile.value?.readOnly, sourceCode.value || !docFormat.value.usesMarkdownEngine)
+)
 // A final newline ends the last line rather than starting another one.
 const lineCount = computed(
   () => (currentFile.value?.markdown ?? '').replace(/\n$/, '').split('\n').length
@@ -64,7 +70,7 @@ const format = computed(() => {
   const file = currentFile.value
   if (!file) return ''
   return [
-    'Markdown',
+    t(docFormat.value.formatLabelKey),
     getEncodingName(file.encoding),
     String(file.lineEnding ?? '').toUpperCase()
   ]

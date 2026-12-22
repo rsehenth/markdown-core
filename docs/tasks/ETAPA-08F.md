@@ -1,6 +1,6 @@
 # Stage 08F — Public README and project presentation
 
-**Status: awaiting owner approval.** Documentation only. Based on `d61fa2f9`, the commit that closed Stage 08D. No push, tag or release was made.
+**Status: approved by the owner.** Documentation only. Based on `d61fa2f9`, the commit that closed Stage 08D. No push, tag or release was made.
 
 ## Delivered
 

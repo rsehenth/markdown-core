@@ -152,7 +152,7 @@ Measured before and after on the same machine, documents and harness; see `docs/
 
 ### Stage 08F — Public README and project presentation
 
-- **Awaiting owner approval:** new English README with an original SVG banner and three screenshots of the definitive 1.0.0 build. Documentation only; application source, release artifacts and the signed manifest are unchanged. See the [Stage 08F report](docs/tasks/ETAPA-08F.md).
+- **Complete, approved by the owner:** new English README with an original SVG banner and three screenshots of the definitive 1.0.0 build. Documentation only; application source, release artifacts and the signed manifest are unchanged. See the [Stage 08F report](docs/tasks/ETAPA-08F.md).
 
 ### Stage 09 — Official Release
 

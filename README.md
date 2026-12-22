@@ -1,141 +1,146 @@
-# Markdown Core
+<p align="center">
+  <img src="docs/assets/readme/banner.svg" alt="Markdown Core logo beside a stylized technical document with numbered code lines and status labels" width="100%">
+</p>
 
-Markdown Core is an open-source Markdown editor and viewer derived from [MarkText](https://github.com/marktext/marktext). It keeps MarkText's WYSIWYG engine and editing model while targeting a better experience for developers, technical documentation, code, logs and reports.
+<h1 align="center">Markdown Core</h1>
 
-## Status
+<p align="center">
+  <strong>A modern Markdown editor and reader built for technical documents.</strong>
+</p>
 
-Markdown Core is developed in owner-approved stages. The application builds and runs with an independent Markdown Core identity. Stage status and planned work are tracked in [ROADMAP.md](ROADMAP.md).
+<p align="center">
+  A free, open-source desktop app for documentation, code, logs and reports.<br>
+  It works on your own files, on your own computer.
+</p>
 
-Markdown Core 1.0.0 is the first planned stable Windows x64 release. Release qualification and distribution status are recorded in the [Stage 08C report](docs/tasks/ETAPA-08C.md). The definitive candidate comes from [Stage 08D](docs/tasks/ETAPA-08D.md) (first-run experience and usability); the owner waived the planned Stage 08E memory audit.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6" alt="Platform: Windows x64">
+  <img src="https://img.shields.io/badge/app%20UI-EN%20%7C%20PT--BR-152238" alt="Application interface in English and Brazilian Portuguese">
+</p>
 
-Official repository: <https://github.com/rsehenth/markdown-core>
+<p align="center">
+  <a href="#download-and-installation"><strong>Download</strong></a> ·
+  <a href="#key-features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#security-and-privacy">Security</a> ·
+  <a href="#build-from-source">Build</a> ·
+  <a href="#roadmap-and-contributions">Contribute</a>
+</p>
 
-## Upstream base
+---
 
-| Item                | Value                                             |
-| ------------------- | ------------------------------------------------- |
-| Upstream project    | MarkText — <https://github.com/marktext/marktext> |
-| Upstream version    | `v0.24.0`                                         |
-| Upstream tag commit | `d6c5db07b1943e1a0ffcd03b3b0cbfc497642b83`        |
-| Upstream tag object | `8515d248eeea5228dd77faaef927cf1bceb649a9`        |
-| License             | MIT                                               |
+## Overview
 
-The upstream Git history is preserved. The local `main` branch starts at the `v0.24.0` tag; `upstream` points to the original MarkText repository and `origin` points to the official Markdown Core repository.
+Markdown Core opens a Markdown file as a readable document and lets you edit it in place. It is built for the text developers and technical writers handle every day: READMEs, design notes, build reports, log excerpts and configuration files.
 
-## Relationship with MarkText
+It is derived from [MarkText](https://github.com/marktext/marktext) and keeps its visual editing engine, then adds clearer code blocks, a reading mode that highlights status words, independent themes and a more compact interface. It is a document editor, not an IDE.
 
-Markdown Core is a fork, not a redistribution of MarkText under the same name. The original MarkText copyright and license notices are preserved in [LICENSE](LICENSE). The project does not use MarkText's update servers, installer identity, application ID or user-data directory.
+## Key features
 
-## Planned capabilities
+**Code that is easy to read**
 
-The roadmap targets:
+- Syntax highlighting for fenced code blocks.
+- Automatic language detection for code blocks without a language label, done offline.
+- Line numbers on code blocks, and in Source mode.
+- A copy button on every code block, plus **Copy all** to copy the whole document as Markdown (`Ctrl+Shift+A`).
 
-- automatic programming-language detection;
-- IDE-like syntax highlighting;
-- line numbers for all code blocks;
-- copying the whole document as Markdown;
-- copying each code block individually;
-- customizable themes and skins;
-- independent customization of code colors;
-- visual identification of errors, warnings, successes and logs;
-- reading, editing and source-code modes;
-- a modern, organized and minimal interface;
-- low memory usage and fast startup;
-- fully offline operation;
-- PT-BR and EN-US languages;
-- Windows 10 and 11 x64 distribution as installer and portable builds.
+**Three ways to work**
 
-Markdown Core is not intended to become a full IDE.
+- **Reading**, **Editing** and **Source** modes, one click apart in the top bar.
+- Rich Markdown editing with CommonMark and GitHub Flavored Markdown: tables, task lists, KaTeX math and Mermaid diagrams.
 
-## Repository layout
+**Built for reports and logs**
 
-This is a pnpm monorepo:
+- In Reading mode, status words such as `PASS`, `WARNING` and `ERROR` are color-coded in tables, lists, status lines and log blocks, in English and Portuguese. Your file is not changed, and you can turn this off.
 
-```
-packages/
-  desktop/   Electron + Vue 3 desktop application
-  muya/      @muyajs/core — the TypeScript Markdown engine
-  website/   Upstream documentation website (not part of the desktop build)
-scripts/     Workspace-level maintenance scripts
-docs/        Markdown Core documentation
-```
+**Make it yours**
 
-## Requirements
+- Choose interface, document and code themes independently, or keep them linked.
+- A welcome guide on first launch covers appearance, editing preferences and file associations. You can skip it and reopen it from **Help**.
 
-- Node.js `24.24.0` LTS recommended and validated (supported lines: `^22.12.0 || ^24.0.0`; Node 26 is not supported by this project)
-- pnpm `>= 10` (`packageManager: pnpm@10.33.4` is pinned and used by the lockfile)
-- Python 3 and a working C++ toolchain for native dependencies
-- Windows 10/11 x64 is the primary target for this fork
+**Everyday files**
 
-### Windows build prerequisites
+- Open and edit plain-text and configuration files: `.txt`, `.text`, `.log`, `.ini`, `.cfg` and `.conf`.
+- Optional Windows file associations. Only `.md` is selected by default, and Windows stays in control of your default app.
+- Print, or export to HTML and PDF. More formats are available if [Pandoc](https://pandoc.org/) is installed.
 
-Install Visual Studio Build Tools (VS 2022 or VS 2026) with the MSVC x64/x86 C++ toolset, a Windows SDK and the matching **C++ Spectre-mitigated libraries** component. For VS 2026 with MSVC 14.51, the component ID is:
+## Screenshots
 
-```text
-Microsoft.VisualStudio.Component.VC.14.51.x86.x64.Spectre
-```
+**Reading a technical report** with syntax highlighting, line numbers and status colors.
 
-Do not remove the Spectre mitigation from `native-keymap`; install the component instead.
+<img src="docs/assets/readme/report-dark.png" alt="Dark theme in Reading mode: a build report with PASS, WARNING and FAIL in color, a highlighted log block and a numbered TypeScript code block">
 
-## Development
+**Editing documentation** in the light theme.
 
-Official installation (uses the official lockfile, then runs the project postinstall explicitly):
+<img src="docs/assets/readme/guide-light.png" alt="Light theme in Editing mode: an API guide with a table of contents, a table of endpoints, a shell command and a checklist">
+
+**Setting up on first launch.**
+
+<img src="docs/assets/readme/welcome-board.png" alt="Welcome guide on the Appearance step, offering Light, Dark and system themes and a code theme preview">
+
+## Download and installation
+
+Downloads are published on the [GitHub Releases page](https://github.com/rsehenth/markdown-core/releases). If no release is listed there yet, you can [build from source](#build-from-source).
+
+| Distribution | File name | Best for | Settings are stored in |
+| --- | --- | --- | --- |
+| **Installer** | `markdown-core-win-x64-<version>-setup.exe` | Regular use, with shortcuts and file associations | `%APPDATA%\Markdown Core` |
+| **Portable executable** | `markdown-core-win-x64-<version>-portable.exe` | Running without installing | `markdown-core-user-data` beside the executable |
+| **ZIP archive** | `markdown-core-win-x64-<version>.zip` | Unpacking to a folder of your choice | `%APPDATA%\Markdown Core`, or a `markdown-core-user-data` folder you create beside `MarkdownCore.exe` |
+
+The executables are not signed with Authenticode, so Windows SmartScreen may warn you before the first run. Download only from the official releases page.
+
+### Compatibility
+
+| Platform | Status |
+| --- | --- |
+| Windows 11 x64 | Primary platform. The app is built and run on Windows 11. An earlier 1.0.0 release candidate was installed on a Windows 11 Home test virtual machine; the final packages have not been installed on a separate test machine. |
+| Windows 10 x64 | Intended target, **not tested**. |
+| Windows on ARM, macOS, Linux | **Not tested**, and no builds are provided. |
+
+Markdown Core can be installed alongside MarkText. The two do not share settings or update servers.
+
+## Security and privacy
+
+- **Offline first.** Reading and editing need no internet connection, no account and no telemetry.
+- **Network features are opt-in.** Automatic update checks, remote images and online PlantUML rendering are off until you turn them on.
+- **Signed update manifests.** Each release describes its files in a manifest signed with ECDSA P-256 and SHA-256. The app checks that signature against a public key built into it.
+- **Verified downloads.** A downloaded update must match the size and SHA-256 hash in the signed manifest before the app offers it to you. The installer can then be started after you confirm; portable and ZIP updates are replaced by hand.
+- **No Authenticode.** The manifest signature protects updates made through the app. It does not give the Windows executables a publisher identity, which is why SmartScreen may warn you.
+
+## Build from source
+
+The project uses **Node.js 24.24.0** and **pnpm 10.33.4**. Native modules also need Python 3 and Visual Studio Build Tools (2022 or 2026) with the MSVC x64/x86 toolset, a Windows SDK and the **C++ Spectre-mitigated libraries**.
 
 ```bash
-pnpm run setup
-# equivalent to:
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm tsx scripts/postinstall.ts
+git clone https://github.com/rsehenth/markdown-core.git
+cd markdown-core
+pnpm run setup          # frozen-lockfile install and project postinstall
+pnpm run dev            # development mode, with a separate user profile
+pnpm run typecheck      # TypeScript checks
+pnpm run build:unpack   # build without creating an installer
 ```
 
-The postinstall downloads Electron, applies patches, rebuilds native modules through the project-local `electron-rebuild`, minifies locales and emits Muya typings.
+See [Architecture](docs/ARCHITECTURE.md) for how the project is organized and the [contributing guide](.github/CONTRIBUTING.md) for code style and testing rules.
 
-```bash
-# Run in development mode (uses the isolated markdown-core-dev user-data directory)
-pnpm run dev
+## Roadmap and contributions
 
-# Typecheck and build without packaging
-pnpm run typecheck
-pnpm run build:unpack
-```
+Bug reports, ideas and pull requests are welcome in the [issue tracker](https://github.com/rsehenth/markdown-core/issues).
 
-Relevant tests only (see [AGENTS.md](AGENTS.md) for the test policy):
+- [Roadmap](ROADMAP.md)
+- [Contributing guide](.github/CONTRIBUTING.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [MIT license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md)
 
-```bash
-pnpm -C packages/desktop exec vitest run test/unit/specs/titlebar-window-title.spec.ts
-pnpm --filter @muyajs/core test
-```
+## Developer and credits
 
-## Independent identity
+**Lucas Sehnem**: Markdown Core project owner and developer ([@rsehenth](https://github.com/rsehenth))
 
-| Setting                     | Value                                                        |
-| --------------------------- | ------------------------------------------------------------ |
-| Product name                | Markdown Core                                                |
-| Windows executable          | `MarkdownCore.exe`                                           |
-| Application ID              | `com.markdowncore.app`                                       |
-| Default user data (Windows) | `%APPDATA%\Markdown Core`                                    |
-| Development user data       | `%APPDATA%\markdown-core-dev`                                |
-| Portable user data folder   | `markdown-core-user-data` next to the app resources          |
-| Update channel              | Disabled unless a Markdown Core `app-update.yml` is supplied |
+Markdown Core is derived from [MarkText](https://github.com/marktext/marktext) `v0.24.0`, created by Luo Ran and the MarkText contributors, and has since been developed and enhanced independently. It is not affiliated with or endorsed by the MarkText project.
 
-Preferences, logs, recovery/session state and Chromium profile data live under the Markdown Core user-data directory. They are separate from any MarkText installation.
-
-## Documentation
-
-- [ROADMAP.md](ROADMAP.md) — planned product direction
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — confirmed technical architecture and audit
-- [docs/tasks/](docs/tasks/) — one execution report per stage (`ETAPA-<stage>.md`)
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) — third-party licenses
-- [AGENTS.md](AGENTS.md) — development and testing rules for contributors and AI agents
-
-## Attribution and license
-
-Markdown Core is based on MarkText, created by Luo Ran and the MarkText contributors.
-
-Copyright (c) 2017-present Luo Ran
-
-Copyright (c) 2018-present MarkText Contributors
-
+Copyright (c) 2017-present Luo Ran<br>
+Copyright (c) 2018-present MarkText Contributors<br>
 Copyright (c) 2026-present Markdown Core Contributors
 
-Licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).

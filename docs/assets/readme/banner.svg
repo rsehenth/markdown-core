@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="t">
+  <title id="t">Markdown Core mark beside a technical document with numbered code lines and status labels</title>
+  <rect width="1280" height="320" rx="24" fill="#152238"/>
+
+  <!-- Official mark, from packages/desktop/build/icons/markdown-core.svg -->
+  <g transform="translate(168 48) scale(.21875)">
+    <rect x="48" y="48" width="928" height="928" rx="216" fill="#1e3050"/>
+    <path d="M232 728V300l280 270 280-270v428" fill="none" stroke="#f8fafc" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M512 660l96 96-96 96-96-96z" fill="#2dd4bf"/>
+  </g>
+
+  <path d="M544 64v192" stroke="#2b3f63" stroke-width="2"/>
+
+  <!-- Heading and paragraph -->
+  <g fill="#f8fafc">
+    <rect x="624" y="60" width="264" height="18" rx="9"/>
+    <rect x="624" y="96" width="456" height="10" rx="5" opacity=".35"/>
+  </g>
+
+  <!-- Code block with line numbers -->
+  <rect x="624" y="128" width="488" height="132" rx="12" fill="#0f1a2d"/>
+  <g fill="#52678c">
+    <rect x="644" y="148" width="12" height="8" rx="4"/>
+    <rect x="644" y="174" width="12" height="8" rx="4"/>
+    <rect x="644" y="200" width="12" height="8" rx="4"/>
+    <rect x="644" y="226" width="12" height="8" rx="4"/>
+  </g>
+  <g>
+    <rect x="676" y="147" width="64" height="10" rx="5" fill="#2dd4bf"/>
+    <rect x="750" y="147" width="124" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="704" y="173" width="48" height="10" rx="5" fill="#c4b5fd"/>
+    <rect x="762" y="173" width="172" height="10" rx="5" fill="#94a3b8"/>
+    <rect x="704" y="199" width="96" height="10" rx="5" fill="#e2e8f0"/>
+    <rect x="810" y="199" width="80" height="10" rx="5" fill="#fcd34d"/>
+    <rect x="676" y="225" width="32" height="10" rx="5" fill="#94a3b8"/>
+  </g>
+
+  <!-- Status labels: pass, warning, error -->
+  <g>
+    <rect x="1140" y="128" width="72" height="36" rx="8" fill="#86efac" opacity=".16"/>
+    <rect x="1156" y="141" width="40" height="10" rx="5" fill="#86efac"/>
+    <rect x="1140" y="176" width="72" height="36" rx="8" fill="#fcd34d" opacity=".16"/>
+    <rect x="1156" y="189" width="40" height="10" rx="5" fill="#fcd34d"/>
+    <rect x="1140" y="224" width="72" height="36" rx="8" fill="#fca5a5" opacity=".16"/>
+    <rect x="1156" y="237" width="40" height="10" rx="5" fill="#fca5a5"/>
+  </g>
+</svg>

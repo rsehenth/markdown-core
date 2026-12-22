@@ -150,6 +150,10 @@ Measured before and after on the same machine, documents and harness; see `docs/
 
 - The owner waived this stage on 2026-12-22: about 180-190 MB at idle is satisfactory for the Electron architecture. Only a short Welcome Board regression check was run; see the [Stage 08D report](docs/tasks/ETAPA-08D.md#memory-regression-check).
 
+### Stage 08F — Public README and project presentation
+
+- **Awaiting owner approval:** new English README with an original SVG banner and three screenshots of the definitive 1.0.0 build. Documentation only; application source, release artifacts and the signed manifest are unchanged. See the [Stage 08F report](docs/tasks/ETAPA-08F.md).
+
 ### Stage 09 — Official Release
 
 - Publish approved Markdown Core 1.0.0 artifacts and signed update metadata to GitHub Releases manually, after explicit owner approval. Markdown Core owns the release and update infrastructure.

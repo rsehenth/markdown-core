@@ -807,7 +807,7 @@
       "registerSuccess": "Markdown Core registrado como manipulador para {count} formato(s) selecionado(s).",
       "registerFailed": "Não foi possível atualizar o registro de associações de arquivo.",
       "primaryBadge": "Principal",
-      "unavailableNonWindows": "O registro de associações no sistema está disponível apenas no Windows. Sua seleção de formatos continua salva.",
+      "unavailableNonWindows": "O sistema operacional gerencia as associações de arquivos, e o Markdown Core não altera seus aplicativos padrão. No Linux, o pacote DEB registra os formatos compatíveis. No macOS, selecione um arquivo no Finder e use Obter Informações > Abrir com para escolher o Markdown Core.",
       "unavailableUnpackaged": "O registro de associações fica desativado em execuções de desenvolvimento não empacotadas para não alterar o registro do sistema. Sua seleção é salva para versões instaladas.",
       "windowsNote": "O Windows protege a escolha de aplicativos padrão. Após registrar os manipuladores, use Aplicativos padrão do Windows para definir ou alterar o programa padrão de cada extensão.",
       "groups": {
@@ -845,6 +845,21 @@
     },
     "updates": {
       "description": "Verifique versões estáveis no GitHub. O download e a instalação sempre dependem da sua ação.",
+      "platform": "Plataforma e arquitetura",
+      "platforms": {
+        "win32": "Windows",
+        "linux": "Linux",
+        "darwin": "macOS"
+      },
+      "distribution": "Distribuição",
+      "formats": {
+        "nsis": "Instalador (NSIS)",
+        "portable": "Portátil",
+        "zip": "ZIP",
+        "appimage": "AppImage",
+        "deb": "DEB",
+        "dmg": "DMG"
+      },
       "currentVersion": "Versão instalada",
       "availableVersion": "Versão disponível",
       "lastCheck": "Última verificação",
@@ -864,7 +879,14 @@
       "cancel": "Cancelar",
       "progress": "Progresso do download",
       "notes": "Notas da versão",
-      "unsupported": "As atualizações seguras estão disponíveis nas distribuições compatíveis para Windows.",
+      "unsupported": "A verificação de atualizações está indisponível nesta compilação ou distribuição.",
+      "closeAndShow": "Fechar e mostrar download verificado",
+      "confirmAppImage": "Fechar o Markdown Core e mostrar o AppImage verificado?",
+      "appImage": "Depois de fechar o Markdown Core, copie o AppImage verificado para a pasta da versão anterior. Dê permissão de execução ao novo arquivo e abra-o. Preserve a pasta do perfil, se você usa um perfil portátil.",
+      "deb": "Feche o Markdown Core e abra o arquivo DEB verificado com o instalador de pacotes do sistema. O sistema pode pedir sua autorização.",
+      "macDmg": "Encerre o Markdown Core. Abra o DMG verificado e copie o aplicativo para Aplicativos. Substitua apenas o aplicativo para manter seu perfil.",
+      "macZip": "Encerre o Markdown Core. Extraia o ZIP verificado e copie o aplicativo para Aplicativos. Substitua apenas o aplicativo para manter seu perfil.",
+      "macUnavailable": "As atualizações de produção para macOS estão desativadas até a homologação dos pacotes assinados com Developer ID e notarizados pela Apple.",
       "portable": "Copie o executável verificado para um local seguro. Feche o Markdown Core antes de substituir o executável antigo e abra o novo na mesma pasta para manter o perfil.",
       "zip": "Extraia o ZIP verificado para uma nova pasta. Feche o Markdown Core antes de substituir os arquivos do aplicativo e preserve a pasta markdown-core-user-data, se você a usa.",
       "confirmInstall": "Fechar o Markdown Core e abrir o instalador da atualização?",
@@ -889,7 +911,8 @@
         "incompatible": "Esta versão não tem uma atualização compatível com sua distribuição e arquitetura.",
         "integrity": "O arquivo baixado não corresponde à versão assinada.",
         "storage": "Não foi possível acessar o armazenamento local das atualizações.",
-        "install": "Não foi possível iniciar o instalador da atualização."
+        "install": "Não foi possível iniciar o instalador da atualização.",
+        "handoff": "Não foi possível mostrar o download verificado."
       }
     },
     "privacy": {
@@ -1221,6 +1244,7 @@
     "title": "Boas-vindas ao Markdown Core",
     "stepsLabel": "Etapas da configuração",
     "steps": {
+      "news": "Novidades",
       "welcome": "Boas-vindas",
       "appearance": "Aparência",
       "editor": "Editor e leitura",
@@ -1288,6 +1312,11 @@
       "title": "Tudo pronto",
       "reopen": "Você pode reabrir este guia pelo menu Ajuda.",
       "network": "A verificação automática de atualizações e o conteúdo remoto continuam desligados até você ativá-los nas Configurações."
+    },
+    "news": {
+      "title": "Novidades da versão {version}",
+      "guide": "Este guia agora abre após cada instalação, reinstalação e atualização, para você revisar as configurações atuais. Suas preferências e associações de arquivos são mantidas.",
+      "existingProfiles": "Correção: perfis criados por uma versão anterior nunca viam este guia."
     }
   }
 }

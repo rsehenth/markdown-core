@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type { UpdateSnapshot } from '../../src/shared/types/updates'
 import { launchElectron, waitForEditor } from './helpers'
@@ -18,18 +19,67 @@ async function openUpdates(app: ElectronApplication, editor: Page, heading: stri
   return settings
 }
 
-test('an unpackaged offline session can edit and displays the localized update gate', async() => {
-  const { app, page } = await launchElectron([], { preferences: { language: 'pt' } })
+test('the localized manual DEB flow preserves edits during ordinary quit', async() => {
+  const document = test.info().outputPath('manual-deb.md')
+  const original = 'Documento original\n'
+  const modified = 'Documento local para teste'
+  await mkdir(path.dirname(document), { recursive: true })
+  await writeFile(document, original)
+  const { app, page } = await launchElectron([document], { preferences: { language: 'pt', autoSave: false } })
   try {
     await waitForEditor(page)
     const editor = page.locator('[contenteditable="true"][role="textbox"]').first()
-    await editor.fill('Documento local para teste')
-    await expect(editor).toContainText('Documento local para teste')
+    await expect(editor).toContainText(original.trim())
+    await editor.fill(modified)
+    await expect(editor).toContainText(modified)
     const settings = await openUpdates(app, page, 'Atualizações')
     await expect(settings.getByRole('button', { name: 'Verificar atualizações' })).toBeDisabled()
     await expect(settings.getByRole('switch', { name: 'Verificar atualizações automaticamente' })).not.toBeChecked()
-    await expect(settings.getByText('As atualizações seguras estão disponíveis nas distribuições compatíveis para Windows.')).toBeVisible()
+    const gate = process.platform === 'darwin'
+      ? 'As atualizações de produção para macOS estão desativadas até a homologação dos pacotes assinados com Developer ID e notarizados pela Apple.'
+      : 'A verificação de atualizações está indisponível nesta compilação ou distribuição.'
+    await expect(settings.getByText(gate)).toBeVisible()
     await capture(settings, '02-pt-br-unpackaged.png')
+
+    const linux: UpdateSnapshot = {
+      installedVersion: '1.0.0', availableVersion: '1.1.0', platform: 'linux', arch: 'x64', kind: 'deb',
+      phase: 'downloading', lastChecked: null, notes: 'Novidades da versão de teste.',
+      manifestVerified: true, integrityVerified: false, percent: 42, error: null
+    }
+    await app.evaluate(({ BrowserWindow }, update) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('mt::updates::state', update)
+    }, linux)
+    await expect(settings.getByText('Linux · x64', { exact: true })).toBeVisible()
+    await expect(settings.getByText('DEB', { exact: true })).toBeVisible()
+    await expect(settings.getByRole('progressbar', { name: 'Progresso do download' })).toHaveAttribute('value', '42')
+    await expect(settings.getByText(/Feche o Markdown Core e abra o arquivo DEB verificado/)).toBeVisible()
+    await expect(settings.getByRole('button', { name: 'Mostrar download verificado' })).toHaveCount(0)
+
+    await app.evaluate(({ BrowserWindow, dialog }, update) => {
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('mt::updates::state', update)
+      const audit = { buttons: [] as string[] }
+      Object.assign(globalThis, { debQuitAudit: audit })
+      dialog.showMessageBox = async(windowOrOptions: Electron.BaseWindow | Electron.MessageBoxOptions, options?: Electron.MessageBoxOptions) => {
+        audit.buttons = (options ?? windowOrOptions as Electron.MessageBoxOptions).buttons ?? []
+        return { response: 2, checkboxChecked: false }
+      }
+    }, { ...linux, phase: 'ready', integrityVerified: true, percent: 100 })
+    await expect(settings.getByRole('button', { name: 'Mostrar download verificado' })).toBeVisible()
+    await expect(settings.getByRole('button', { name: 'Instalar atualização' })).toHaveCount(0)
+    await app.evaluate(({ app }) => { app.quit() })
+    await expect.poll(() => app.evaluate(() =>
+      (globalThis as unknown as { debQuitAudit: { buttons: string[] } }).debQuitAudit.buttons
+    )).toEqual(['Salvar', 'Não Salvar', 'Cancelar'])
+    await expect(editor).toContainText(modified)
+    expect(await readFile(document, 'utf8')).toBe(original)
+
+    const closed = app.waitForEvent('close')
+    await app.evaluate(({ app, dialog }) => {
+      dialog.showMessageBox = async() => ({ response: 0, checkboxChecked: false })
+      setTimeout(() => app.quit(), 0)
+    })
+    await closed
+    expect((await readFile(document, 'utf8')).trimEnd()).toBe(modified)
   } finally {
     await app.close()
   }
@@ -39,7 +89,7 @@ test('the Settings renderer exposes a verified update and dispatches the explici
   const { app, page } = await launchElectron([], { preferences: { language: 'en' } })
   try {
     const fixture: UpdateSnapshot = {
-      installedVersion: '1.0.0', availableVersion: '1.1.0', kind: 'nsis', phase: 'ready',
+      installedVersion: '1.0.0', availableVersion: '1.1.0', platform: 'win32', arch: 'x64', kind: 'nsis', phase: 'ready',
       lastChecked: Date.UTC(2026, 11, 22, 13, 30), manifestVerified: true, integrityVerified: true,
       percent: 100, error: null,
       notes: 'Synthetic release for Stage 08B validation.\n\nImproves local Markdown export.'
@@ -55,6 +105,7 @@ test('the Settings renderer exposes a verified update and dispatches the explici
 
     const settings = await openUpdates(app, page, 'Updates')
     await expect(settings.getByText('1.1.0', { exact: true })).toBeVisible()
+    await expect(settings.getByText('Windows · x64', { exact: true })).toBeVisible()
     await expect(settings.getByRole('button', { name: 'Install update' })).toHaveCount(0)
     await app.evaluate(({ BrowserWindow }, snapshot) => {
       for (const window of BrowserWindow.getAllWindows()) {

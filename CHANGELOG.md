@@ -3,6 +3,21 @@
 Markdown Core is derived from MarkText v0.24.0. Prior releases are documented in the
 [historical MarkText changelog](packages/website/content/docs/CHANGELOG.md).
 
+## 1.1.0 (release candidate)
+
+- Stage 10D packages Windows x64 and Linux x64 from one reviewed release snapshot. Publication and production signing require owner approval. See the [qualification report](docs/tasks/ETAPA-10D.md).
+- Linux x64 distribution: portable AppImage and DEB packages (`markdown-core-linux-x64-1.1.0.AppImage` and `.deb`) with desktop entry, Markdown Core icon and `text/markdown`, `text/plain` and `text/x-log` MIME associations.
+- Linux file associations are read-only in Settings and the welcome guide; Markdown Core does not change the desktop's default applications. Document opening from `file://` URIs and a second process uses the existing single-instance flow.
+- The welcome guide opens after each installation, reinstallation and update, showing the current settings. NSIS and DEB write a fresh installation ID on every successful installation. Portable, ZIP and AppImage copies follow first run and version changes.
+- Updates add a "What's New" step. Settings shows the platform, architecture, distribution, available version, signed release notes and download integrity. New update labels and instructions are translated in all 14 bundled locales. Background checks remain opt-in.
+- Windows x64 keeps the signed update format used by 1.0.0 and the existing installer, portable and ZIP flows. Linux x64 verifies the matching AppImage or DEB against signed metadata. For DEB, Settings directs the user to quit through the normal save flow before opening the verified package with the system installer.
+- Native modules `ced`, `keytar` and `native-keymap` were rebuilt and loaded on Linux for Electron 45.
+- The AppImage `AppRun` never disables the Chromium sandbox automatically; if unprivileged user namespaces are unavailable it exits with a clear error message instead of passing `--no-sandbox`.
+- Linux homologation was performed only on WSL Ubuntu 26.04 with WSLg; compatibility with other Linux distributions and graphical environments is not declared.
+- Experimental macOS support includes separate Apple Silicon and Intel DMG/ZIP builds produced on GitHub runners, ad-hoc signing, document type declarations that preserve default applications, and per-architecture native builds. The updater can verify both formats. Production macOS offers stay disabled pending real-Mac homologation, Developer ID signing and Apple notarization.
+- Fixed: a profile that already had preferences never saw the guide.
+- Fixed: the Linux editor window now loads its icon from the application's static directory instead of the current working directory.
+
 ## 1.0.0
 
 Initial stable release for Windows x64.
@@ -17,7 +32,7 @@ Initial stable release for Windows x64.
 ### Windows and updates
 
 - Choose an installer, a portable executable, or a ZIP archive. Windows controls the default app for optional file associations.
-- Opt in to automatic update checks. Markdown Core verifies the signed update manifest and package integrity before offering an update. Portable and ZIP updates use manual replacement.
+- Opt in to automatic update checks. Markdown Core verifies the signed manifest before offering an update and checks the downloaded package before handoff. Portable and ZIP updates use manual replacement.
 - The Windows executables ship without Authenticode. Windows SmartScreen may show a publisher warning.
 
 ### Qualification and open items

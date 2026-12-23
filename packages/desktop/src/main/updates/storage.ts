@@ -8,6 +8,7 @@ import { UpdateFailure, type GitHubUpdates, type Offer } from './github'
 
 const transferTimeout = 10 * 60_000
 const expiry = 7 * 24 * 60 * 60_000
+const stagedName = /^markdown-core-(?:win-(?:x64|arm64)-[\d.]+(?:-setup\.exe|-portable\.exe|\.zip)|linux-x64-[\d.]+\.(?:AppImage|deb)|mac-(?:x64|arm64)-[\d.]+\.(?:dmg|zip))$/
 
 export async function removeDownload(file: string): Promise<void> {
   await unlink(file).catch(() => {})
@@ -21,7 +22,7 @@ export async function pruneDownloads(root: string): Promise<void> {
     const info = await lstat(dir).catch(() => null)
     if (!info?.isDirectory() || Date.now() - info.mtimeMs < expiry) continue
     for (const file of await readdir(dir, { withFileTypes: true })) {
-      if (file.isFile() && /^markdown-core-win-(x64|arm64)-[\d.]+(?:-setup\.exe|-portable\.exe|\.zip)$/.test(file.name))
+      if (file.isFile() && stagedName.test(file.name))
         await removeDownload(path.join(dir, file.name))
     }
     await rmdir(dir).catch(() => {})

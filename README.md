@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6" alt="Platform: Windows x64">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20x64-0078D6" alt="Platforms: Windows and Linux x64">
   <img src="https://img.shields.io/badge/app%20UI-EN%20%7C%20PT--BR-152238" alt="Application interface in English and Brazilian Portuguese">
 </p>
 
@@ -57,7 +57,7 @@ It is derived from [MarkText](https://github.com/marktext/marktext) and keeps it
 **Make it yours**
 
 - Choose interface, document and code themes independently, or keep them linked.
-- A welcome guide on first launch covers appearance, editing preferences and file associations. You can skip it and reopen it from **Help**.
+- A welcome guide covers appearance, editing preferences and file associations after installation and after updates. You can skip it and reopen it from **Help**.
 
 **Everyday files**
 
@@ -81,7 +81,9 @@ It is derived from [MarkText](https://github.com/marktext/marktext) and keeps it
 
 ## Download and installation
 
-Downloads are published on the [GitHub Releases page](https://github.com/rsehenth/markdown-core/releases). If no release is listed there yet, you can [build from source](#build-from-source).
+Get published builds from [GitHub Releases](https://github.com/rsehenth/markdown-core/releases). Markdown Core 1.1.0 targets Windows x64 and Linux x64. The 1.1.0 candidate is awaiting release approval. macOS remains experimental.
+
+### Windows x64
 
 | Distribution | File name | Best for | Settings are stored in |
 | --- | --- | --- | --- |
@@ -91,13 +93,18 @@ Downloads are published on the [GitHub Releases page](https://github.com/rsehent
 
 The executables are not signed with Authenticode, so Windows SmartScreen may warn you before the first run. Download only from the official releases page.
 
-### Compatibility
+### Linux x64
 
-| Platform | Status |
-| --- | --- |
-| Windows 11 x64 | Primary platform. The app is built and run on Windows 11. An earlier 1.0.0 release candidate was installed on a Windows 11 Home test virtual machine; the final packages have not been installed on a separate test machine. |
-| Windows 10 x64 | Intended target, **not tested**. |
-| Windows on ARM, macOS, Linux | **Not tested**, and no builds are provided. |
+| Distribution | File name | How to run |
+| --- | --- | --- |
+| **AppImage** | `markdown-core-linux-x64-<version>.AppImage` | Make it executable and run it. The Chromium sandbox requires unprivileged user namespaces. |
+| **DEB** | `markdown-core-linux-x64-<version>.deb` | Open it with your system package installer. The package adds desktop and MIME entries. |
+
+Linux stores preferences in `$XDG_CONFIG_HOME/Markdown Core` or `~/.config/Markdown Core`. Linux qualification covers WSL Ubuntu 26.04 with WSLg. Physical systems and other distributions are unqualified. Windows 11 x64 is the primary Windows target. Windows 10 and Windows on ARM are unqualified.
+
+### Experimental macOS
+
+DMG and ZIP builds target Apple Silicon and Intel separately. Stage 10B produced ad-hoc signed packages on GitHub runners. Real-Mac qualification, Developer ID signing and Apple notarization are pending. Production update checks are disabled on macOS. See the [qualification report](docs/tasks/ETAPA-10D.md) for the candidate status.
 
 Markdown Core can be installed alongside MarkText. The two do not share settings or update servers.
 
@@ -105,13 +112,13 @@ Markdown Core can be installed alongside MarkText. The two do not share settings
 
 - **Offline first.** Reading and editing need no internet connection, no account and no telemetry.
 - **Network features are opt-in.** Automatic update checks, remote images and online PlantUML rendering are off until you turn them on.
-- **Signed update manifests.** Each release describes its files in a manifest signed with ECDSA P-256 and SHA-256. The app checks that signature against a public key built into it.
-- **Verified downloads.** A downloaded update must match the size and SHA-256 hash in the signed manifest before the app offers it to you. The installer can then be started after you confirm; portable and ZIP updates are replaced by hand.
+- **Signed update manifests.** The app verifies the Windows or Linux manifest against its embedded public key. Windows 1.0.0 uses the same Windows manifest format as 1.1.0.
+- **Verified downloads.** An update must match the signed size and SHA-256 before handoff. Windows can start the verified NSIS installer after confirmation. Windows portable and ZIP, Linux AppImage and DEB updates use manual replacement or installation.
 - **No Authenticode.** The manifest signature protects updates made through the app. It does not give the Windows executables a publisher identity, which is why SmartScreen may warn you.
 
 ## Build from source
 
-The project uses **Node.js 24.24.0** and **pnpm 10.33.4**. Native modules also need Python 3 and Visual Studio Build Tools (2022 or 2026) with the MSVC x64/x86 toolset, a Windows SDK and the **C++ Spectre-mitigated libraries**.
+The project uses **Node.js 24.24.0** and **pnpm 10.33.4**. Windows native builds also need Python 3 and Visual Studio Build Tools (2022 or 2026) with the MSVC x64/x86 toolset, a Windows SDK and the **C++ Spectre-mitigated libraries**. The [Stage 10A report](docs/tasks/ETAPA-10A.md) lists the Linux prerequisites.
 
 ```bash
 git clone https://github.com/rsehenth/markdown-core.git

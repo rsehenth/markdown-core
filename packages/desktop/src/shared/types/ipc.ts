@@ -37,7 +37,14 @@ export type SaveDocumentResult =
 
 import type { StateIpcInvokeChannels, StateIpcMainEvents } from './applicationState'
 
+export interface WelcomeOffer {
+  /** The guide is shown because the application changed version. */
+  update: boolean
+  version: string
+}
+
 export interface IpcInvokeChannels extends StateIpcInvokeChannels {
+  'mt::claim-welcome': { args: [manual: boolean]; ret: WelcomeOffer | null }
   'mt::get-recently-used-documents': { args: []; ret: RecentDocument[] }
   'mt::project-remove-root': { args: [key: string]; ret: boolean }
   'mt::project-retry-root': { args: [key: string]; ret: boolean }
@@ -117,6 +124,7 @@ export interface IpcSendChannels {
   'mt::project-renderer-ready': []
   'mt::forget-document': [tabId: string]
   'mt::update-document-mode': [readOnly: boolean, hasDocument?: boolean]
+  'mt::welcome-dismissed': []
   'app-create-editor-window': [config?: unknown]
   'app-create-settings-window': []
   'app-open-directory-by-id': [windowId: number, dirPath: string]

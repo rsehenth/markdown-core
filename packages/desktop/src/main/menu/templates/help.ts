@@ -1,9 +1,9 @@
-import { shell, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
+import { app, shell, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import * as actions from '../actions/help'
 import { checkUpdates } from '../actions/marktext'
 import { GITHUB_REPO_URL } from '../../config'
 import { t } from '../../i18n'
-import { updateKind } from '../../updates/config'
+import { supportsUpdates, updateTarget } from '../../updates/config'
 
 export default function(): MenuItemConstructorOptions {
   const submenu: MenuItemConstructorOptions[] = [
@@ -65,7 +65,7 @@ export default function(): MenuItemConstructorOptions {
     submenu
   }
 
-  if (updateKind()) {
+  if (supportsUpdates(updateTarget(), app.getVersion())) {
     submenu.push(
       {
         type: 'separator'

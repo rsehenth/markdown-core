@@ -12,10 +12,10 @@ const setPreference = async(page: Page, prefs: Record<string, unknown>): Promise
   }, prefs)
 }
 
-const openEditorPreferences = async(app: ElectronApplication): Promise<Page> => {
+const openEditorPreferences = async(app: ElectronApplication, page: Page): Promise<Page> => {
   const settingsWindow = app.waitForEvent('window')
-  await app.evaluate(({ ipcMain }) => {
-    ipcMain.emit('app-create-settings-window')
+  await page.evaluate(() => {
+    window.electron.ipcRenderer.send('mt::open-setting-window')
   })
   const settings = await settingsWindow
   await settings.waitForSelector('.pref-container', { timeout: 15000 })
@@ -75,7 +75,7 @@ test.describe('Source code mode line numbers preference', () => {
 
     // The switch is found by its label, and first launch picks the system language.
     await setPreference(page, { language: 'en' })
-    const settings = await openEditorPreferences(app)
+    const settings = await openEditorPreferences(app, page)
     const toggle = settings
       .locator('.pref-switch-item', { hasText: 'Show line numbers in source code mode' })
       .locator('.el-switch')

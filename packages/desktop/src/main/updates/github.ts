@@ -1,8 +1,7 @@
 import {
-  compareStable, manifestLimit, manifestName, repository, signatureName, stableVersion, verifyManifest,
-  type Artifact, type UpdateArch
+  compareStable, manifestFiles, manifestLimit, repository, stableVersion, verifyManifest, type Artifact
 } from '../../common/updates/manifest'
-import type { UpdateError, UpdateKind } from '@shared/types/updates'
+import type { UpdateError, UpdateTarget } from '@shared/types/updates'
 
 const api = 'https://api.github.com/repos/' + repository + '/releases'
 const assets = 'https://github.com/' + repository + '/releases/download/'
@@ -133,15 +132,20 @@ export class GitHubUpdates {
   }
 
   async check(
-    installed: string, arch: UpdateArch, kind: UpdateKind, key: string, cancel: AbortSignal
+    installed: string, { platform, arch, kind }: UpdateTarget, key: string, cancel: AbortSignal
   ): Promise<'current' | 'no-release' | Offer> {
     const signal = AbortSignal.any([cancel, AbortSignal.timeout(requestTimeout)])
     try {
       const release = await this._latest(signal)
       if (!release) return 'no-release'
       if (compareStable(release.version, installed) <= 0) return 'current'
-      const manifest = this._findAsset(release, manifestName, manifestLimit)
-      const signature = this._findAsset(release, signatureName, 64)
+      const files = manifestFiles(platform)
+      if (platform !== 'win32' && !release.assets.some((row) => {
+        const { name } = record(row)
+        return name === files.manifest || name === files.signature
+      })) throw new UpdateFailure('incompatible')
+      const manifest = this._findAsset(release, files.manifest, manifestLimit)
+      const signature = this._findAsset(release, files.signature, 64)
       const [bytes, proof] = await Promise.all([
         this.asset(manifest.url, signal).then((response) => boundedBody(response, manifest.size)),
         this.asset(signature.url, signal).then((response) => boundedBody(response, signature.size))
@@ -151,12 +155,15 @@ export class GitHubUpdates {
       try {
         if (bytes.length !== manifest.size || proof.length !== signature.size)
           throw new Error('Unexpected manifest size')
-        signed = verifyManifest(bytes, proof, key, release.version)
+        signed = verifyManifest(bytes, proof, key, release.version, platform)
       } catch {
         throw new UpdateFailure('signature')
       }
 
-      const artifact = signed.artifacts.find((item) => item.arch === arch && item.kind === kind)
+      const matchingArch = signed.artifacts.filter((item) => item.platform === platform && item.arch === arch)
+      // Both macOS formats install the same bundle. Prefer DMG when both are signed for this architecture.
+      const artifact = matchingArch.find((item) => item.kind === kind) ??
+        (platform === 'darwin' && kind === 'dmg' ? matchingArch.find((item) => item.kind === 'zip') : undefined)
       if (!artifact) throw new UpdateFailure('incompatible')
       const { url, size } = this._findAsset(release, artifact.name, artifact.size)
       if (size !== artifact.size) throw new UpdateFailure('integrity')

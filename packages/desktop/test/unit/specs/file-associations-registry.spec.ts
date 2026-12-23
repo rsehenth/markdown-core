@@ -1,4 +1,7 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { FILE_ASSOCIATION_CATALOG } from 'common/filesystem/fileFormats'
 import {
   APP_CLASSES_KEY,
   CAPABILITIES_ASSOC_KEY,
@@ -223,5 +226,18 @@ describe('Windows file association registry service (mocked)', () => {
     expect(resolveEffectiveFileAssociations(['md', 'log'], true, snapshot.installerSelection)).toEqual([
       'md', 'log'
     ])
+  })
+})
+
+describe('macOS document types (electron-builder.yml)', () => {
+  const config = fs.readFileSync(path.join(__dirname, '../../../electron-builder.yml'), 'utf8')
+  const mac = config.slice(config.search(/^mac:/m), config.search(/^dmg:/m))
+
+  it('declares every supported format without claiming the default application', () => {
+    const lists = [...mac.matchAll(/- ext: \[([^\]]+)\]/g)]
+    const declared = lists.flatMap((match) => match[1].split(',').map((ext) => ext.trim()))
+    expect(declared).toEqual(expect.arrayContaining(FILE_ASSOCIATION_CATALOG.map((item) => item.ext)))
+    expect(mac.match(/rank: Alternate/g)).toHaveLength(lists.length)
+    expect(mac.match(/- ext:/g)).toHaveLength(lists.length)
   })
 })

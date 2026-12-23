@@ -3,7 +3,7 @@ import { app } from 'electron'
 import { rgPath } from '@vscode/ripgrep'
 import { MARKDOWN_INCLUSIONS } from 'common/filesystem/paths'
 import type { BootInfo } from '@shared/types/ipc'
-import { updateKind } from '../updates/config'
+import { supportsUpdates, updateTarget } from '../updates/config'
 
 const ENV_ALLOWLIST = [
   'NODE_ENV',
@@ -46,7 +46,7 @@ const buildBootInfo = (): BootInfo => ({
     userData: app.getPath('userData'),
     cwd: process.cwd()
   },
-  isUpdatable: updateKind() !== null,
+  isUpdatable: supportsUpdates(updateTarget(), app.getVersion()),
   MARKDOWN_INCLUSIONS: [...MARKDOWN_INCLUSIONS]
 })
 

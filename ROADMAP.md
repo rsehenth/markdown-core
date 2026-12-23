@@ -158,6 +158,41 @@ Measured before and after on the same machine, documents and harness; see `docs/
 
 - Publish approved Markdown Core 1.0.0 artifacts and signed update metadata to GitHub Releases manually, after explicit owner approval. Markdown Core owns the release and update infrastructure.
 
+## Markdown Core 1.1.0 — multiplatform expansion
+
+Keeps the Electron architecture. Windows x64 remains supported. The Stage 10A Linux x64 packages were approved on WSL Ubuntu 26.04 with WSLg only. Stage 10B produced macOS packages on GitHub runners. Each stage requires owner approval before it starts.
+
+### Stage 10A.0 — Welcome Board after installation and updates (complete, approved by the owner)
+
+- The guide is due after every installation, reinstallation and version change, with a "What's New" step on updates. See the [Stage 10A.0 report](docs/tasks/ETAPA-10A-0.md).
+
+### Stage 10A — Linux adaptation (complete, approved by the owner; homologated on WSL Ubuntu with WSLg)
+
+- Linux x64 AppImage and DEB packages (`markdown-core-linux-x64-1.1.0.AppImage` and `.deb`), desktop entry, Markdown Core icon, MIME associations and file/URI opening through the existing single-instance flow.
+- Welcome Board after DEB install/reinstall/upgrade and AppImage version changes; Linux file associations are read-only and default applications are never changed.
+- AppImage `AppRun` never adds `--no-sandbox` automatically; when unprivileged user namespaces are unavailable it exits with a clear message instead of disabling the Chromium sandbox.
+- Native modules `ced`, `keytar` and `native-keymap` rebuilt for Electron 45 on Linux. Stage 10C adds signed Linux update checks.
+- See the [Stage 10A report](docs/tasks/ETAPA-10A.md). Homologation scope is WSL Ubuntu 26.04 with WSLg only.
+
+### Stage 10B — macOS adaptation (experimental)
+
+- Configuration for separate arm64 and x64 DMG/ZIP packages, ad-hoc signing, document types that do not take over default applications, and a manual build workflow. See the [Stage 10B report](docs/tasks/ETAPA-10B.md).
+- Real-Mac validation, Developer ID signing and Apple notarization remain pending. Two corrected ARM64 E2E tests are reserved for the definitive candidate.
+
+### Stage 10C — Secure multiplatform updates (complete, technically approved by the owner)
+
+- Keep the Windows 1.0.0 manifest and signature contract for updates to 1.1.0. Linux x64 AppImage and DEB use a separate signed manifest and manual installation.
+- Settings directs DEB users to quit and handle unsaved documents before opening the verified package with the system package installer.
+- Verify architecture-specific DMG and ZIP packages. macOS distribution is experimental, and production update offers stay disabled pending homologation, Developer ID signing and Apple notarization.
+- Show platform, architecture, distribution, signed release notes and transfer verification in Settings. The new update strings are translated in all 14 bundled locales. Automatic checks remain opt-in.
+- Sign and verify each supported platform manifest locally before separately approved publication. See the [Stage 10C report](docs/tasks/ETAPA-10C.md) and [release manual](docs/RELEASE-MANUAL.html).
+
+### Stage 10D — Definitive 1.1.0 candidate
+
+- Build Windows x64 NSIS, portable and ZIP and Linux x64 AppImage and DEB from the same sanitized snapshot. Validate the packaged payloads and keep Linux qualification scoped to WSL Ubuntu 26.04 with WSLg.
+- Keep macOS ARM64 and Intel experimental and the production updater disabled. The existing macOS workflow awaits authorization after review.
+- Prepare Windows schema 1 and Linux schema 2 metadata for the final package bytes. Production signing and publication each require owner approval. See the [Stage 10D report](docs/tasks/ETAPA-10D.md).
+
 ## Required before the first stable release
 
 - Investigate the pre-existing failure of the `multi-folder-sidebar` E2E spec: it times out waiting for the application to close after `SIGKILL`, identically on `cd8e7e6b` (before Stage 01), so the restore-after-restart assertions never run on Windows.
@@ -177,5 +212,5 @@ Measured before and after on the same machine, documents and harness; see `docs/
 | Error/warning/success/log visuals | Done in Stage 05 for reading mode (see `docs/tasks/ETAPA-05.md`); GitHub Alerts remain opt-in                |
 | Export HTML / PDF                 | Already available (styled HTML, PDF, Pandoc conversions)                                                     |
 | PT-BR / EN-US                     | English and generic Portuguese (`pt`) exist; no dedicated `pt-BR` locale yet                                 |
-| Offline operation                 | Core editing works offline. Stage 07 requires opt-in for remote images and PlantUML.                           |
+| Offline operation                 | Core editing works offline. Stage 07 requires opt-in for remote images and PlantUML.                         |
 | Windows x64 distribution          | NSIS + zip targets exist; portable data folder convention exists; installer identity must stay fork-specific |

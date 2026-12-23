@@ -29,6 +29,7 @@ import { setLanguage } from '../i18n'
 import { matchSupportedLanguage } from 'common/i18n'
 import { getNativeThemeSource, isDarkApplicationTheme } from './nativeTheme'
 import { configureRendererSession } from './rendererSession'
+import { readDebInstallId, readInstallId, WelcomeState } from './welcomeState'
 import { isLocalAbsolutePath, resolveDocumentResource } from '../ipc/localAccess'
 import type Accessor from './accessor'
 import type WindowManager from './windowManager'
@@ -52,6 +53,7 @@ class App {
   private _windowManager: WindowManager
   private _themeListenerRegistered: boolean
   private _initialArgumentsConsumed = false
+  private _welcome?: WelcomeState<Electron.WebContents>
 
   constructor(accessor: Accessor, args: Partial<CliArgs>) {
     this._accessor = accessor
@@ -194,9 +196,14 @@ class App {
     const { _args: args, _openFilesCache } = this
     const { preferences } = this._accessor
 
-    // Only a profile without preferences is new; upgrades and existing installs keep theirs.
+    // Only a profile without preferences is new.
     const firstRun = !preferences.hasPreferencesFile
-    if (firstRun) preferences.setItem('welcomePending', true)
+    this._welcome = new WelcomeState({
+      userDataPath: this._accessor.paths.userDataPath,
+      version: app.getVersion(),
+      installId: isLinux ? readDebInstallId(process.resourcesPath) : readInstallId(process.resourcesPath),
+      hadProfile: preferences.hasPreferencesFile
+    })
     this._initializeLanguage()
     const { theme } = preferences.getAll()
     const followSystemTheme = preferences.getItem<boolean>('followSystemTheme')
@@ -568,6 +575,14 @@ class App {
   }
 
   private _listenForIpcMain(): void {
+    handleRendererMessage('mt::claim-welcome', ({ sender }, manual: boolean) => {
+      const offer = this._welcome?.claim(sender, manual) ?? null
+      // Asked from the Help menu while another window shows it: go there.
+      if (!offer && manual && this._welcome?.holder)
+        BrowserWindow.fromWebContents(this._welcome.holder)?.focus()
+      return offer
+    })
+    onRendererMessage('mt::welcome-dismissed', ({ sender }) => this._welcome?.dismiss(sender))
     registerKeyboardListeners()
     registerSpellcheckerListeners()
 

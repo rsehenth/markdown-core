@@ -3,25 +3,28 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile, readdir, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import {
-  architectures, artifactName, hashArtifact, kinds, makeManifest, manifestName, parseManifest,
-  publisherKey, sha256Pattern, signatureName, stableVersion, verifyArtifact, verifyManifest, type Artifact
+  artifactName, hashArtifact, makeManifest, manifestFiles, parseManifest, publisherKey, sha256Pattern,
+  stableVersion, updatePackages, verifyArtifact, verifyManifest, type Artifact
 } from '../packages/desktop/src/common/updates/manifest'
+import type { UpdatePlatform } from '../packages/desktop/src/shared/types/updates'
 
-async function prepare(version: string, dir: string, notesFile: string): Promise<void> {
+async function prepare(platform: UpdatePlatform, version: string, dir: string, notesFile: string): Promise<void> {
   if (!notesFile) throw new Error('Provide release notes as a plain UTF-8 text file')
   const files = new Set(await readdir(dir))
   const notes = await readFile(notesFile, 'utf8')
   const artifacts: Artifact[] = []
-  for (const arch of architectures) {
+  const { arches, kinds } = updatePackages[platform]
+  for (const arch of arches) {
     for (const kind of kinds) {
-      const name = artifactName(version, arch, kind)
+      const target = { platform, arch, kind }
+      const name = artifactName(version, target)
       if (!files.has(name)) continue
-      artifacts.push({ platform: 'win32', arch, kind, name, ...await hashArtifact(path.join(dir, name)) })
+      artifacts.push({ ...target, name, ...await hashArtifact(path.join(dir, name)) })
     }
   }
-  const bytes = Buffer.from(JSON.stringify(makeManifest(version, notes, artifacts)))
-  parseManifest(bytes, version)
-  await writeFile(path.join(dir, manifestName), bytes, { flag: 'wx' })
+  const bytes = Buffer.from(JSON.stringify(makeManifest(platform, version, notes, artifacts)))
+  parseManifest(bytes, version, platform)
+  await writeFile(path.join(dir, manifestFiles(platform).manifest), bytes, { flag: 'wx' })
 }
 
 async function readApprovedKey(file: string, approved: string): Promise<string> {
@@ -34,9 +37,22 @@ async function readApprovedKey(file: string, approved: string): Promise<string> 
 }
 
 async function main() {
-  const [action, version, dir, keyFile, approvedKeySha256, signer, ...extra] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  let platform: UpdatePlatform = 'win32'
+  if (args.at(-2) === '--platform') {
+    const selected = args.pop()
+    args.pop()
+    if (selected !== 'win32' && selected !== 'linux' && selected !== 'darwin')
+      throw new Error('Use --platform win32, linux, or darwin')
+    platform = selected
+  }
+  if (args.includes('--platform')) throw new Error('Place --platform and its value at the end of the command')
+  const [action, version, dir, keyFile, approvedKeySha256, signer, ...extra] = args
   if (!dir || !stableVersion.test(version ?? '')) throw new Error('Provide a stable version and an artifact directory')
-  if (action === 'prepare') return prepare(version, dir, keyFile)
+  if (action === 'prepare') {
+    if (approvedKeySha256) throw new Error('Preparation accepts only the version, artifact directory and notes file')
+    return prepare(platform, version, dir, keyFile)
+  }
 
   if (action !== 'sign' && action !== 'verify' && action !== 'verify-metadata')
     throw new Error('Use prepare, sign, verify, or verify-metadata')
@@ -44,13 +60,14 @@ async function main() {
     throw new Error('Verification accepts only the version, artifact directory, public SPKI and approved SPKI SHA-256')
 
   const encoded = await readApprovedKey(keyFile, approvedKeySha256)
-  const file = path.resolve(dir, manifestName)
-  const proof = path.resolve(dir, signatureName)
+  const names = manifestFiles(platform)
+  const file = path.resolve(dir, names.manifest)
+  const proof = path.resolve(dir, names.signature)
   const bytes = await readFile(file)
   if (action === 'sign') {
     if (!signer || !path.isAbsolute(signer))
       throw new Error('Provide the absolute path to the independently approved external signer')
-    for (const artifact of parseManifest(bytes, version).artifacts)
+    for (const artifact of parseManifest(bytes, version, platform).artifacts)
       await verifyArtifact(path.join(dir, artifact.name), artifact)
     await writeFile(proof, '', { flag: 'wx' })
     try {
@@ -66,7 +83,7 @@ async function main() {
   console.log('Verified manifest signature and artifact digests')
 
   async function verifyRelease(): Promise<void> {
-    const manifest = verifyManifest(bytes, await readFile(proof), encoded, version)
+    const manifest = verifyManifest(bytes, await readFile(proof), encoded, version, platform)
     for (const artifact of manifest.artifacts) await verifyArtifact(path.join(dir, artifact.name), artifact)
     if (!(await readFile(file)).equals(bytes)) throw new Error('Manifest changed during verification')
   }

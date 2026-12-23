@@ -1,6 +1,9 @@
 <template>
   <div class="pref-file-associations">
-    <p class="category-summary">
+    <p
+      v-if="isWindowsPlatform"
+      class="category-summary"
+    >
       {{ t('preferences.fileAssociations.description') }}
     </p>
 
@@ -12,7 +15,10 @@
       {{ environmentNotice }}
     </div>
 
-    <div class="assoc-toolbar">
+    <div
+      v-if="isWindowsPlatform"
+      class="assoc-toolbar"
+    >
       <div class="assoc-selection-actions">
         <el-button
           size="small"
@@ -53,7 +59,7 @@
     </div>
 
     <p
-      v-if="actionFeedback"
+      v-if="isWindowsPlatform && actionFeedback"
       class="assoc-feedback"
       :class="`is-${actionFeedback.type}`"
       role="status"
@@ -79,8 +85,12 @@
           :key="item.ext"
           class="assoc-row"
         >
-          <label class="assoc-choice">
+          <label
+            class="assoc-choice"
+            :class="{ 'is-readonly': !isWindowsPlatform }"
+          >
             <input
+              v-if="isWindowsPlatform"
               type="checkbox"
               class="assoc-checkbox"
               :checked="selectedSet.has(item.ext)"
@@ -99,7 +109,10 @@
               </span>
             </span>
           </label>
-          <div class="assoc-status">
+          <div
+            v-if="isWindowsPlatform"
+            class="assoc-status"
+          >
             <span
               class="assoc-state-tag"
               :class="statusFor(item.ext).registered ? 'is-active' : 'is-muted'"
@@ -119,7 +132,10 @@
       </ul>
     </div>
 
-    <setting-note class="assoc-footnote">
+    <setting-note
+      v-if="isWindowsPlatform"
+      class="assoc-footnote"
+    >
       {{ t('preferences.fileAssociations.windowsNote') }}
     </setting-note>
   </div>
@@ -412,6 +428,9 @@ onMounted(() => {
   min-width: 0;
   flex: 1 1 240px;
   cursor: pointer;
+}
+.assoc-choice.is-readonly {
+  cursor: default;
 }
 .assoc-checkbox {
   appearance: none;

@@ -1,0 +1,50 @@
+diff --git a/out/targets/appimage/appImageUtil.js b/out/targets/appimage/appImageUtil.js
+index 401e5f83b8c6a549b7cb54e13e473090a9426c83..6ca0225ffe27fb28edf306385ddee84d106fcc5e 100644
+--- a/out/targets/appimage/appImageUtil.js
++++ b/out/targets/appimage/appImageUtil.js	
+@@ -209,29 +209,10 @@ for arg in "\${args[@]}" ; do
+     break
+   fi
+ done
+-NO_SANDBOX=()
+-# Use 'unshare -Ur true' as a heuristic to detect whether user namespaces are available.
+-# Notes:
+-#   - When running as root, this check will always succeed even if the sandbox configuration
+-#     actually relies on unprivileged user namespaces. In practice, Chrome/Electron usually
+-#     disables or adjusts the sandbox separately when running as root, so this probe is mostly
+-#     a no-op in that scenario.
+-#   - On minimal systems (e.g. Alpine or stripped-down containers) 'unshare' may not exist.
+-#     In that case the shell will return exit code 127 ("command not found"), which will cause
+-#     us to add '--no-sandbox'. This is an intentional fail-safe: we prefer the app to start
+-#     without sandboxing rather than crash on startup.
+-if [ $HAVE_NO_SANDBOX -eq 0 ] && ! unshare -Ur true 2>/dev/null ; then
+-  NO_SANDBOX=(--no-sandbox)
+-fi
+-
+ atexit()
+ {
+   if [ $isEulaAccepted == 1 ] ; then
+-    if [ $NUMBER_OF_ARGS -eq 0 ] ; then
+-      exec "$BIN" "\${NO_SANDBOX[@]}"
+-    else
+-      exec "$BIN" "\${NO_SANDBOX[@]}" "\${args[@]}"
+-    fi
++    exec "$BIN" "\${args[@]}"
+   fi
+ }
+ 
+@@ -249,6 +230,14 @@ error()
+   exit 1
+ }
+ 
++# Never disable the Chromium sandbox automatically. Fail with a clear message
++# when unprivileged user namespaces are unavailable, unless the user explicitly
++# passed --no-sandbox.
++if [ $HAVE_NO_SANDBOX -eq 0 ] && ! unshare -Ur true 2>/dev/null ; then
++  trap - EXIT
++  error "Markdown Core cannot start securely: unprivileged user namespaces are unavailable, so the Chromium sandbox cannot be enabled. Enable user namespaces for this system or install the DEB package. Markdown Core does not disable the sandbox automatically."
++fi
++
+ yesno()
+ {
+   TITLE=$1

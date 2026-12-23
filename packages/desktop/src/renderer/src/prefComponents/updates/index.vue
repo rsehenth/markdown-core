@@ -6,6 +6,17 @@
 
     <dl class="info-panel">
       <div class="info-row">
+        <dt>{{ t('preferences.updates.platform') }}</dt>
+        <dd>{{ platformName }}</dd>
+      </div>
+      <div
+        v-if="snapshot?.kind"
+        class="info-row"
+      >
+        <dt>{{ t('preferences.updates.distribution') }}</dt>
+        <dd>{{ t('preferences.updates.formats.' + snapshot.kind) }}</dd>
+      </div>
+      <div class="info-row">
         <dt>{{ t('preferences.updates.currentVersion') }}</dt>
         <dd>{{ snapshot?.installedVersion ?? '—' }}</dd>
       </div>
@@ -62,7 +73,7 @@
         type="primary"
         @click="run('mt::updates::use-download')"
       >
-        {{ t(verifiedDownload.kind === 'nsis' ? 'preferences.updates.install' : 'preferences.updates.showDownload') }}
+        {{ t(downloadActionLabel) }}
       </el-button>
       <el-button
         v-if="snapshot?.phase === 'downloading' || (snapshot?.phase === 'verifying' && !snapshot.integrityVerified)"
@@ -86,16 +97,16 @@
       max="100"
     />
     <setting-note
-      v-if="verifiedDownload"
+      v-if="verifiedDownload?.platform === 'win32'"
       class="updates-note"
     >
       {{ t('preferences.updates.windowsTrustNotice') }}
     </setting-note>
     <setting-note
-      v-if="verifiedDownload && verifiedDownload.kind !== 'nsis'"
+      v-if="installationNote"
       class="updates-note"
     >
-      {{ t(verifiedDownload.kind === 'portable' ? 'preferences.updates.portable' : 'preferences.updates.zip') }}
+      {{ t(installationNote) }}
     </setting-note>
 
     <details
@@ -130,6 +141,29 @@ const verifiedDownload = computed(() => {
   const update = snapshot.value
   return update?.phase === 'ready' && update.manifestVerified && update.integrityVerified ? update : null
 })
+const platformName = computed(() => {
+  const update = snapshot.value
+  if (!update) return '—'
+  const { platform, arch } = update
+  const name = ['win32', 'linux', 'darwin'].includes(platform) ? t('preferences.updates.platforms.' + platform) : platform
+  return `${name} · ${arch}`
+})
+const downloadActionLabel = computed(() => {
+  if (verifiedDownload.value?.kind === 'nsis') return 'preferences.updates.install'
+  if (verifiedDownload.value?.kind === 'appimage') return 'preferences.updates.closeAndShow'
+  return 'preferences.updates.showDownload'
+})
+const installationNote = computed(() => {
+  const update = snapshot.value
+  if (!update) return null
+  if (update.kind === 'appimage') return 'preferences.updates.appImage'
+  if (update.kind === 'deb') return 'preferences.updates.deb'
+  if (!verifiedDownload.value) return null
+  if (update.kind === 'dmg') return 'preferences.updates.macDmg'
+  if (update.kind === 'zip') return update.platform === 'darwin' ? 'preferences.updates.macZip' : 'preferences.updates.zip'
+  if (update.kind === 'portable') return 'preferences.updates.portable'
+  return null
+})
 
 const lastChecked = computed(() => snapshot.value?.lastChecked
   ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(snapshot.value.lastChecked)
@@ -140,8 +174,8 @@ const statusMessage = computed(() => {
   if (snapshot.value.error) return t('preferences.updates.errors.' + snapshot.value.error)
   if (snapshot.value.phase === 'downloading')
     return t('preferences.updates.states.downloading', { percent: snapshot.value.percent })
-  if (snapshot.value.phase === 'disabled' && !snapshot.value.kind)
-    return t('preferences.updates.unsupported')
+  if (snapshot.value.phase === 'disabled')
+    return t(snapshot.value.platform === 'darwin' ? 'preferences.updates.macUnavailable' : 'preferences.updates.unsupported')
   if (snapshot.value.phase === 'ready' && !verifiedDownload.value)
     return t('preferences.updates.errors.integrity')
   return t('preferences.updates.states.' + snapshot.value.phase)

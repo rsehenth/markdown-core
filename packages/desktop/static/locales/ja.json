@@ -807,7 +807,7 @@
       "registerSuccess": "Registered Markdown Core as a handler for {count} selected format(s).",
       "registerFailed": "Could not update file-association registrations.",
       "primaryBadge": "Primary",
-      "unavailableNonWindows": "System file-association registration is currently available only on Windows. Your format selection is still saved.",
+      "unavailableNonWindows": "The operating system manages file associations, and Markdown Core does not change your default applications. On Linux, the DEB package registers the supported formats. On macOS, select a file in Finder and use Get Info > Open with to choose Markdown Core.",
       "unavailableUnpackaged": "File-association registration is disabled in unpackaged development builds to avoid modifying your system registry. Your format selection is saved for packaged builds.",
       "windowsNote": "Windows protects default application choices. After registering handlers, use Windows Default Apps to choose or change your default program for each extension.",
       "groups": {
@@ -845,6 +845,21 @@
     },
     "updates": {
       "description": "Check for stable releases on GitHub. Downloads and installation always require your action.",
+      "platform": "プラットフォームとアーキテクチャ",
+      "platforms": {
+        "win32": "Windows",
+        "linux": "Linux",
+        "darwin": "macOS"
+      },
+      "distribution": "配布形式",
+      "formats": {
+        "nsis": "インストーラー（NSIS）",
+        "portable": "ポータブル版",
+        "zip": "ZIP",
+        "appimage": "AppImage",
+        "deb": "DEB",
+        "dmg": "DMG"
+      },
       "currentVersion": "Installed version",
       "availableVersion": "Available version",
       "lastCheck": "Last check",
@@ -864,7 +879,14 @@
       "cancel": "Cancel",
       "progress": "Download progress",
       "notes": "Release notes",
-      "unsupported": "Secure updates are available in supported Windows distributions.",
+      "unsupported": "このビルドまたは配布形式では更新を確認できません。",
+      "closeAndShow": "終了して検証済みのダウンロードを表示",
+      "confirmAppImage": "Markdown Core を終了して、検証済みの AppImage を表示しますか？",
+      "appImage": "Markdown Core を終了します。検証済みの AppImage を旧バージョンと同じフォルダーにコピーし、新しいファイルに実行権限を付与して起動してください。ポータブルプロファイルを使用している場合は、そのフォルダーを残してください。",
+      "deb": "Markdown Core を終了し、システムのパッケージインストーラーで検証済みの DEB ファイルを開いてください。システムから認証を求められる場合があります。",
+      "macDmg": "Markdown Core を終了します。検証済みの DMG を開き、アプリを「アプリケーション」フォルダーにコピーしてください。プロファイルを保持するには、アプリだけを置き換えてください。",
+      "macZip": "Markdown Core を終了します。検証済みの ZIP を展開し、アプリを「アプリケーション」フォルダーにコピーしてください。プロファイルを保持するには、アプリだけを置き換えてください。",
+      "macUnavailable": "Developer ID で署名され、Apple の公証を受けたパッケージが承認されるまで、macOS 向け正式版の更新は無効です。",
       "portable": "Copy the verified executable to a safe location. Close Markdown Core before replacing the old executable, then launch the new one from the same folder to keep your profile.",
       "zip": "Extract the verified ZIP into a new folder. Close Markdown Core before replacing the application files, and keep your markdown-core-user-data folder if you use one.",
       "confirmInstall": "Close Markdown Core and open the update installer?",
@@ -889,7 +911,8 @@
         "incompatible": "This release has no update for your distribution and architecture.",
         "integrity": "The downloaded file does not match the signed release.",
         "storage": "The updater could not access local update storage.",
-        "install": "The update installer could not be started."
+        "install": "The update installer could not be started.",
+        "handoff": "検証済みのダウンロードを表示できませんでした。"
       }
     },
     "privacy": {
@@ -1221,6 +1244,7 @@
     "title": "Welcome to Markdown Core",
     "stepsLabel": "Setup steps",
     "steps": {
+      "news": "What's new",
       "welcome": "Welcome",
       "appearance": "Appearance",
       "editor": "Editor and reading",
@@ -1288,6 +1312,11 @@
       "title": "You are all set",
       "reopen": "You can open this guide again from the Help menu.",
       "network": "Automatic update checks and remote content remain off until you enable them in Settings."
+    },
+    "news": {
+      "title": "What's new in version {version}",
+      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
+      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
     }
   }
 }

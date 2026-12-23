@@ -246,11 +246,6 @@ FunctionEnd
 !macroend
 
 !macro customInstall
-  ; The archive and portable launcher do not install this marker.
-  FileOpen $0 "$INSTDIR\resources\markdown-core-nsis" w
-  IfErrors mtNsisMarkerDone
-  FileClose $0
-  mtNsisMarkerDone:
   ; Always write stable ProgId metadata for updates and Windows Default Apps.
   !insertmacro mtWriteProgId "${MT_PROGID_MD}" "Markdown Core Markdown Document" "$INSTDIR\resources\icons\md.ico,0"
   !insertmacro mtWriteProgId "${MT_PROGID_TEXT}" "Markdown Core Plain Text Document" "$INSTDIR\MarkdownCore.exe,0"
@@ -360,6 +355,17 @@ FunctionEnd
   mtAssociationNotify:
   ; Explorer caches file-type handlers until notified.
   System::Call 'shell32::SHChangeNotify(i, i, i, i) v (0x08000000, 0, 0, 0)'
+
+  ; Last step, so the marker exists only after the files and registrations are in place.
+  ; The archive and portable launcher do not install it. A new id per run lets the app
+  ; tell a reinstall of the same version from an ordinary start.
+  System::Call 'ole32::CoCreateGuid(g .r1)'
+  ClearErrors
+  FileOpen $0 "$INSTDIR\resources\markdown-core-nsis" w
+  IfErrors mtNsisMarkerDone
+  FileWrite $0 "$1"
+  FileClose $0
+  mtNsisMarkerDone:
 !macroend
 
 !macro customUnInstall

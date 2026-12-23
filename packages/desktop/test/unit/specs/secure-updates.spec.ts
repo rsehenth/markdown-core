@@ -2,12 +2,12 @@
 import { createHash, generateKeyPairSync, sign } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  artifactName, makeManifest, manifestName, repository, signatureName, verifyArtifact, type Artifact
+  artifactName, makeManifest, manifestFiles, repository, verifyArtifact, type Artifact
 } from '../../../src/common/updates/manifest'
 import { GitHubUpdates } from '../../../src/main/updates/github'
 import { registerUpdates } from '../../../src/main/updates'
@@ -15,7 +15,7 @@ import type Accessor from '../../../src/main/app/accessor'
 import * as updateConfig from '../../../src/main/updates/config'
 import { downloadArtifact } from '../../../src/main/updates/storage'
 import { launchNsisUpdate } from '../../../src/main/updates/windows'
-import type { UpdateSnapshot } from '../../../src/shared/types/updates'
+import type { UpdateSnapshot, UpdateTarget } from '../../../src/shared/types/updates'
 
 vi.mock('node:child_process', () => ({ spawn: vi.fn() }))
 
@@ -38,24 +38,30 @@ vi.mock('../../../src/main/ipc/trusted', () => ({
 }))
 vi.mock('../../../src/main/utils/internalIpc', () => ({ emitInternalChannel: vi.fn(), onInternalChannel: vi.fn() }))
 vi.mock('../../../src/main/i18n', () => ({ t: (key: string) => key }))
-vi.mock('../../../src/main/updates/config', async(importOriginal) => ({
-  ...await importOriginal<typeof updateConfig>(),
-  updateKind: vi.fn()
-}))
+vi.mock('../../../src/main/updates/config', async(importOriginal) => {
+  const config = await importOriginal<typeof updateConfig>()
+  return { ...config, updateTarget: vi.fn(config.updateTarget) }
+})
 
 const version = '1.1.0'
 const artifactBytes = Buffer.from('harmless synthetic executable bytes')
 const tag = 'v' + version
 const rootUrl = 'https://github.com/' + repository + '/releases/download/'
-const artifact: Artifact = {
-  platform: 'win32', arch: 'x64', kind: 'nsis', name: artifactName(version, 'x64', 'nsis'),
-  size: artifactBytes.length, sha256: createHash('sha256').update(artifactBytes).digest('hex')
-}
+const windows: UpdateTarget = { platform: 'win32', arch: 'x64', kind: 'nsis' }
+const appImage: UpdateTarget = { platform: 'linux', arch: 'x64', kind: 'appimage' }
+const deb: UpdateTarget = { platform: 'linux', arch: 'x64', kind: 'deb' }
+const mac: UpdateTarget = { platform: 'darwin', arch: 'arm64', kind: 'dmg' }
+const makeArtifact = (target: UpdateTarget): Artifact => ({
+  ...target, name: artifactName(version, target), size: artifactBytes.length,
+  sha256: createHash('sha256').update(artifactBytes).digest('hex')
+})
+const artifact = makeArtifact(windows)
 
 const key = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
 const spki = key.publicKey.export({ type: 'spki', format: 'der' }).toString('base64')
 const productionSpki = updateConfig.trust.manifestSpki
-const serialize = (asset = artifact) => Buffer.from(JSON.stringify(makeManifest(version, 'Synthetic release', [asset])))
+const serialize = (platform = windows.platform, assets = [artifact]) =>
+  Buffer.from(JSON.stringify(makeManifest(platform, version, 'Synthetic release', assets)))
 const signature = (bytes: Buffer) => sign('sha256', bytes, { key: key.privateKey, dsaEncoding: 'ieee-p1363' })
 const response = (bytes: Buffer) => new Response(Uint8Array.from(bytes))
 const assetRow = (name: string, size: number, url = rootUrl + tag + '/' + name) =>
@@ -64,14 +70,16 @@ const release = (tag_name: string, assets: unknown[] = []) =>
   ({ tag_name, draft: false, prerelease: false, published_at: '2026-12-21T00:00:00Z', assets })
 
 function fixture(options: {
-  bytes?: Buffer; proof?: Buffer; asset?: Artifact; artifactUrl?: string; redirect?: string; releases?: unknown[]
+  bytes?: Buffer; proof?: Buffer; target?: UpdateTarget; assets?: Artifact[]; assetUrl?: string;
+  assetSize?: number; redirect?: string; releases?: unknown[]
 } = {}) {
-  const { asset = artifact } = options
-  const bytes = options.bytes ?? serialize(asset)
+  const { target = windows, assets = [makeArtifact(target)] } = options
+  const names = manifestFiles(target.platform)
+  const bytes = options.bytes ?? serialize(target.platform, assets)
   const proof = options.proof ?? signature(bytes)
   const metadata = [
-    assetRow(manifestName, bytes.length), assetRow(signatureName, proof.length),
-    assetRow(asset.name, asset.size, options.artifactUrl)
+    assetRow(names.manifest, bytes.length), assetRow(names.signature, proof.length),
+    ...assets.map((asset) => assetRow(asset.name, options.assetSize ?? asset.size, options.assetUrl))
   ]
   const request = vi.fn<typeof fetch>(async(url) => {
     const address = String(url)
@@ -80,15 +88,15 @@ function fixture(options: {
       { ...release('v8.0.0'), prerelease: true }, release('v9.0.0-rc.1'),
       ...(options.releases ?? [release(tag, metadata)]), release('v1.0.0')
     ])
-    if (address.endsWith('/' + manifestName))
+    if (address.endsWith('/' + names.manifest))
       return options.redirect ? new Response(null, { status: 302, headers: { location: options.redirect } }) : response(bytes)
-    if (address.endsWith('/' + signatureName)) return response(proof)
-    if (address === rootUrl + tag + '/' + asset.name) return response(artifactBytes)
+    if (address.endsWith('/' + names.signature)) return response(proof)
+    if (assets.some((asset) => address === rootUrl + tag + '/' + asset.name)) return response(artifactBytes)
     throw new Error('Unexpected request')
   })
   const client = new GitHubUpdates(request)
-  const check = (installed = '1.0.0', arch: Artifact['arch'] = 'x64') =>
-    client.check(installed, arch, 'nsis', spki, new AbortController().signal)
+  const check = (installed = '1.0.0', runtime = target) =>
+    client.check(installed, runtime, spki, new AbortController().signal)
   return { request, client, check }
 }
 
@@ -100,6 +108,7 @@ async function temp() {
 }
 afterEach(async() => {
   vi.unstubAllGlobals()
+  vi.mocked(updateConfig.updateTarget).mockReset()
   updateConfig.trust.manifestSpki = productionSpki
   ports.handlers.clear()
   vi.clearAllMocks()
@@ -110,15 +119,45 @@ afterEach(async() => {
   }
 })
 
+describe('running distribution', () => {
+  it('uses the Windows launcher and Linux package markers, and rejects unknown Linux distributions', async() => {
+    const resourcesPath = await temp()
+    const host = { resourcesPath, arch: 'x64' as const, env: {}, platform: 'win32' as const }
+    expect(updateConfig.updateTarget(host, false)).toBeNull()
+    expect(updateConfig.updateTarget(host, true)).toEqual({ ...windows, kind: 'zip' })
+    await writeFile(path.join(resourcesPath, 'markdown-core-nsis'), 'test')
+    expect(updateConfig.updateTarget(host, true)).toEqual(windows)
+    const imagePath = path.join(resourcesPath, 'package')
+    expect(updateConfig.updateTarget({ ...host, env: { PORTABLE_EXECUTABLE_DIR: resourcesPath } }, true))
+      .toEqual({ ...windows, kind: 'portable' })
+
+    const linux = { ...host, platform: 'linux' as const }
+    expect(updateConfig.updateTarget(linux, true)).toBeNull()
+    const env = { APPIMAGE: imagePath, APPDIR: path.join(resourcesPath, 'appdir') }
+    expect(updateConfig.updateTarget({ ...linux, env }, true)).toBeNull()
+    await writeFile(path.join(resourcesPath, 'markdown-core-deb'), 'test')
+    expect(updateConfig.updateTarget({ ...linux, env }, true)).toEqual(deb)
+    const image = { ...linux, resourcesPath: path.join(env.APPDIR, 'resources'), env }
+    expect(updateConfig.updateTarget(image, true)).toEqual(appImage)
+    expect(updateConfig.updateTarget({ ...image, arch: 'arm64' }, true)).toBeNull()
+  })
+
+  it.each(['arm64', 'x64'] as const)('identifies macOS %s while keeping production checks disabled', (arch) => {
+    const target = updateConfig.updateTarget({ platform: 'darwin', arch, env: {}, resourcesPath: '' }, true)
+    expect(target).toEqual({ ...mac, arch })
+    expect(updateConfig.supportsUpdates(target, '1.1.0')).toBe(false)
+  })
+})
+
 describe('secure stable releases', () => {
   it('uses the approved production key and rejects an offer signed with another key', async() => {
     const der = Buffer.from(updateConfig.trust.manifestSpki, 'base64')
     expect(createHash('sha256').update(der).digest('hex')).toBe(
       'e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059'
     )
-    expect(updateConfig.supportsUpdates('nsis', '1.0.0')).toBe(true)
+    expect(updateConfig.supportsUpdates(windows, '1.0.0')).toBe(true)
     const { client } = fixture()
-    await expect(client.check('1.0.0', 'x64', 'nsis', updateConfig.trust.manifestSpki, new AbortController().signal))
+    await expect(client.check('1.0.0', windows, updateConfig.trust.manifestSpki, new AbortController().signal))
       .rejects.toMatchObject({ code: 'signature' })
   })
 
@@ -141,7 +180,7 @@ describe('secure stable releases', () => {
     expect(request).toHaveBeenCalledTimes(1)
     await expect(fixture().check('2.0.0')).resolves.toBe('current')
     const numeric = new GitHubUpdates(vi.fn(async() => Response.json([release('v1.9.0'), release('v1.10.0')])))
-    await expect(numeric.check('1.9.0', 'x64', 'nsis', spki, new AbortController().signal))
+    await expect(numeric.check('1.9.0', windows, spki, new AbortController().signal))
       .rejects.toMatchObject({ code: 'release' })
   })
 
@@ -160,12 +199,50 @@ describe('secure stable releases', () => {
   })
 
   it('requires a matching architecture and the exact published asset URL', async() => {
-    await expect(fixture().check('1.0.0', 'arm64')).rejects.toMatchObject({ code: 'incompatible' })
-    await expect(fixture({ artifactUrl: 'https://github.com/example/other/releases/download/v1.1.0/fixture.exe' }).check())
+    await expect(fixture().check('1.0.0', { ...windows, arch: 'arm64' })).rejects.toMatchObject({ code: 'incompatible' })
+    await expect(fixture({ assetUrl: 'https://github.com/example/other/releases/download/v1.1.0/fixture.exe' }).check())
       .rejects.toMatchObject({ code: 'release' })
     const redirected = fixture({ redirect: 'https://example.invalid/file' })
     await expect(redirected.check()).rejects.toMatchObject({ code: 'release' })
     expect(redirected.request.mock.calls.some(([url]) => String(url).includes('example.invalid'))).toBe(false)
+  })
+
+  it.each([appImage, deb])('selects the running Linux $kind and checks the published size before download', async(target) => {
+    const assets = [makeArtifact(appImage), makeArtifact(deb)]
+    const { check, request } = fixture({ target, assets })
+    await expect(check()).resolves.toMatchObject({ artifact: makeArtifact(target) })
+    expect(request.mock.calls.map(([url]) => String(url).split('/').at(-1))).toEqual([
+      'releases?per_page=30&page=1', 'markdown-core-update-linux.json', 'markdown-core-update-linux.json.sig'
+    ])
+    await expect(fixture({ target, assets, assetSize: artifactBytes.length - 1 }).check())
+      .rejects.toMatchObject({ code: 'integrity' })
+  })
+
+  it.each(['arm64', 'x64'] as const)('prefers macOS %s DMG and uses ZIP only for the same architecture', async(arch) => {
+    const target = { ...mac, arch }
+    const dmgs = [makeArtifact(mac), makeArtifact({ ...mac, arch: 'x64' })]
+    const zip = makeArtifact({ ...target, kind: 'zip' })
+    await expect(fixture({ target, assets: [zip, ...dmgs] }).check()).resolves.toMatchObject({ artifact: makeArtifact(target) })
+    const other = dmgs.filter((item) => item.arch !== arch)
+    await expect(fixture({ target, assets: [zip, ...other] }).check()).resolves.toMatchObject({ artifact: zip })
+    await expect(fixture({ target, assets: other }).check()).rejects.toMatchObject({ code: 'incompatible' })
+  })
+
+  it('rejects a signed foreign package, wrong filename, schema and digest before transfer', async() => {
+    const linux = makeArtifact(appImage)
+    for (const bytes of [
+      serialize('linux', [artifact]),
+      serialize('linux', [{ ...linux, name: linux.name.replace('1.1.0.AppImage', '1.0.0.AppImage') }]),
+      serialize('linux', [{ ...linux, sha256: 'f'.repeat(63) }]),
+      Buffer.from(serialize('linux', [linux]).toString().replace('"schema":2', '"schema":1')),
+      serialize()
+    ]) await expect(fixture({ target: appImage, bytes }).check()).rejects.toMatchObject({ code: 'signature' })
+  })
+
+  it('reports a Windows-only release as incompatible for Linux without requesting Windows assets', async() => {
+    const { request, check } = fixture({ target: deb, releases: [release(tag, [assetRow(artifact.name, artifact.size)])] })
+    await expect(check()).rejects.toMatchObject({ code: 'incompatible' })
+    expect(request).toHaveBeenCalledTimes(1)
   })
 
   it('follows a bounded GitHub asset redirect without forwarding authorization', async() => {
@@ -183,11 +260,11 @@ describe('secure stable releases', () => {
   it('reports offline and rate limit outcomes without additional requests', async() => {
     const cancel = new AbortController()
     const offline = vi.fn<typeof fetch>().mockRejectedValue(new Error('offline'))
-    await expect(new GitHubUpdates(offline).check('1.0.0', 'x64', 'nsis', spki, cancel.signal))
+    await expect(new GitHubUpdates(offline).check('1.0.0', windows, spki, cancel.signal))
       .rejects.toMatchObject({ code: 'network' })
     expect(offline).toHaveBeenCalledTimes(1)
     const rateLimit = vi.fn<typeof fetch>(async() => new Response(null, { status: 429 }))
-    await expect(new GitHubUpdates(rateLimit).check('1.0.0', 'x64', 'nsis', spki, cancel.signal))
+    await expect(new GitHubUpdates(rateLimit).check('1.0.0', windows, spki, cancel.signal))
       .rejects.toMatchObject({ code: 'rate-limit' })
     expect(rateLimit).toHaveBeenCalledTimes(1)
   })
@@ -273,13 +350,16 @@ describe('verified handoff', () => {
     return handler({ sender: {} })
   }
 
-  async function stage(kind: Artifact['kind'], quitForUpdate = vi.fn()) {
+  async function stage(target: UpdateTarget, quitForUpdate = vi.fn()) {
     const root = await temp()
-    const selected = { ...artifact, kind, name: artifactName(version, 'x64', kind) }
-    const { request } = fixture({ asset: selected })
+    const selected = makeArtifact(target)
+    const { request } = fixture({ target })
     updateConfig.trust.manifestSpki = spki
-    vi.mocked(updateConfig.updateKind).mockReturnValue(kind)
+    vi.mocked(updateConfig.updateTarget).mockReturnValue(target)
     vi.stubGlobal('fetch', request)
+    const prefs = path.join(root, 'preferences.json')
+    const contents = '{"automaticUpdateChecks":false,"language":"pt","codeFontSize":17}'
+    await writeFile(prefs, contents)
     registerUpdates({
       paths: { userDataPath: root },
       preferences: { getItem: () => false },
@@ -292,12 +372,14 @@ describe('verified handoff', () => {
     } satisfies Partial<UpdateSnapshot>)
     const cache = path.join(root, 'update-downloads')
     const [dir] = await readdir(cache)
-    return path.join(cache, dir, selected.name)
+    return { file: path.join(cache, dir, selected.name), assertPreferences: async() => {
+      expect(await readFile(prefs, 'utf8')).toBe(contents)
+    } }
   }
 
   it('rejects a setup modified during document close and clears its verified state', async() => {
     const quitForUpdate = vi.fn()
-    const file = await stage('nsis', quitForUpdate)
+    const { file } = await stage(windows, quitForUpdate)
     quitForUpdate.mockImplementation(async(verify: () => Promise<(() => void) | null>) => {
       await writeFile(file, Buffer.alloc(artifactBytes.length))
       expect(await verify()).toBeNull()
@@ -310,14 +392,52 @@ describe('verified handoff', () => {
     expect(await readdir(path.dirname(path.dirname(file)))).toEqual([])
   })
 
-  it.each(['portable', 'zip'] as const)('reveals an intact %s download and refuses modified bytes', async(kind) => {
-    const file = await stage(kind)
+  const manualTargets: UpdateTarget[] = [{ ...windows, kind: 'portable' }, { ...windows, kind: 'zip' }, deb]
+  it.each(manualTargets)('reveals an intact $kind download and refuses modified bytes', async(target) => {
+    const quitForUpdate = vi.fn()
+    const { file, assertPreferences } = await stage(target, quitForUpdate)
     await invoke('use-download')
     expect(ports.showItemInFolder).toHaveBeenCalledExactlyOnceWith(file)
     await writeFile(file, Buffer.alloc(artifactBytes.length))
     await invoke('use-download')
     expect(ports.showItemInFolder).toHaveBeenCalledOnce()
+    expect(quitForUpdate).not.toHaveBeenCalled()
     expect(spawn).not.toHaveBeenCalled()
     expect(await invoke('get')).toMatchObject({ phase: 'error', error: 'integrity', integrityVerified: false })
+    await assertPreferences()
+  })
+
+  it('reveals a verified AppImage only after the safe close transaction succeeds', async() => {
+    const quitForUpdate = vi.fn().mockResolvedValueOnce(false)
+    const { file, assertPreferences } = await stage(appImage, quitForUpdate)
+    await invoke('use-download')
+    expect(ports.showItemInFolder).not.toHaveBeenCalled()
+    expect(await invoke('get')).toMatchObject({ phase: 'ready' })
+
+    quitForUpdate.mockImplementation(async(verify: () => Promise<(() => void) | null>) => {
+      const reveal = await verify()
+      expect(ports.showItemInFolder).not.toHaveBeenCalled()
+      expect(reveal).toBeTypeOf('function')
+      reveal?.()
+      return true
+    })
+    await invoke('use-download')
+    expect(ports.showItemInFolder).toHaveBeenCalledExactlyOnceWith(file)
+    expect(spawn).not.toHaveBeenCalled()
+    await assertPreferences()
+  })
+
+  it('does not contact GitHub or stage a package on macOS even after explicit IPC actions', async() => {
+    const root = await temp()
+    const { request } = fixture({ target: mac })
+    vi.mocked(updateConfig.updateTarget).mockReturnValue(mac)
+    vi.stubGlobal('fetch', request)
+    registerUpdates({ paths: { userDataPath: root }, preferences: { getItem: () => true } } as unknown as Accessor)
+    await invoke('check')
+    await invoke('download')
+    await invoke('use-download')
+    expect(await invoke('get')).toMatchObject({ platform: 'darwin', arch: 'arm64', phase: 'disabled' })
+    expect(request).not.toHaveBeenCalled()
+    expect(await readdir(root)).toEqual([])
   })
 })

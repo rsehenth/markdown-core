@@ -1,0 +1,121 @@
+# Builds the unnotarized macOS packages for review. It never publishes, tags or
+# releases anything. Each architecture is built on matching hardware because
+# Electron, ripgrep and the native modules are installed for the host.
+name: macOS build (manual)
+
+on:
+  # Listed in the Actions tab only once this file is on the default branch.
+  workflow_dispatch:
+  # Push the reviewed candidate only after the release owner authorizes the run.
+  push:
+    branches: [ci/macos-build, release/1.1.0-sanitized]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, arch: arm64, machine: arm64 }
+          - { os: macos-15-intel, arch: x64, machine: x86_64 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Run postinstall
+        run: pnpm tsx scripts/postinstall.ts
+        env:
+          CXXFLAGS: -std=gnu++20 -stdlib=libc++
+
+      - name: Build DMG and ZIP
+        id: build
+        run: pnpm run build:mac:${{ matrix.arch }}
+        env:
+          CXXFLAGS: -std=gnu++20 -stdlib=libc++
+
+      - name: Verify packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "${{ matrix.machine }}"
+          APP=$(ls -d dist/mac*/"Markdown Core.app")
+          PLIST="$APP/Contents/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$PLIST")" = com.markdowncore.app
+          echo "Minimum macOS: $(plutil -extract LSMinimumSystemVersion raw "$PLIST")"
+          plutil -extract CFBundleDocumentTypes json -o - "$PLIST"; echo
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -dv "$APP" 2>&1 | grep 'Signature=adhoc'
+          for name in "Markdown Core" ced.node keytar.node keymapping.node rg; do
+            file=$(find "$APP/Contents" -type f -name "$name" | head -n 1)
+            test -n "$file" || { echo "Missing $name"; exit 1; }
+            lipo -archs "$file" | grep -qw "${{ matrix.machine }}" || { echo "Wrong architecture: $file"; exit 1; }
+          done
+          hdiutil verify dist/*.dmg
+          unzip -tq dist/*.zip
+          # What a user gets: the application copied out of each package.
+          MOUNT="$RUNNER_TEMP/mount"
+          hdiutil attach dist/*.dmg -nobrowse -readonly -mountpoint "$MOUNT"
+          ditto "$MOUNT/Markdown Core.app" "$RUNNER_TEMP/dmg/Markdown Core.app"
+          hdiutil detach "$MOUNT"
+          ditto -x -k dist/*.zip "$RUNNER_TEMP/zip"
+          for copy in dmg zip; do
+            codesign --verify --deep --strict "$RUNNER_TEMP/$copy/Markdown Core.app"
+          done
+          # The fuses block running the packaged executable as Node, so the
+          # development Electron of the same version loads the packaged modules.
+          ELECTRON="packages/desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron"
+          for name in ced.node keytar.node keymapping.node; do
+            file=$(find "$RUNNER_TEMP/dmg" -type f -name "$name" | head -n 1)
+            ELECTRON_RUN_AS_NODE=1 "$ELECTRON" -e 'require(process.argv[1]); console.log("loaded", process.argv[1])' "$file"
+          done
+          "$RUNNER_TEMP/dmg/Markdown Core.app/Contents/MacOS/Markdown Core" --version
+          (cd dist && shasum -a 256 *.dmg *.zip | tee SHA256SUMS-mac-${{ matrix.arch }}.txt)
+          (cd dist && stat -f '%z %N' *.dmg *.zip)
+
+      - name: Upload packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: markdown-core-mac-${{ matrix.arch }}-unnotarized
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/SHA256SUMS-mac-${{ matrix.arch }}.txt
+
+      # After the upload, so the packages stay available when a check below fails.
+      - name: Start the packaged application and open a document
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/dmg/Markdown Core.app"
+          DOC="$RUNNER_TEMP/finder-smoke.md"
+          printf '# Smoke\n' > "$DOC"
+          # Passing the file to "open" delivers it as Finder does (open-file event).
+          open -n -a "$APP" "$DOC" --stdout "$RUNNER_TEMP/app.log" --stderr "$RUNNER_TEMP/app.log" \
+            --args --user-data-dir="$RUNNER_TEMP/profile" --remote-debugging-port=9222
+          found=
+          for _ in $(seq 60); do
+            sleep 1
+            if curl -sf http://127.0.0.1:9222/json/list | grep -q 'finder-smoke.md'; then found=1; break; fi
+          done
+          curl -sf http://127.0.0.1:9222/json/list || true
+          pkill -f "$RUNNER_TEMP/profile" || true
+          cat "$RUNNER_TEMP/app.log" "$RUNNER_TEMP"/profile/logs/*.log 2>/dev/null || true
+          test -n "$found"
+
+      - name: Pending ARM64 E2E
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && matrix.arch == 'arm64' }}
+        run: >-
+          pnpm -C packages/desktop exec playwright test
+          test/e2e/themes.spec.ts test/e2e/welcome-about-print.spec.ts
+          --grep 'Independent document and code themes swap CSS without rebuilding highlighted code|both About presentations name the owner and close from the keyboard'

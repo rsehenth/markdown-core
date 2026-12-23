@@ -4,11 +4,11 @@ import path from 'node:path'
 import { app, BrowserWindow, dialog, shell } from 'electron'
 import type Accessor from '../app/accessor'
 import type { UpdateSnapshot } from '@shared/types/updates'
-import { verifyArtifact, type UpdateArch } from '../../common/updates/manifest'
+import { verifyArtifact } from '../../common/updates/manifest'
 import { t } from '../i18n'
 import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
 import { emitInternalChannel, onInternalChannel } from '../utils/internalIpc'
-import { supportsUpdates, trust, updateKind } from './config'
+import { supportsUpdates, trust, updateTarget } from './config'
 import { GitHubUpdates, UpdateFailure, type Offer } from './github'
 import { downloadArtifact, pruneDownloads, readLastChecked, removeDownload } from './storage'
 import { launchNsisUpdate } from './windows'
@@ -20,13 +20,15 @@ const rateLimitDelay = 60 * 60_000
 
 export function registerUpdates(accessor: Accessor): void {
   const installedVersion = app.getVersion()
-  const kind = updateKind()
-  const isEnabled = kind !== null && supportsUpdates(kind, installedVersion)
+  const target = updateTarget()
+  const kind = target?.platform === 'darwin' ? null : target?.kind ?? null
+  const isEnabled = supportsUpdates(target, installedVersion)
   const cache = path.join(accessor.paths.userDataPath, 'update-downloads')
   const history = path.join(accessor.paths.userDataPath, 'update-last-checked')
   const client = new GitHubUpdates()
   let state: UpdateSnapshot = {
-    installedVersion, kind, phase: isEnabled ? 'idle' : 'disabled', lastChecked: null,
+    installedVersion, platform: target?.platform ?? process.platform, arch: target?.arch ?? process.arch,
+    kind, phase: isEnabled ? 'idle' : 'disabled', lastChecked: null,
     availableVersion: null, notes: '', manifestVerified: false, integrityVerified: false,
     percent: 0, error: null
   }
@@ -55,7 +57,7 @@ export function registerUpdates(accessor: Accessor): void {
   let timer: ReturnType<typeof setTimeout> | undefined
 
   async function check(isAutomatic = false): Promise<void> {
-    if (!isEnabled || busy || staged || Date.now() < nextCheck) return
+    if (!isEnabled || !target || busy || staged || Date.now() < nextCheck) return
     if (isAutomatic && (!allowAutomatic() || Date.now() - (state.lastChecked ?? 0) < day)) return
     busy = true
     automatic = isAutomatic
@@ -65,19 +67,22 @@ export function registerUpdates(accessor: Accessor): void {
     const lastChecked = Date.now()
     offer = null
     publish({
-      phase: 'checking', lastChecked, error: null, availableVersion: null, notes: '',
+      phase: 'checking', kind, lastChecked, error: null, availableVersion: null, notes: '',
       manifestVerified: false, integrityVerified: false, percent: 0
     })
     const temporary = history + '.' + randomUUID()
     void writeFile(temporary, String(lastChecked), { flag: 'wx', mode: 0o600 })
       .then(() => rename(temporary, history)).catch(() => unlink(temporary).catch(() => {}))
     try {
-      const result = await client.check(installedVersion, process.arch as UpdateArch, kind, trust.manifestSpki, cancel.signal)
+      const result = await client.check(installedVersion, target, trust.manifestSpki, cancel.signal)
       if (cancel.signal.aborted) return
       if (typeof result === 'string') publish({ phase: result })
       else {
         offer = result
-        publish({ phase: 'available', availableVersion: result.version, notes: result.notes, manifestVerified: true })
+        publish({
+          phase: 'available', kind: result.artifact.kind, availableVersion: result.version,
+          notes: result.notes, manifestVerified: true
+        })
       }
     } catch (error) {
       if (cancel.signal.aborted) return
@@ -131,8 +136,11 @@ export function registerUpdates(accessor: Accessor): void {
         !state.manifestVerified || !state.integrityVerified) return
     const selected = offer.artifact
     const file = staged
+    const isSetup = selected.platform === 'win32' && selected.kind === 'nsis'
+    const isAppImage = selected.platform === 'linux' && selected.kind === 'appimage'
+    const handoffError = isSetup ? 'install' : 'handoff'
     busy = true
-    const notifyFailure = (code: 'integrity' | 'install') =>
+    const notifyFailure = (code: 'integrity' | 'install' | 'handoff') =>
       dialog.showErrorBox(t('preferences.updates.title'), t('preferences.updates.errors.' + code))
     const reverify = async(): Promise<boolean> => {
       try {
@@ -147,7 +155,7 @@ export function registerUpdates(accessor: Accessor): void {
       }
     }
     try {
-      if (selected.kind !== 'nsis') {
+      if (!isSetup && !isAppImage) {
         publish({ phase: 'verifying' })
         if (!(await reverify())) return
         shell.showItemInFolder(file)
@@ -157,8 +165,9 @@ export function registerUpdates(accessor: Accessor): void {
 
       const { response } = await dialog.showMessageBox(window, {
         type: 'question', title: t('preferences.updates.title'),
-        message: t('preferences.updates.confirmInstall'), detail: t('preferences.updates.confirmDetail'),
-        buttons: [t('preferences.updates.cancel'), t('preferences.updates.install')],
+        message: t(isSetup ? 'preferences.updates.confirmInstall' : 'preferences.updates.confirmAppImage'),
+        detail: t(isSetup ? 'preferences.updates.confirmDetail' : 'preferences.updates.appImage'),
+        buttons: [t('preferences.updates.cancel'), t(isSetup ? 'preferences.updates.install' : 'preferences.updates.closeAndShow')],
         defaultId: 0, cancelId: 0, noLink: true
       })
       if (response !== 1) return
@@ -170,16 +179,17 @@ export function registerUpdates(accessor: Accessor): void {
         }
         return () => {
           try {
-            launchNsisUpdate(file, () => notifyFailure('install'))
+            if (isSetup) launchNsisUpdate(file, () => notifyFailure('install'))
+            else shell.showItemInFolder(file)
           } catch {
-            notifyFailure('install')
+            notifyFailure(handoffError)
           }
         }
       })
       if (!closed && staged) publish({ phase: 'ready' })
     } catch (error) {
-      if (staged) publish({ phase: 'ready', error: 'install' })
-      else failed(error, 'install')
+      if (staged) publish({ phase: 'ready', error: handoffError })
+      else failed(error, handoffError)
     } finally {
       busy = false
     }

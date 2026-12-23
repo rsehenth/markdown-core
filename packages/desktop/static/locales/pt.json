@@ -807,7 +807,7 @@
       "registerSuccess": "Markdown Core registrado como manipulador para {count} formato(s) selecionado(s).",
       "registerFailed": "Não foi possível atualizar o registro de associações de arquivo.",
       "primaryBadge": "Principal",
-      "unavailableNonWindows": "O registro de associações no sistema está disponível apenas no Windows. Sua seleção de formatos continua salva.",
+      "unavailableNonWindows": "O sistema operacional gerencia as associações de arquivos, e o Markdown Core não altera seus aplicativos padrão. No Linux, o pacote DEB registra os formatos compatíveis. No macOS, selecione um arquivo no Finder e use Obter Informações > Abrir com para escolher o Markdown Core.",
       "unavailableUnpackaged": "O registro de associações fica desativado em execuções de desenvolvimento não empacotadas para não alterar o registro do sistema. Sua seleção é salva para versões instaladas.",
       "windowsNote": "O Windows protege a escolha de aplicativos padrão. Após registrar os manipuladores, use Aplicativos padrão do Windows para definir ou alterar o programa padrão de cada extensão.",
       "groups": {
@@ -864,7 +864,7 @@
       "cancel": "Cancelar",
       "progress": "Progresso do download",
       "notes": "Notas da versão",
-      "unsupported": "As atualizações seguras estão disponíveis nas distribuições compatíveis para Windows.",
+      "unsupported": "As atualizações seguras no aplicativo estão disponíveis nas distribuições Windows compatíveis. No Linux, atualize o DEB pelo gerenciador de pacotes ou substitua o AppImage por uma versão mais recente. No macOS, substitua o aplicativo por uma versão mais recente.",
       "portable": "Copie o executável verificado para um local seguro. Feche o Markdown Core antes de substituir o executável antigo e abra o novo na mesma pasta para manter o perfil.",
       "zip": "Extraia o ZIP verificado para uma nova pasta. Feche o Markdown Core antes de substituir os arquivos do aplicativo e preserve a pasta markdown-core-user-data, se você a usa.",
       "confirmInstall": "Fechar o Markdown Core e abrir o instalador da atualização?",
@@ -1221,6 +1221,7 @@
     "title": "Boas-vindas ao Markdown Core",
     "stepsLabel": "Etapas da configuração",
     "steps": {
+      "news": "Novidades",
       "welcome": "Boas-vindas",
       "appearance": "Aparência",
       "editor": "Editor e leitura",
@@ -1288,6 +1289,11 @@
       "title": "Tudo pronto",
       "reopen": "Você pode reabrir este guia pelo menu Ajuda.",
       "network": "A verificação automática de atualizações e o conteúdo remoto continuam desligados até você ativá-los nas Configurações."
+    },
+    "news": {
+      "title": "Novidades da versão {version}",
+      "guide": "Este guia agora abre após cada instalação, reinstalação e atualização, para você revisar as configurações atuais. Suas preferências e associações de arquivos são mantidas.",
+      "existingProfiles": "Correção: perfis criados por uma versão anterior nunca viam este guia."
     }
   }
 }

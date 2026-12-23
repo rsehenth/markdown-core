@@ -42,7 +42,16 @@
         tabindex="0"
       >
         <div
-          v-if="step === 'welcome'"
+          v-if="step === 'news'"
+          class="welcome-done"
+        >
+          <h3>{{ t('welcome.news.title', { version: offer.version }) }}</h3>
+          <p>{{ t('welcome.news.guide') }}</p>
+          <p>{{ t('welcome.news.existingProfiles') }}</p>
+        </div>
+
+        <div
+          v-else-if="step === 'welcome'"
           class="welcome-intro"
         >
           <div class="welcome-identity">
@@ -128,17 +137,17 @@ import { useI18n } from 'vue-i18n'
 import appLogo from '@/assets/images/logo.png'
 import FileAssociations from '@/prefComponents/fileAssociations/index.vue'
 import { useEditorStore } from '@/store/editor'
-import { usePreferencesStore } from '@/store/preferences'
 import AppearanceStep from './appearanceStep.vue'
 import EditorStep from './editorStep.vue'
 import GuideStep from './guideStep.vue'
 import WelcomeArt from './welcomeArt.vue'
+import type { WelcomeOffer } from '@shared/types/ipc'
 import welcomeDocument from 'common/welcome.md?raw'
 
+const props = defineProps<{ offer: WelcomeOffer }>()
 const emit = defineEmits<{ closed: [] }>()
 const { t } = useI18n()
 const editorStore = useEditorStore()
-const preferencesStore = usePreferencesStore()
 
 const visible = ref(false)
 const current = ref(0)
@@ -146,6 +155,7 @@ const panel = ref<HTMLElement | null>(null)
 const primary = ref<{ $el: HTMLElement } | null>(null)
 
 const steps = computed(() => [
+  ...(props.offer.update ? [{ id: 'news', label: t('welcome.steps.news') }] : []),
   { id: 'welcome', label: t('welcome.steps.welcome') },
   { id: 'appearance', label: t('welcome.steps.appearance') },
   { id: 'editor', label: t('welcome.steps.editor') },
@@ -164,9 +174,9 @@ const go = (index: number): void => {
   void nextTick(() => panel.value?.scrollTo(0, 0))
 }
 
-// Finish, skip and Escape all mean "do not show this again".
+// Finish, skip and Escape all mean "not again until the next install or version".
 const dismiss = (): void => {
-  preferencesStore.SET_SINGLE_PREFERENCE({ type: 'welcomePending', value: false })
+  window.electron.ipcRenderer.send('mt::welcome-dismissed')
 }
 
 const openDemo = (): void => {

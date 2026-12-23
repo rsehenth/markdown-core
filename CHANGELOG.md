@@ -3,6 +3,19 @@
 Markdown Core is derived from MarkText v0.24.0. Prior releases are documented in the
 [historical MarkText changelog](packages/website/content/docs/CHANGELOG.md).
 
+## 1.1.0 (in development)
+
+- Linux x64 distribution: portable AppImage and DEB packages (`markdown-core-linux-x64-1.1.0.AppImage` and `.deb`) with desktop entry, Markdown Core icon and `text/markdown`, `text/plain` and `text/x-log` MIME associations.
+- Linux file associations are read-only in Settings and the welcome guide; Markdown Core does not change the desktop's default applications. Document opening from `file://` URIs and a second process uses the existing single-instance flow.
+- The welcome guide opens after each installation, reinstallation and update, showing the current settings. Windows portable/ZIP, DEB and AppImage copies show it on first run and after a version change (the DEB writes a fresh installation id on every install or upgrade; AppImage follows the application version).
+- Updates add a "What's New" step. Secure in-app updates remain Windows-only until Stage 10C; Linux packages show manual update guidance.
+- Native modules `ced`, `keytar` and `native-keymap` were rebuilt and loaded on Linux for Electron 45.
+- The AppImage `AppRun` never disables the Chromium sandbox automatically; if unprivileged user namespaces are unavailable it exits with a clear error message instead of passing `--no-sandbox`.
+- Linux homologation was performed only on WSL Ubuntu 26.04 with WSLg; compatibility with other Linux distributions and graphical environments is not declared.
+- macOS preparation, not yet built or tested on a Mac: Apple Silicon and Intel DMG/ZIP configuration with ad-hoc signing, all supported document types declared without taking over default applications, per-architecture native rebuild, portable mode disabled on macOS, and a manual build workflow. The packages are not notarized and in-app updates stay disabled.
+- Fixed: a profile that already had preferences never saw the guide.
+- Fixed: the Linux editor window now loads its icon from the application's static directory instead of the current working directory.
+
 ## 1.0.0
 
 Initial stable release for Windows x64.

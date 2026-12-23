@@ -33,7 +33,8 @@
       <command-palette />
       <about-dialog />
       <welcome-board
-        v-if="welcomeOpen"
+        v-if="welcomeOpen && welcomeOffer"
+        :offer="welcomeOffer"
         @closed="welcomeOpen = false"
       />
       <export-setting-dialog />
@@ -71,6 +72,7 @@ import { DEFAULT_STYLE } from '@/config'
 import { useLayoutStore } from '@/store/layout'
 import { useListenForMainStore } from '@/store/listenForMain'
 import { usePreferencesStore } from '@/store/preferences'
+import type { WelcomeOffer } from '@shared/types/ipc'
 import { useEditorStore } from '@/store/editor'
 import { useCommandCenterStore } from '@/store/commandCenter'
 import { useProjectStore } from '@/store/project'
@@ -137,29 +139,20 @@ watch([theme, documentTheme, codeTheme, accentColor], () => {
   })
 })
 
-// New profiles see the guide once. A file opened from the shell is not covered by it;
-// the guide then waits for a start without one.
-const isOwnWelcomeDocument = (pathname: string): boolean =>
-  window.fileUtils.isSamePathSync(
-    pathname,
-    window.path.join(String(window.marktext?.paths?.userDataPath), 'Welcome.md')
-  )
+// The main process decides when the guide is due and which window shows it.
 const welcomeOpen = ref(false)
-const sessionStarted = ref(false)
-const openWelcome = (): void => {
+const welcomeOffer = ref<WelcomeOffer>()
+const openWelcome = async (manual: boolean): Promise<void> => {
+  const offer = await window.electron.ipcRenderer.invoke('mt::claim-welcome', manual)
+  if (!offer) return
+  welcomeOffer.value = offer
   welcomeOpen.value = true
 }
-const stopWelcomeWatch = watch(
-  [() => preferencesStore.welcomePending, sessionStarted],
-  ([pending, started]) => {
-    if (!pending || !started) return
-    stopWelcomeWatch()
-    if (!editorStore.tabs.some((file) => file.pathname && !isOwnWelcomeDocument(file.pathname)))
-      openWelcome()
-  }
-)
-bus.on('showWelcome', openWelcome)
-onUnmounted(() => bus.off('showWelcome', openWelcome))
+const reopenWelcome = (): void => {
+  void openWelcome(true)
+}
+bus.on('showWelcome', reopenWelcome)
+onUnmounted(() => bus.off('showWelcome', reopenWelcome))
 
 watch(customCss, (value, oldValue) => {
   if (value !== oldValue) {
@@ -270,7 +263,7 @@ onMounted(async () => {
   notificationStore.listenForNotification()
 
   stopWindowSession = await startWindowSession()
-  sessionStarted.value = true
+  void openWelcome(false)
 
   setupDragDropHandler()
 

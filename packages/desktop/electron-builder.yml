@@ -124,47 +124,29 @@ nsis:
 portable:
   artifactName: 'markdown-core-win-${arch}-${version}-portable.${ext}'
 mac:
+  # Ad-hoc signature: there is no Developer ID certificate yet, and without this
+  # electron-builder skips signing and leaves the modified bundle with a broken one.
+  # Stage 10C replaces it with a real identity and notarization.
+  identity: '-'
+  # Alternate rank: offered in "Open With" without taking over the user's default app.
   fileAssociations:
-    - ext: md
+    - ext: [md, markdown, mmd, mdown, mkd, mkdn, mdtxt, mdtext]
       name: MarkdownCore.Document
       description: Markdown document
       mimeType: text/markdown
       role: Editor
-      icon: icons/md.ico
-    - ext: markdown
-      name: MarkdownCore.Document
-      description: Markdown document
-      mimeType: text/markdown
+      rank: Alternate
+      icon: icons/md.icns
+    - ext: [txt, text, log, ini, cfg, conf]
+      name: MarkdownCore.PlainText
+      description: Text document
+      mimeType: text/plain
       role: Editor
-      icon: icons/md.ico
-    - ext: mmd
-      name: MarkdownCore.Document
-      description: Markdown document
-      mimeType: text/markdown
-      role: Editor
-      icon: icons/md.ico
-    - ext: mdown
-      name: MarkdownCore.Document
-      description: Markdown document
-      mimeType: text/markdown
-      role: Editor
-      icon: icons/md.ico
-    - ext: mdtxt
-      name: MarkdownCore.Document
-      description: Markdown document
-      mimeType: text/markdown
-      role: Editor
-      icon: icons/md.ico
-    - ext: mdtext
-      name: MarkdownCore.Document
-      description: Markdown document
-      mimeType: text/markdown
-      role: Editor
-      icon: icons/md.ico
+      rank: Alternate
+      icon: icons/md.icns
   artifactName: 'markdown-core-mac-${arch}-${version}.${ext}'
   entitlementsInherit: build/mac/entitlements.mac.plist
   extendInfo:
-    - NSCameraUsageDescription: Application requests access to the device's camera.
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
   icon: static/icon.icns
@@ -182,59 +164,45 @@ dmg:
     - x: 130
       y: 240
       type: 'file'
+toolsets:
+  appimage: '1.0.3'
 linux:
-  artifactName: 'markdown-core-linux-${version}.${ext}'
+  artifactName: 'markdown-core-linux-x64-${version}.${ext}'
   executableName: 'markdown-core'
   description: 'Markdown Core — Markdown editor and viewer derived from MarkText.'
   maintainer: 'Markdown Core Contributors'
-  category: 'Office;TextEditor;Utility'
+  category: 'Utility;TextEditor'
   mimeTypes:
     - 'text/markdown'
+    - 'text/plain'
+    - 'text/x-log'
   icon: 'static/icon.png'
+  syncDesktopName: true
   desktop:
     entry:
       StartupWMClass: 'markdown-core'
-      Keywords: 'markdown-core;'
+      Keywords: 'markdown;markdown-core;editor;text;'
   target:
     - AppImage
-    - snap
     - deb
-    - rpm
-    - tar.gz
-  fileAssociations:
-    - ext: 'md'
-      name: 'MarkdownCore.Document'
-      description: 'Markdown document'
-    - ext: 'markdown'
-      name: 'MarkdownCore.Document'
-      description: 'Markdown document'
-    - ext: 'mmd'
-      name: 'MarkdownCore.Document'
-      description: 'Markdown document'
-    - ext: 'mdown'
-      name: 'MarkdownCore.Document'
-      description: 'Markdown document'
-    - ext: 'mdtxt'
-      name: 'MarkdownCore.Document'
-      description: 'Markdown document'
-    - ext: 'mdtext'
-      name: 'MarkdownCore.Document'
-      description: 'Markdown document'
 # Setting `depends` replaces electron-builder's default list, so the defaults are
 # repeated here. The last two entries are added: Electron links libasound.so.2
 # and libgbm.so.1, and without them a minimal system installs the package but
 # the app cannot start. Newer GTK pulls in libgbm, Ubuntu 22.04's does not.
 deb:
+  afterInstall: build/linux/after-install.tpl
+  afterRemove: build/linux/after-remove.tpl
   depends:
-    - 'libgtk-3-0'
+    - 'libgtk-3-0t64 | libgtk-3-0'
     - 'libnotify4'
     - 'libnss3'
     - 'libxss1'
     - 'libxtst6'
     - 'xdg-utils'
-    - 'libatspi2.0-0'
+    - 'libatspi2.0-0t64 | libatspi2.0-0'
     - 'libuuid1'
     - 'libsecret-1-0'
+    - 'libxkbfile1'
     - 'libasound2t64 | libasound2'
     - 'libgbm1'
 rpm:

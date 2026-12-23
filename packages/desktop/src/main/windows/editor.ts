@@ -75,7 +75,7 @@ class EditorWindow extends BaseWindow {
       options,
       { show: false }
     )
-    if (isLinux) winOptions.icon = path.join(process.cwd(), 'static', 'logo-96px.png')
+    if (isLinux) winOptions.icon = path.join((global as unknown as { __static: string }).__static, 'logo-96px.png')
     // Unpackaged runs would otherwise show Electron's icon.
     if (isWindows) winOptions.icon = path.join((global as unknown as { __static: string }).__static, 'icon.ico')
     const { titleBarStyle, theme, spellcheckerEnabled, spellcheckerLanguage, sourceCodeModeEnabled } = preferences.getAll()

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import en from '../../static/locales/en.json'
+import { version } from '../../package.json'
 import {
   expectNoRendererErrors,
   launchElectron,
@@ -33,6 +34,9 @@ test.afterAll(() =>
 
 const stored = (directory: string): Record<string, unknown> =>
   JSON.parse(readFileSync(join(directory, 'preferences.json'), 'utf8'))
+
+const dismissed = (directory: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(join(directory, 'welcome-state.json'), 'utf8'))
 
 const clickHelpItem = (app: ElectronApplication, label: string): Promise<void> =>
   app.evaluate(({ Menu, BrowserWindow }, text) => {
@@ -77,7 +81,7 @@ test('a new profile is welcomed once, keeps its choices and can reopen the guide
     await next.click()
     await expect(dialog).toBeHidden()
     await shot(page, 'welcome-document-dark')
-    await expect.poll(() => stored(userDataDir).welcomePending).toBe(false)
+    await expect.poll(() => dismissed(userDataDir).version).toBe(version)
     expect(stored(userDataDir)).not.toHaveProperty('fileAssociations')
     await expectNoRendererErrors(app)
     await app.close()
@@ -116,22 +120,84 @@ test('a new profile is welcomed once, keeps its choices and can reopen the guide
   }
 })
 
-test('a first start with a file shows that file, without the guide or the welcome document', async() => {
+// A launch from Explorer passes the document path, as here.
+const content = '# My own file\n\nKeep these words.\n'
+
+const expectUntouched = async(page: Page, file: string): Promise<void> => {
+  await expect(page.locator('.mu-editor')).toContainText('Keep these words.')
+  await expect(page.locator('.tabs-container > li.unsaved')).toHaveCount(0)
+  expect(readFileSync(file, 'utf8')).toBe(content)
+}
+
+test('a first start with a file shows the guide over that file, without changing it', async() => {
   const userDataDir = scratch()
   const file = join(scratch(), 'mine.md')
-  writeFileSync(file, '# My own file')
-  const { app, page } = await launchElectron([file], {
-    userDataDir,
-    freshProfile: true,
-    suppressErrorDialog: true
-  })
+  writeFileSync(file, content)
+  const options = { userDataDir, freshProfile: true, suppressErrorDialog: true }
+  let { app, page } = await launchElectron([file], options)
   try {
-    await waitForEditor(page)
-    await expect(page.locator('.mu-editor')).toContainText('My own file')
+    const dialog = page.locator('.welcome-dialog')
+    await expect(dialog).toBeVisible()
+    await expect(page.locator('.mu-editor')).toContainText('Keep these words.')
+    expect(existsSync(join(userDataDir, 'Welcome.md'))).toBe(false)
+    // Keys typed while the guide is up never reach the document.
+    await expect(dialog.locator('[data-action="welcome-next"]')).toBeFocused()
+    await page.keyboard.type('stray typing')
+    await expectUntouched(page, file)
+
+    // Closed without finishing or skipping: offered again.
+    await app.close()
+    expect(dismissed(userDataDir)).toEqual({})
+    ;({ app, page } = await launchElectron([file], options))
+    await expect(page.locator('.welcome-dialog')).toBeVisible()
+    await expect(page.locator('.welcome-dialog [data-step="news"]')).toHaveCount(0)
+    await page.locator('[data-action="welcome-skip"]').click()
+    await expect(page.locator('.welcome-dialog')).toBeHidden()
+    await expect.poll(() => dismissed(userDataDir).version).toBe(version)
+    await expectUntouched(page, file)
+    await expectNoRendererErrors(app)
+  } finally {
+    await app.close()
+  }
+})
+
+test('an existing profile is offered the guide with what is new, over its restored documents', async() => {
+  const userDataDir = scratch()
+  writeFileSync(
+    join(userDataDir, 'preferences.json'),
+    JSON.stringify({ language: 'en', theme: 'dark', followSystemTheme: false })
+  )
+  const options = { userDataDir, freshProfile: true, suppressErrorDialog: true }
+  const file = join(scratch(), 'mine.md')
+  writeFileSync(file, content)
+
+  let { app, page } = await launchElectron([file], options)
+  try {
+    await expect(page.locator('.welcome-dialog')).toBeVisible()
+    await app.close()
+
+    ;({ app, page } = await launchElectron([], options))
+    const dialog = page.locator('.welcome-dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator('[data-step="news"]')).toHaveAttribute('aria-current', 'step')
+    await expect(dialog).toContainText(en.welcome.news.title.replace('{version}', version))
+    await expectUntouched(page, file)
+    await shot(page, 'welcome-news-dark')
+    await dialog.locator('[data-step="appearance"]').click()
+    await expect(dialog.locator('[data-appearance="dark"] input')).toBeChecked()
+    await dialog.locator('[data-action="welcome-skip"]').click()
+    await expect(dialog).toBeHidden()
+    await expect.poll(() => existsSync(join(userDataDir, 'welcome-state.json'))).toBe(true)
+    expect(dismissed(userDataDir).version).toBe(version)
+    expect(stored(userDataDir)).toMatchObject({ theme: 'dark', followSystemTheme: false })
+    // Never the demonstration document for a profile that already existed.
+    expect(existsSync(join(userDataDir, 'Welcome.md'))).toBe(false)
+    await app.close()
+
+    ;({ app, page } = await launchElectron([], options))
+    await waitForMenuReady(app)
     await page.waitForTimeout(1500)
     await expect(page.locator('.welcome-dialog')).toHaveCount(0)
-    expect(existsSync(join(userDataDir, 'Welcome.md'))).toBe(false)
-    expect(stored(userDataDir).welcomePending).toBe(true)
     await expectNoRendererErrors(app)
   } finally {
     await app.close()
@@ -148,7 +214,8 @@ test('both About presentations name the owner and close from the keyboard', asyn
     // The file the windows use as their icon (the "M" mark) must load.
     const iconMissing = await app.evaluate(({ nativeImage }) => {
       const { __static } = globalThis as unknown as { __static: string }
-      return nativeImage.createFromPath(`${__static}/icon.ico`).isEmpty()
+      const icon = process.platform === 'win32' ? 'icon.ico' : 'logo-96px.png'
+      return nativeImage.createFromPath(`${__static}/${icon}`).isEmpty()
     })
     expect(iconMissing).toBe(false)
     await clickHelpItem(app, en.menu.help.about)

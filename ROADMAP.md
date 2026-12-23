@@ -158,6 +158,27 @@ Measured before and after on the same machine, documents and harness; see `docs/
 
 - Publish approved Markdown Core 1.0.0 artifacts and signed update metadata to GitHub Releases manually, after explicit owner approval. Markdown Core owns the release and update infrastructure.
 
+## Markdown Core 1.1.0 — multiplatform expansion
+
+Keeps the Electron architecture. Windows x64 remains supported. Linux x64 is complete and approved by the owner, homologated only on WSL Ubuntu 26.04 with WSLg; this is not a universal compatibility claim for other Linux distributions or graphical environments. macOS is planned. Each stage requires owner approval before it starts.
+
+### Stage 10A.0 — Welcome Board after installation and updates (complete, approved by the owner)
+
+- The guide is due after every installation, reinstallation and version change, with a "What's New" step on updates. See the [Stage 10A.0 report](docs/tasks/ETAPA-10A-0.md).
+
+### Stage 10A — Linux adaptation (complete, approved by the owner; homologated on WSL Ubuntu with WSLg)
+
+- Linux x64 AppImage and DEB packages (`markdown-core-linux-x64-1.1.0.AppImage` and `.deb`), desktop entry, Markdown Core icon, MIME associations and file/URI opening through the existing single-instance flow.
+- Welcome Board after DEB install/reinstall/upgrade and AppImage version changes; Linux file associations are read-only and default applications are never changed.
+- AppImage `AppRun` never adds `--no-sandbox` automatically; when unprivileged user namespaces are unavailable it exits with a clear message instead of disabling the Chromium sandbox.
+- Native modules `ced`, `keytar` and `native-keymap` rebuilt for Electron 45 on Linux; update checks stay disabled on Linux until Stage 10C.
+- See the [Stage 10A report](docs/tasks/ETAPA-10A.md). Homologation scope is WSL Ubuntu 26.04 with WSLg only.
+
+### Stage 10B — macOS adaptation (prepared, not built or homologated)
+
+- Configuration for separate arm64 and x64 DMG/ZIP packages, ad-hoc signing, document types that do not take over default applications, and a manual build workflow. See the [Stage 10B report](docs/tasks/ETAPA-10B.md).
+- Pending: a macOS build (runner or Mac), validation on a real Mac, and Apple signing and notarization before any supported distribution. macOS updates stay disabled until Stage 10C.
+
 ## Required before the first stable release
 
 - Investigate the pre-existing failure of the `multi-folder-sidebar` E2E spec: it times out waiting for the application to close after `SIGKILL`, identically on `cd8e7e6b` (before Stage 01), so the restore-after-restart assertions never run on Windows.
@@ -177,5 +198,5 @@ Measured before and after on the same machine, documents and harness; see `docs/
 | Error/warning/success/log visuals | Done in Stage 05 for reading mode (see `docs/tasks/ETAPA-05.md`); GitHub Alerts remain opt-in                |
 | Export HTML / PDF                 | Already available (styled HTML, PDF, Pandoc conversions)                                                     |
 | PT-BR / EN-US                     | English and generic Portuguese (`pt`) exist; no dedicated `pt-BR` locale yet                                 |
-| Offline operation                 | Core editing works offline. Stage 07 requires opt-in for remote images and PlantUML.                           |
+| Offline operation                 | Core editing works offline. Stage 07 requires opt-in for remote images and PlantUML.                         |
 | Windows x64 distribution          | NSIS + zip targets exist; portable data folder convention exists; installer identity must stay fork-specific |

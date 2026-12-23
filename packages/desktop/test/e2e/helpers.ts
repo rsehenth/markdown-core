@@ -95,7 +95,13 @@ export const launchElectron = async(
       fs.writeFileSync(path.join(userDataDir, fileName), content, 'utf-8')
     }
   }
-  // A profile without preferences opens the welcome guide, which would cover the UI under test.
+  // The welcome guide would cover the UI under test unless it was dismissed for this version.
+  const welcomeFile = path.join(userDataDir, 'welcome-state.json')
+  if (!options.freshProfile && !fs.existsSync(welcomeFile)) {
+    fs.mkdirSync(userDataDir, { recursive: true })
+    const { version } = JSON.parse(fs.readFileSync(path.join(projectRoot, 'package.json'), 'utf8'))
+    fs.writeFileSync(welcomeFile, JSON.stringify({ version }), 'utf-8')
+  }
   const preferencesFile = path.join(userDataDir, 'preferences.json')
   if (!options.freshProfile && !fs.existsSync(preferencesFile)) {
     fs.mkdirSync(userDataDir, { recursive: true })

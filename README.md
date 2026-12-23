@@ -57,7 +57,7 @@ It is derived from [MarkText](https://github.com/marktext/marktext) and keeps it
 **Make it yours**
 
 - Choose interface, document and code themes independently, or keep them linked.
-- A welcome guide on first launch covers appearance, editing preferences and file associations. You can skip it and reopen it from **Help**.
+- A welcome guide covers appearance, editing preferences and file associations after installation and after updates. You can skip it and reopen it from **Help**.
 
 **Everyday files**
 

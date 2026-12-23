@@ -51,7 +51,8 @@ const cli = (): ParsedArgs => {
     const portableExeDir = executableDir()
     const distributionDir = portableExeDir ?? path.join(app.getAppPath(), '..', '..')
     const portablePath = path.join(distributionDir, 'markdown-core-user-data')
-    if (portableExeDir || isDirectory(portablePath)) {
+    // Not on macOS: that folder is inside the signed bundle and is lost when the app is replaced.
+    if (portableExeDir || (process.platform !== 'darwin' && isDirectory(portablePath))) {
       args['--user-data-dir'] = portablePath
     }
   } else {

@@ -95,6 +95,15 @@ describe('Windows file associations (build/windows/installer.nsh)', () => {
     expect(builderConfig).not.toMatch(/^fileAssociations:/m)
   })
 
+  it('writes a new installation id as the last step of every install and update', () => {
+    // After the label both paths reach, so a failed or partial install records nothing.
+    const tail = customInstall.slice(customInstall.indexOf('mtAssociationNotify:'))
+    const id = tail.slice(tail.indexOf("'ole32::CoCreateGuid(g .r1)'"))
+    expect(id).toContain('FileWrite $0 "$1"')
+    expect(id).not.toMatch(/WriteReg|mtRegisterHandler|isUpdated/)
+    expect(customInstall.match(/markdown-core-nsis/g)).toHaveLength(1)
+  })
+
   it('records the exact installer extension selection for first-run preference sync', () => {
     expect(customInstall).toContain('"ConfiguredExtensions" "$ConfiguredExts"')
     expect(customUnInstall).toContain('DeleteRegKey SHELL_CONTEXT "${MT_CAPABILITIES_KEY}"')

@@ -129,7 +129,7 @@ All application data is derived from `AppPaths` (`main/app/paths.ts` → `common
 - `images/`, `screenshot/`.
 - Chromium profile files (Cache, Code Cache, Local Storage, Session Storage, Cookies, GPUCache, etc.) live in the Electron `userData` directory.
 
-Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-data-dir` overrides it, dev mode forces `<appData>/markdown-core-dev`, and portable mode uses a `markdown-core-user-data` folder next to the app resources. The upstream MarkText profile (`%APPDATA%\marktext`) is never used.
+Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-data-dir` overrides it, dev mode forces `<appData>/markdown-core-dev`, and portable mode (not on macOS) uses a `markdown-core-user-data` folder next to the app resources. The upstream MarkText profile (`%APPDATA%\marktext`) is never used. On Linux, Electron's `appData` maps to `$XDG_CONFIG_HOME` (or `~/.config`), so the profile is `$XDG_CONFIG_HOME/Markdown Core`; the DEB installs program files under `/opt/Markdown Core` and stores no user data there.
 
 ## 13. Electron security, IPC and offline resources
 
@@ -148,6 +148,7 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 - `common/updates/manifest.ts` verifies the detached ECDSA P-256/SHA-256 signature against the owner-approved Markdown Core SPKI. The manifest binds product, repository, channel, version, tag, notes, platform, architecture, distribution, asset filename, size and SHA-256. `main/updates/storage.ts` verifies the actual staged bytes. Windows EXEs ship without Authenticode and can trigger SmartScreen.
 - The NSIS installer writes a distribution marker. After explicit confirmation, `SessionHost` checkpoints and closes all editors, rechecks the staged file and confirms no editor opened during verification. The main process starts that EXE once with `--updated`. The portable launcher and ZIP distribution recheck bytes before showing verified files for manual replacement.
 - Builds ship with `publish: null`. The updater uses the fixed REST repository and bundled public trust configuration. Production activation and the manual publication procedure are described in [Stage 08B](tasks/ETAPA-08B.md).
+- Linux update checks are disabled in Stage 10A: `updateKind()` returns `null` outside packaged Windows and the signed manifest parser accepts only `platform: 'win32'` artifacts, so Linux cannot receive Windows packages. The Settings display points Linux users to package-manager/manual AppImage updates; full cross-platform updates remain for Stage 10C. The Windows updater and production public key are unchanged.
 
 ## 15. Build and packaging
 
@@ -158,6 +159,7 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 - GitHub automation (Stage 00B): upstream release, website deploy and sponsor workflows were removed; remaining workflows are PR validation (`build`, `lint`, `test`, `e2e`, Muya checks) plus `validate-licenses` (push `main`). No automatic publishing workflow exists; `.github/actions/setup` defaults to Node `24.24.0`.
 - `electron-builder.yml` (Stage 00 identity): `appId: com.markdowncore.app`, `productName: Markdown Core`, `win.executableName: MarkdownCore`, artifact names `markdown-core-*`, file association ProgId `MarkdownCore.Document`, NSIS script updated to `MarkdownCore.exe` and own uninstall settings folder.
 - Windows targets include NSIS, ZIP and the single-executable portable launcher. x64 is the release validation target. The update schema also recognizes arm64 artifacts for separately validated builds.
+- Linux x64 (Stage 10A): targets are `AppImage` and `deb` only, artifact names `markdown-core-linux-x64-${version}.${ext}`, `toolsets.appimage: '1.0.3'` (static runtime, no FUSE2 requirement), and `desktopName: markdown-core.desktop` with `linux.syncDesktopName: true`. The generated desktop entry uses `StartupWMClass=markdown-core`, `%U`, `Categories=Utility;TextEditor;`, the Markdown Core 512 px icon, and `MimeType=text/markdown;text/plain;text/x-log;`. No `--no-sandbox` flag is configured. The DEB keeps electron-builder's AppArmor and `chrome-sandbox` setup, adds `libxkbfile1` and t64-compatible dependency alternatives (`libgtk-3-0t64 | libgtk-3-0`, `libatspi2.0-0t64 | libatspi2.0-0`), and uses `build/linux/after-install.tpl` / `after-remove.tpl`. A pnpm patch (`patches/app-builder-lib@26.18.1.patch`, registered in `patchedDependencies`) hardens the generated AppImage `AppRun`: it never adds `--no-sandbox` automatically and exits with a clear message when unprivileged user namespaces are unavailable. See [Stage 10A](tasks/ETAPA-10A.md); homologation scope is WSL Ubuntu 26.04 with WSLg.
 - Website and Muya have separate toolchains; website is not packaged into the desktop app.
 
 ## 16. Dependencies and licenses
@@ -170,20 +172,20 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 
 ## 17. Planned feature reuse matrix
 
-| Planned capability                     | Exists in base | Reuse notes                                                                          |
-| -------------------------------------- | -------------- | ------------------------------------------------------------------------------------ |
-| Auto language detection                | No             | Add detection on unlabeled fences; Prism loader and language selector reusable       |
-| IDE-like highlighting                  | Partial        | Prism lazy grammars + CodeMirror modes exist; token/theming improvements possible    |
-| Line numbers on all code blocks        | Partial        | `codeBlockLineNumbers` + gutter implementation exist, default off                    |
-| Copy whole document Markdown           | No             | `muya.getMarkdown()` and clipboard IPC reusable                                      |
-| Copy each code block                   | Yes            | `.mu-code-copy` per block with feedback                                              |
-| Themes and skins                       | Yes            | 33 themes + Prism pairing + `customCss`                                              |
-| Independent code colors                | Partial        | Prism CSS files and custom CSS; dedicated preference missing                         |
-| Error/warning/success/log visuals      | Partial        | GitHub Alerts extension (opt-in) + inline diff/highlight syntax; log styling missing |
-| Reading / editing / source modes       | Yes            | Reading mode, Muya WYSIWYG, CodeMirror source mode                                   |
-| Offline operation                      | Partial        | Core editing local; optional network use is controlled by preferences and user actions         |
-| PT-BR / EN-US                          | Partial        | `en` and generic `pt`; dedicated `pt-BR` and Muya UI review pending                  |
-| Windows 10/11 x64 installer + portable | Partial        | NSIS + zip targets and portable data folder convention exist                         |
+| Planned capability                     | Exists in base | Reuse notes                                                                            |
+| -------------------------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| Auto language detection                | No             | Add detection on unlabeled fences; Prism loader and language selector reusable         |
+| IDE-like highlighting                  | Partial        | Prism lazy grammars + CodeMirror modes exist; token/theming improvements possible      |
+| Line numbers on all code blocks        | Partial        | `codeBlockLineNumbers` + gutter implementation exist, default off                      |
+| Copy whole document Markdown           | No             | `muya.getMarkdown()` and clipboard IPC reusable                                        |
+| Copy each code block                   | Yes            | `.mu-code-copy` per block with feedback                                                |
+| Themes and skins                       | Yes            | 33 themes + Prism pairing + `customCss`                                                |
+| Independent code colors                | Partial        | Prism CSS files and custom CSS; dedicated preference missing                           |
+| Error/warning/success/log visuals      | Partial        | GitHub Alerts extension (opt-in) + inline diff/highlight syntax; log styling missing   |
+| Reading / editing / source modes       | Yes            | Reading mode, Muya WYSIWYG, CodeMirror source mode                                     |
+| Offline operation                      | Partial        | Core editing local; optional network use is controlled by preferences and user actions |
+| PT-BR / EN-US                          | Partial        | `en` and generic `pt`; dedicated `pt-BR` and Muya UI review pending                    |
+| Windows 10/11 x64 installer + portable | Partial        | NSIS + zip targets and portable data folder convention exist                           |
 
 ## 18. Identity changes applied in Stage 00
 
@@ -203,7 +205,25 @@ Stage 00 sets the default user data path to `<appData>/Markdown Core`, `--user-d
 
 ## 20. Stage 08D: first-run guide, About and printing
 
-- **Welcome guide** (`renderer/src/components/welcome/`): an asynchronously loaded dialog in the editor window. The main process sets `welcomePending` only when no `preferences.json` exists; On the very first start without a file it also writes `common/welcome.md` to `<userData>/Welcome.md` and opens it. Help can reopen the guide at any time. It reuses the theme previews, preference store and file-association panel, and adds no process or window.
+- **Welcome guide** (`renderer/src/components/welcome/`): an asynchronously loaded dialog in the editor window. The main process (`main/app/welcomeState.ts`) decides when it is due: the version or the installation id differs from the one in `<userData>/welcome-state.json`, which is written when the guide is dismissed. The NSIS installer writes a new id to `resources/markdown-core-nsis` as the last step of a successful install or update; on Linux the DEB post-install writes `<resources>/markdown-core-deb` as its last step and post-remove deletes it on a real removal. Windows portable/ZIP, AppImage and development copies have no marker and follow the version only. The renderer asks for the guide after the window documents are loaded, so it opens over them, and one window at a time can hold it. On the very first start of a new profile without a file the app also writes `common/welcome.md` to `<userData>/Welcome.md` and opens it. Help can reopen the guide at any time. It reuses the theme previews, preference store and file-association panel, and adds no process or window. On non-Windows platforms the file-association step is read-only and hides Windows-only registration/default-app controls; Linux default applications are never changed.
 - **About** (`renderer/src/components/about/aboutContent.vue`): the single body used by the Help dialog and by Settings. Upstream notices are not shown on screen; they ship as `resources/licenses/Markdown-Core.txt` and `resources/licenses/THIRD_PARTY_NOTICES.md`.
 - **Printing**: Markdown tabs keep the existing Muya export path. Plain-text and configuration tabs print their live text as escaped preformatted markup (`renderer/src/util/plainTextHtml.ts`); the system print dialog is always shown.
 - **Preference persistence**: `fileAssociations` is written only after it has been chosen, so a new profile keeps the installer selection. See [Stage 08D](tasks/ETAPA-08D.md).
+
+## 21. Stage 10A: Linux support
+
+- **Distribution**: Linux x64 builds produce portable AppImage and Debian/Ubuntu-compatible DEB packages. RPM, Flatpak, Snap and ARM64 are deferred. The AppImage uses electron-builder's static runtime (no FUSE2 requirement); the DEB preserves electron-builder's `chrome-sandbox` and AppArmor handling. No `--no-sandbox` flag is configured. The patched `AppRun` in the AppImage probes unprivileged user namespaces and exits with a clear message rather than disabling the sandbox automatically. Homologation was performed only on WSL Ubuntu 26.04 with WSLg, not as a universal compatibility claim.
+- **Desktop integration**: `packages/desktop/package.json` sets `desktopName: markdown-core.desktop`; the generated desktop entry opens `%U` arguments (paths and `file://` URIs), uses the Markdown Core icon, `StartupWMClass=markdown-core`, `Categories=Utility;TextEditor;` and MIME types `text/markdown`, `text/plain` and `text/x-log`. Electron's single-instance lock and `second-instance` handler reuse the existing CLI parser for a running window. The Linux editor window icon resolves from `__static` like the Settings window.
+- **Welcome Board**: the DEB post-install writes `/opt/Markdown Core/resources/markdown-core-deb` with a fresh id as its last step; post-remove cleans it only on a real removal. `readDebInstallId()` reads it on Linux, while AppImage builds have no marker and follow the application version. File associations on non-Windows are read-only in Settings and the guide; default applications are never changed.
+- **Native modules**: `ced`, `keytar` and `native-keymap` are rebuilt for Electron 45/ABI 150 on Linux. The DEB declares `libsecret-1-0`, `libxkbfile1` and t64-compatible GTK/AT-SPI alternatives. `keytar` uses the desktop Secret Service provider; keyboard mapping uses X11/XWayland.
+- **Updates**: Linux checks are disabled in `updateKind()`; the signed manifest schema accepts only `win32` artifacts. Windows updates and the pinned public key are unchanged; full Linux update support is deferred to Stage 10C. See [Stage 10A](tasks/ETAPA-10A.md).
+
+## 22. Stage 10B: macOS support (prepared, not homologated)
+
+- **Distribution**: separate `arm64` and `x64` DMG and ZIP packages (`markdown-core-mac-${arch}-${version}.${ext}`), macOS 13+. Each architecture is built on matching hardware by `.github/workflows/macos-build.yml`, which never publishes.
+- **Signing**: `mac.identity: '-'` (ad-hoc), not notarized. Developer ID signing and notarization are prerequisites for a supported distribution.
+- **Integration**: the inherited `open-file`, `activate`, Dock menu and application menu flows are used. `CFBundleDocumentTypes` declares every supported format with `LSHandlerRank: Alternate`.
+- **Welcome Board**: no installer marker, so it follows first run and version changes only.
+- **Updates**: disabled outside Windows until Stage 10C.
+
+See [Stage 10B](tasks/ETAPA-10B.md).

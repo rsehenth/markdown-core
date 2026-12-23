@@ -125,7 +125,6 @@ export interface PreferencesState {
 
   watcherUsePolling: boolean
   fileAssociations: FileAssociationExtension[]
-  welcomePending: boolean
 
   typewriter: boolean
   focus: boolean
@@ -261,7 +260,6 @@ export const usePreferencesStore = defineStore('preferences', {
 
     watcherUsePolling: false,
     fileAssociations: ['md'],
-    welcomePending: false,
 
     // Edit modes of the current window (not part of persistent settings)
     typewriter: false, // typewriter mode

@@ -218,7 +218,9 @@ test('both About presentations name the owner and close from the keyboard', asyn
       return nativeImage.createFromPath(`${__static}/${icon}`).isEmpty()
     })
     expect(iconMissing).toBe(false)
-    await clickHelpItem(app, en.menu.help.about)
+    // macOS lists About in the application menu instead of Help.
+    const about = process.platform === 'darwin' ? en.menu.marktext.about : en.menu.help.about
+    await clickHelpItem(app, about)
     const dialog = page.locator('.about-dialog')
     const close = dialog.locator('[data-action="close-about"]')
     await expect(dialog).toContainText('Lucas Sehnem')
@@ -228,7 +230,7 @@ test('both About presentations name the owner and close from the keyboard', asyn
     await shot(page, 'about-window-light')
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
-    await clickHelpItem(app, en.menu.help.about)
+    await clickHelpItem(app, about)
     await close.click()
     await expect(dialog).toBeHidden()
 

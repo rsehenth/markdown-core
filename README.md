@@ -57,7 +57,8 @@ It is derived from [MarkText](https://github.com/marktext/marktext) and keeps it
 **Make it yours**
 
 - Choose interface, document and code themes independently, or keep them linked.
-- A welcome guide covers appearance, editing preferences and file associations after installation and after updates. You can skip it and reopen it from **Help**.
+- The Welcome Board shows your current settings on first launch, after installation or reinstallation with NSIS or DEB, and after a version change. Updates include a **What’s New** step. Reopen the board from **Help → Welcome Guide** at any time.
+- On first launch with no selected documents, the English welcome document demonstrates Markdown, numbered code, technical reports and highlighted logs. Reopen it through the Welcome Board and find keyboard shortcuts in the **Quick guide**.
 
 **Everyday files**
 
@@ -81,7 +82,7 @@ It is derived from [MarkText](https://github.com/marktext/marktext) and keeps it
 
 ## Download and installation
 
-Get published builds from [GitHub Releases](https://github.com/rsehenth/markdown-core/releases). Markdown Core 1.1.0 targets Windows x64 and Linux x64. The 1.1.0 candidate is awaiting release approval. macOS remains experimental.
+Markdown Core 1.1.0 targets Windows x64 and Linux x64 for stable distribution. macOS is experimental. Published builds are available on [GitHub Releases](https://github.com/rsehenth/markdown-core/releases).
 
 ### Windows x64
 
@@ -91,7 +92,7 @@ Get published builds from [GitHub Releases](https://github.com/rsehenth/markdown
 | **Portable executable** | `markdown-core-win-x64-<version>-portable.exe` | Running without installing                        | `markdown-core-user-data` beside the executable                                                       |
 | **ZIP archive**         | `markdown-core-win-x64-<version>.zip`          | Unpacking to a folder of your choice              | `%APPDATA%\Markdown Core`, or a `markdown-core-user-data` folder you create beside `MarkdownCore.exe` |
 
-The executables are not signed with Authenticode, so Windows SmartScreen may warn you before the first run. Download only from the official releases page.
+Windows 11 x64 is the primary tested Windows target. Windows 10 and Windows on ARM remain unqualified. The executables ship without Authenticode, so SmartScreen may warn you before the first run.
 
 ### Linux x64
 
@@ -100,11 +101,11 @@ The executables are not signed with Authenticode, so Windows SmartScreen may war
 | **AppImage** | `markdown-core-linux-x64-<version>.AppImage` | Make it executable and run it. The Chromium sandbox requires unprivileged user namespaces. |
 | **DEB**      | `markdown-core-linux-x64-<version>.deb`      | Open it with your system package installer. The package adds desktop and MIME entries.     |
 
-Linux stores preferences in `$XDG_CONFIG_HOME/Markdown Core` or `~/.config/Markdown Core`. Linux qualification covers WSL Ubuntu 26.04 with WSLg. Physical systems and other distributions are unqualified. Windows 11 x64 is the primary Windows target. Windows 10 and Windows on ARM are unqualified.
+Linux stores preferences in `$XDG_CONFIG_HOME/Markdown Core` or `~/.config/Markdown Core`. Linux testing covered Ubuntu 26.04.1 under WSLg. Physical Linux systems and other distributions remain unqualified.
 
 ### Experimental macOS
 
-DMG and ZIP builds target Apple Silicon and Intel separately. Stage 10B produced ad-hoc signed packages on GitHub runners. Real-Mac qualification, Developer ID signing and Apple notarization are pending. Production update checks are disabled on macOS. See the [qualification report](docs/tasks/ETAPA-10D.md) for the candidate status.
+Experimental DMG and ZIP builds target Apple Silicon and Intel and are kept separate from the stable release. GitHub runners tested ad-hoc signed packages. Physical Mac validation, Developer ID signing and Apple notarization remain pending. Production update checks are disabled on macOS. See the [qualification report](docs/tasks/ETAPA-10D.md).
 
 Markdown Core can be installed alongside MarkText. The two do not share settings or update servers.
 

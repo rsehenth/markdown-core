@@ -138,7 +138,7 @@ Measured before and after on the same machine, documents and harness; see `docs/
 - Complete the PT-BR and EN-US localization review, including Muya UI. The current baseline provides `en` and generic `pt`.
 - Validate the Windows 10/11 x64 NSIS installer with optional file associations and the portable distribution. Test installation, upgrade and uninstallation in isolated environments.
 - Reduce application and package size, including Electron packaging, ASAR contents and unused assets or locales.
-- Final validation, including the items under "Required before the first stable release".
+- The historical Windows restore-after-restart test remains open.
 - Verify packaged Electron fuses, document recovery, file associations, offline behavior, manifest signatures, and artifact hashes. Record the production inventory and verify the final EXEs have no Authenticode signature.
 - Validate native close confirmation with unsaved changes in the packaged application. See [Stage 06B](docs/tasks/ETAPA-06B.md). Cover Save, Don't Save, Cancel, Escape and the dialog close button. Test closing a window and quitting with one or several modified documents.
 
@@ -160,7 +160,7 @@ Measured before and after on the same machine, documents and harness; see `docs/
 
 ## Markdown Core 1.1.0 — multiplatform expansion
 
-Keeps the Electron architecture. Windows x64 remains supported. The Stage 10A Linux x64 packages were approved on WSL Ubuntu 26.04 with WSLg only. Stage 10B produced macOS packages on GitHub runners. Each stage requires owner approval before it starts.
+Windows x64 and Linux x64 are the stable distribution targets. Windows qualification focused on Windows 11 x64. Windows 10 and Windows on ARM remain unqualified. Linux testing covered Ubuntu 26.04.1 under WSLg. Physical Linux systems and other distributions remain unqualified. macOS distribution is experimental.
 
 ### Stage 10A.0 — Welcome Board after installation and updates (complete, approved by the owner)
 
@@ -177,7 +177,7 @@ Keeps the Electron architecture. Windows x64 remains supported. The Stage 10A Li
 ### Stage 10B — macOS adaptation (experimental)
 
 - Configuration for separate arm64 and x64 DMG/ZIP packages, ad-hoc signing, document types that do not take over default applications, and a manual build workflow. See the [Stage 10B report](docs/tasks/ETAPA-10B.md).
-- Real-Mac validation, Developer ID signing and Apple notarization remain pending. Two corrected ARM64 E2E tests are reserved for the definitive candidate.
+- The final workflow passed package checks on Apple Silicon and Intel, including two previously pending ARM64 E2E cases. Physical Mac validation, Developer ID signing and Apple notarization remain pending. The production updater stays disabled. See the [macOS workflow run](https://github.com/rsehenth/markdown-core/actions/runs/51330123635).
 
 ### Stage 10C — Secure multiplatform updates (complete, technically approved by the owner)
 
@@ -187,13 +187,15 @@ Keeps the Electron architecture. Windows x64 remains supported. The Stage 10A Li
 - Show platform, architecture, distribution, signed release notes and transfer verification in Settings. The new update strings are translated in all 14 bundled locales. Automatic checks remain opt-in.
 - Sign and verify each supported platform manifest locally before separately approved publication. See the [Stage 10C report](docs/tasks/ETAPA-10C.md) and [release manual](docs/RELEASE-MANUAL.html).
 
-### Stage 10D — Definitive 1.1.0 candidate
+### Stage 10D — Definitive 1.1.0 release (artifacts approved)
 
-- Build Windows x64 NSIS, portable and ZIP and Linux x64 AppImage and DEB from the same sanitized snapshot. Validate the packaged payloads and keep Linux qualification scoped to WSL Ubuntu 26.04 with WSLg.
-- Keep macOS ARM64 and Intel experimental and the production updater disabled. The existing macOS workflow awaits authorization after review.
-- Prepare Windows schema 1 and Linux schema 2 metadata for the final package bytes. Production signing and publication each require owner approval. See the [Stage 10D report](docs/tasks/ETAPA-10D.md).
+- The owner approved the Windows x64 NSIS, portable and ZIP packages and Linux x64 AppImage and DEB packages built from the same sanitized snapshot.
+- Both production signatures were verified. The original Windows 1.0.0 updater accepted the signed 1.1.0 offers for all three Windows distributions in a controlled test.
+- The four ad-hoc signed macOS packages stay separate, with the production updater disabled. Publication of the stable release requires final owner approval. See the [Stage 10D report](docs/tasks/ETAPA-10D.md).
 
-## Required before the first stable release
+## Open validation issue
+
+<a id="required-before-the-first-stable-release"></a>
 
 - Investigate the pre-existing failure of the `multi-folder-sidebar` E2E spec: it times out waiting for the application to close after `SIGKILL`, identically on `cd8e7e6b` (before Stage 01), so the restore-after-restart assertions never run on Windows.
 

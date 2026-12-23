@@ -85,20 +85,20 @@ Get published builds from [GitHub Releases](https://github.com/rsehenth/markdown
 
 ### Windows x64
 
-| Distribution | File name | Best for | Settings are stored in |
-| --- | --- | --- | --- |
-| **Installer** | `markdown-core-win-x64-<version>-setup.exe` | Regular use, with shortcuts and file associations | `%APPDATA%\Markdown Core` |
-| **Portable executable** | `markdown-core-win-x64-<version>-portable.exe` | Running without installing | `markdown-core-user-data` beside the executable |
-| **ZIP archive** | `markdown-core-win-x64-<version>.zip` | Unpacking to a folder of your choice | `%APPDATA%\Markdown Core`, or a `markdown-core-user-data` folder you create beside `MarkdownCore.exe` |
+| Distribution            | File name                                      | Best for                                          | Settings are stored in                                                                                |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Installer**           | `markdown-core-win-x64-<version>-setup.exe`    | Regular use, with shortcuts and file associations | `%APPDATA%\Markdown Core`                                                                             |
+| **Portable executable** | `markdown-core-win-x64-<version>-portable.exe` | Running without installing                        | `markdown-core-user-data` beside the executable                                                       |
+| **ZIP archive**         | `markdown-core-win-x64-<version>.zip`          | Unpacking to a folder of your choice              | `%APPDATA%\Markdown Core`, or a `markdown-core-user-data` folder you create beside `MarkdownCore.exe` |
 
 The executables are not signed with Authenticode, so Windows SmartScreen may warn you before the first run. Download only from the official releases page.
 
 ### Linux x64
 
-| Distribution | File name | How to run |
-| --- | --- | --- |
+| Distribution | File name                                    | How to run                                                                                 |
+| ------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **AppImage** | `markdown-core-linux-x64-<version>.AppImage` | Make it executable and run it. The Chromium sandbox requires unprivileged user namespaces. |
-| **DEB** | `markdown-core-linux-x64-<version>.deb` | Open it with your system package installer. The package adds desktop and MIME entries. |
+| **DEB**      | `markdown-core-linux-x64-<version>.deb`      | Open it with your system package installer. The package adds desktop and MIME entries.     |
 
 Linux stores preferences in `$XDG_CONFIG_HOME/Markdown Core` or `~/.config/Markdown Core`. Linux qualification covers WSL Ubuntu 26.04 with WSLg. Physical systems and other distributions are unqualified. Windows 11 x64 is the primary Windows target. Windows 10 and Windows on ARM are unqualified.
 

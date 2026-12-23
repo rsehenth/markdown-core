@@ -1,22 +1,72 @@
 # Stage 10D — Markdown Core 1.1.0 release candidate
 
-Windows x64 and Linux x64 are the stable release targets. macOS Apple Silicon and Intel remain experimental. Production signing, remote macOS execution and publication require separate owner approval.
+**Awaiting owner homologation.** This stage produced the Windows x64 and Linux x64 candidate packages. macOS Apple Silicon and Intel remain experimental. Production signing, a remote macOS run and publication each require owner authorization.
 
-## Source and toolchain
+## Source and build provenance
 
-The release snapshot starts from public Windows 1.0.0 and incorporates the technically approved Stage 10C application. The original development history is retained locally. Historical screenshots were reviewed as synthetic test fixtures and the README retains its banner and three images.
+- **Build commit** `c31bd708a3a986c0fcb0592366c87730365ac233` on `release/1.1.0-sanitized`. Both build environments used this snapshot. Its direct parent is public `main` and the target of `v1.0.0`, `407505b10c771598f23b24462ec7dcf649c8766a`. The original development commits through technically approved Stage 10C `68d21383` remain local.
+- Reviewed the 19 development commits and the publication snapshot. Removed a private build path and an observation about a local profile from the historical documentation. Reviewed the 12 Stage 10A screenshots and the three README screenshots. They show test fixtures and public credits. Preserved the README banner, screenshots, upstream license and attribution.
+- Both builds used Node.js 24.24.0, pnpm 10.33.4, Electron 45.8.2, Chromium 156.0.8078.159 and native ABI 150. The approved lockfile SHA-256 is `c996b1d0c696e804745f7cec86ff9d7a4f12f6a7955230b6a302957163b8f23e`. The AppImage patch SHA-256 is `6787b9c3fc3214d48851f7cdef38d003968462bdc04583923e86b154950b4c1b`.
+- Windows used a short, clean worktree, a process-local Node runtime and the existing Windows release configuration for NSIS 3.12 (toolset 1.2.1) and 7-Zip 26.05. Linux built a fresh archive of the same commit on the WSL Ubuntu 26.04.1 ext4 filesystem. Both rebuilt `ced`, `keytar` and `native-keymap` and used `--publish never`. Vite printed chunk size and import warnings during the successful builds.
 
-- Node.js 24.24.0, pnpm 10.33.4, Electron 45.8.2.
-- Frozen lockfile, including the AppImage AppRun patch.
-- Windows x64 NSIS, portable EXE and ZIP. Linux x64 AppImage and DEB.
-- Linux runtime qualification is scoped to WSL Ubuntu 26.04 with WSLg.
-- The Windows NSIS package awaits manual owner homologation.
-- The Stage 10B macOS artifacts are retained. A new run of the reviewed workflow awaits authorization. The macOS production updater stays disabled.
+## Candidate packages
 
-## Update metadata
+| Package                                    |       Bytes | SHA-256                                                            |
+| ------------------------------------------ | ----------: | ------------------------------------------------------------------ |
+| `markdown-core-win-x64-1.1.0-setup.exe`    | 153,981,181 | `0cda0c13da87c09ec0a95f1ba9284ed0dc0a18d767b708f78de6a491ffeb736a` |
+| `markdown-core-win-x64-1.1.0-portable.exe` | 131,980,281 | `63f854ab227796aff34690a4f46f232d9f00791773b4421e9284458380d94075` |
+| `markdown-core-win-x64-1.1.0.zip`          | 193,654,354 | `07e0bae54631c8550fd213eb1de6cad4fbfd1426826bfe3d946b9d70c5356283` |
+| `markdown-core-linux-x64-1.1.0.AppImage`   | 164,497,820 | `35eba8a71def15001718e4c4cb3d3f5ecade6b09d17d0b36e3e4ded3f3a53662` |
+| `markdown-core-linux-x64-1.1.0.deb`        | 138,443,140 | `568b495c6883287370bc726cb3ea560f6b85dedfe3690650b3042c3099f240b1` |
 
-The Windows manifest preserves the public Windows 1.0.0 schema 1 and the Linux manifest uses schema 2. The detached production signatures follow artifact approval under the existing local custody procedure. See the [release manual](../RELEASE-MANUAL.html).
+The local handoff contains the five packages, unsigned manifests and plain-text notes in `dist/stage-10d/release/`. `SHA256SUMS.txt` and both platform runtime inventories sit beside that directory. The macOS Stage 10B files stay with the historical evidence.
 
-## Evidence
+## Package integrity and security
 
-Candidate build and validation results will be recorded here before publication review.
+- Windows installer, portable and ZIP extraction matched all 113 common payload files byte for byte. The setup and portable packages use x86 NSIS stubs with the x64 application payload and carry the verified elevation helper. The stubs and the application executable ship without Authenticode. Linux AppImage and DEB contain the same x64 Electron executable, ASAR and unpacked native payload as each other and the build used for packaging.
+- Windows validated the embedded PE ASAR header digest and 18,941 ASAR file and block hashes. Linux independently validated 18,933 ASAR file and block hashes. Electron supports runtime embedded ASAR validation on Windows and macOS. Linux carries the configured fuse and was checked offline. Both packages require ASAR loading and disable RunAsNode, Node option environment variables and Node inspector arguments. See [Electron ASAR integrity](https://www.electronjs.org/docs/latest/tutorial/asar-integrity).
+- All packaged native modules loaded against the matching development Electron. The packaged ripgrep and native payloads have the expected x64 architecture. Both bundled main entry points contain the approved SPKI with SHA-256 `e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059`.
+- Both archives list 433 package metadata entries. The delivered inventories include package paths, versions and license fields. The upstream and Markdown Core licenses, third-party notices and Electron and Chromium license files are present. `pnpm run validate-licenses` passed. The previously reported `electron-updater` notice is stale. The dependency is absent from both runtime inventories.
+- The changed source and package scans checked for credential patterns, private paths, temporary payload files and development artifacts. The approved public SPKI is a public verification key. No new key pair or production signature was created.
+- The patched AppImage starts its renderer with the sandbox enabled on WSLg. An isolated test with user namespaces unavailable exited with status 1 and displayed the sandbox requirement. Linux desktop entries omit `--no-sandbox`. Linux system security policies stayed in place.
+
+### Advisory review
+
+The production workspace audit reported zero critical, two high and seven moderate findings. The full workspace audit reported zero critical, 13 high, 33 moderate and two low. Both commands returned their findings exit status. Reviewed the results against the actual Windows and Linux inventories. Recent [Electron advisory](https://github.com/electron/electron/security/advisories) ranges for the 45 series end below the packaged 45.8.2 baseline.
+
+| Packaged finding                                                                                                                                                          | Assessment                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `es-toolkit` 1.47.1, [GHSA-mc5p-3gj7-h877](https://github.com/advisories/GHSA-mc5p-3gj7-h877)                                                                             | The affected `compat.template` is outside the Mermaid renderer import path reviewed in Stage 10B. The candidate preserves that source and lockfile.                                                                                                                                                                                           |
+| `minimatch` 10.2.6, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) | The desktop file watcher reads patterns from local preferences and uses the default optimization level of 1. The amplification advisory applies at level 2 and above. The watcher does not call `minimatch.escape()`.                                                                                                                         |
+| `semver` 7.8.5, [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)                                                                                  | **Open availability finding.** Vega-Embed passes a range derived from a document-controlled Vega `$schema` to `semver.satisfies`. Static review found no length check at this boundary. The approved lockfile still carries the affected version. Resolve or explicitly accept this renderer availability risk before production publication. |
+
+The other audit entries either miss the versions in the runtime inventories or apply to website, packaging or development tooling. macOS package contents and runtime checks for this candidate remain pending. Stage 10B documents the historical macOS build-only `plist` finding.
+
+## Package qualification
+
+| Area                           | Evidence and limits                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows x64 ZIP                | The packaged app opened a fixture document behind the Welcome Board, saved a theme preference, selected the ZIP update target and returned current against the public 1.0.0 release. Cancel preserved the unsaved edit. Native Save wrote the document in the diagnostic runs. One run recorded a closed editor and durable session while the process still exceeded the harness timeout. Another run recorded a running session after Save. Complete Windows shutdown remains unqualified and requires manual reproduction on the final package. |
+| Windows x64 setup and portable | Extracted and checked the definitive payload. Setup installation, reinstallation, upgrade from 1.0.0 and manual portable replacement await owner testing. The installer was left available for manual homologation.                                                                                                                                                                                                                                                                                                                               |
+| Linux x64 AppImage             | WSLg ran the final AppImage using its extract-and-run mode. A seeded previous-version profile displayed What's New over the opened document, preserved preferences and selected the AppImage update target. The current/no-download path and sandboxed renderer passed.                                                                                                                                                                                                                                                                           |
+| Linux x64 DEB                  | Installed, reinstalled and removed via `dpkg` in a disposable WSL user namespace. The packaged app opened a `file://` fixture behind the guide, persisted a theme change, selected the DEB update target and returned current against the public release. Cancel kept edits in the open window. Save persisted them and the process exited. Reinstallation changed the marker and showed the guide with preferences and document preserved. AppArmor activation and host-wide package integration remain outside the isolated install.            |
+| Workspace                      | Typecheck, license validation, targeted package checks and documentation checks. The historical full suites and benchmarks were left to prior qualification.                                                                                                                                                                                                                                                                                                                                                                                      |
+
+Linux qualification covers WSL Ubuntu 26.04.1 with WSLg only. Windows 10, Windows on ARM, physical Linux systems and other Linux distributions remain unqualified.
+
+## Update metadata and backward compatibility
+
+| Canonical manifest                | Schema | Bytes | SHA-256                                                            |
+| --------------------------------- | -----: | ----: | ------------------------------------------------------------------ |
+| `markdown-core-update.json`       |      1 | 1,035 | `49f92279de3e6979b5fc537d7c41ee9ce58b9aa18c0dea179fd49f742c247623` |
+| `markdown-core-update-linux.json` |      2 |   866 | `232768a9f3c6f84b36f083009f4872047077381470eaaba1736a055e2789786d` |
+
+The current CLI and the unmodified public 1.0.0 CLI generated byte-identical Windows JSON from the definitive artifacts and the same notes. The public 1.0.0 parser accepted the Windows JSON and its artifact verifier matched all three sizes and hashes. The current Linux parser matched both definitive Linux files. Both production verifiers accepted the published 1.0.0 metadata and signature. A controlled transfer using the public signed offer rejected an incomplete download and removed its staged file. The running candidates refused to offer the older public release.
+
+Production verification of a 1.1.0 offer and download remains pending the signature step. After the owner approves the artifacts, the existing local custody procedure produces `markdown-core-update.json.sig` and `markdown-core-update-linux.json.sig` over these exact JSON bytes. See the [release manual](../RELEASE-MANUAL.html).
+
+## macOS experimental
+
+Rechecked the sizes and hashes of the four preserved Stage 10B files against their [recorded inventory](ETAPA-10B.md#distribution). The existing workflow can build refreshed Apple Silicon and Intel packages from the reviewed release branch. The local Playwright test listing resolved exactly the two pending ARM64 tests. Remote execution awaits the owner's authorization. The refreshed bundles, real-Mac checks, Developer ID signing and Apple notarization remain pending. Keep macOS artifacts outside the stable distribution and leave the production updater disabled. Runner availability does not gate Windows and Linux qualification.
+
+The public `main`, `v1.0.0` and the Windows 1.0.0 release remain unchanged. The 1.1.0 artifacts, branch and metadata are local and await owner homologation.

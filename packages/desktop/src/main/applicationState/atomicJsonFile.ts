@@ -1,7 +1,7 @@
 import { mkdir, readFile, unlink } from 'node:fs/promises'
 import path from 'node:path'
-import writeFileAtomic from 'write-file-atomic'
 import type { LoadResult } from '@shared/types/applicationState'
+import { writeFileAtomicWithRetry } from '../filesystem'
 import { UnsupportedStateVersion } from './codec'
 
 export interface StorageHooks {
@@ -81,7 +81,7 @@ export class AtomicJsonFile<T> {
       if (this._protectedReason) throw new Error(`State file is read-only: ${this._protectedReason}`)
       await mkdir(path.dirname(this._pathname), { recursive: true })
       if (this._hooks.beforeReplace) await this._hooks.beforeReplace(this._pathname, serialized)
-      await writeFileAtomic(this._pathname, serialized, { encoding: 'utf8', mode: 0o600 })
+      await writeFileAtomicWithRetry(this._pathname, serialized, { encoding: 'utf8', mode: 0o600 })
     })
   }
 

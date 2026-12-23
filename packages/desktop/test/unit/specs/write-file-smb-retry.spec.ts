@@ -2,6 +2,8 @@ import { mkdtempSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApplicationStateStore } from '../../../src/main/applicationState/storage'
+import { applicationState } from '../fixtures/startupState'
 
 // #5322: on Windows, MoveFileEx(REPLACE_EXISTING) — what fs.rename compiles to,
 // and the last step of the atomic save — is refused with ACCESS_DENIED
@@ -52,6 +54,18 @@ async function runAllTimers(promise: Promise<unknown>): Promise<unknown> {
 }
 
 describe('writeFile — a save that loses the race with an open handle (#5322)', () => {
+  it('retries a busy session metadata replacement during a close checkpoint', async() => {
+    vi.useRealTimers()
+    const store = new ApplicationStateStore(tempDir())
+    const state = applicationState([])
+    writeFileAtomicMock.mockRejectedValueOnce(eperm()).mockResolvedValueOnce(undefined)
+
+    await expect(store.write(state)).resolves.toBeUndefined()
+    expect(writeFileAtomicMock).toHaveBeenCalledTimes(2)
+    expect(writeFileAtomicMock.mock.calls[1]).toEqual(writeFileAtomicMock.mock.calls[0])
+    expect(writeFileAtomicMock.mock.calls[1][2]).toEqual({ encoding: 'utf8', mode: 0o600 })
+  })
+
   it('retries the rename a share refused and saves the edit', async() => {
     const target = path.join(tempDir(), 'note.md')
     writeFileAtomicMock

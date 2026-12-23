@@ -231,3 +231,21 @@ test('quitting from source mode requests confirmation and Cancel preserves the e
   expect((await readTabs(page))[0].markdown).toContain('Source edit before quitting')
   expect(readFileSync(filePath, 'utf8')).toBe(original)
 })
+
+for (const { choice, response } of [{ choice: 'Save', response: 0 }, { choice: "Don't Save", response: 1 }]) {
+  test(`quitting with ${choice} closes the editor and exits after resolving the edit`, async() => {
+    const { app, page, filePath, profile, expectedMarkdown } = await setup(false)
+    await mockDialogs(app, response, filePath)
+
+    const closed = page.waitForEvent('close')
+    const process = app.process()
+    await app.evaluate(({ app }) => { setImmediate(() => app.quit()) })
+
+    await closed
+    await expect.poll(() => process.exitCode).toBe(0)
+    expect(readFileSync(filePath, 'utf8')).toBe(response === 0 ? expectedMarkdown : original)
+    const state = JSON.parse(readFileSync(join(profile, 'state', 'application-state.json'), 'utf8'))
+    expect(state.session.lifecycle).toBe('closed')
+    expect(snapshots(profile)).toHaveLength(0)
+  })
+}

@@ -72,17 +72,17 @@ The 1.2.0 Editor Experience Edition builds on the visual editor from [MarkText](
 
 ## Screenshots
 
-**Reading a technical report** with syntax highlighting, line numbers and status colors.
+**Analyzing a service log** with severity filters, original line numbers and linked stack trace lines.
 
-<img src="docs/assets/readme/report-dark.png" alt="Dark theme in Reading mode: a build report with PASS, WARNING and FAIL in color, a highlighted log block and a numbered TypeScript code block">
+<img src="docs/assets/readme/report-dark.png" alt="Log Analysis in dark mode with severity counters and filters, search, numbered records and a stack trace">
 
-**Editing documentation** in the light theme.
+**Editing documentation** with a document outline, the formatting panel and the Technical reading preset.
 
-<img src="docs/assets/readme/guide-light.png" alt="Light theme in Editing mode: an API guide with a table of contents, a table of endpoints, a shell command and a checklist">
+<img src="docs/assets/readme/guide-light.png" alt="Light theme with document tabs, a full-path breadcrumb, a table of contents and the Technical preset selected in the formatting panel">
 
-**Setting up on first launch.**
+**Reviewing what’s new** when a profile opens in version 1.2.0 for the first time.
 
-<img src="docs/assets/readme/welcome-board.png" alt="Welcome guide on the Appearance step, offering Light, Dark and system themes and a code theme preview">
+<img src="docs/assets/readme/welcome-board.png" alt="Welcome Board showing the Editor Experience Edition highlights over a restored document">
 
 ## Download and installation
 

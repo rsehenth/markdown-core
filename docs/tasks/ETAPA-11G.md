@@ -4,6 +4,8 @@
 
 - Markdown Core 1.2.0, Editor Experience Edition. Stage 11F closed with owner authorization to begin Stage 11G.
 - `dev/1.2.0` advanced from `427e9b9c` to `b1d35fd0` by fast-forward. Its ancestry retains Stages 11A through 11F. The release branch is based on public 1.1.0 (`9b155507`).
+- The shared package build commit is `95c2d88247282254c6305f5d612fc4117c9d87a4`. The release branch carries screenshots and completed evidence in a documentation follow-up.
+- Review covers the newly reachable commits and changed blobs above the published base, with checks for private paths, credential markers, commit identities and screenshot metadata. The development history remains on its local branch.
 - Windows x64 is the functional test platform. Linux x64 is in scope for builds and package inspection. The 1.1.0 WSLg results remain the latest Linux functional evidence. macOS remains experimental, with production update offers disabled.
 - Node.js 24.24.0 and pnpm 10.33.4 are used for qualification. The lockfile pins Electron 45.8.2 and the existing native module and packaging inputs.
 
@@ -15,6 +17,16 @@ The Windows qualification targets the combined behavior of these tools, includin
 
 The Welcome Board introduces the 1.2.0 features in all 14 interface languages. NSIS and DEB use installation markers for reinstallation. Portable, ZIP and AppImage use the first-run and version-change rules. The bundled English demonstration is created with exclusive file creation. Reopening it through the board provides a fresh untitled copy.
 
+| Windows check | Result |
+| --- | --- |
+| Targeted Vitest | 179 passed in 13 specs across editor state, reading, navigation, logs, session recovery, Welcome Board, renderer security and update verification. |
+| Targeted Playwright | 12 passed after inspection with `--list`: tabs and layouts, technical reading, formatting, presets and focus, smart navigation, two log cases, two multi-window recovery cases and three Welcome Board cases. |
+| Type and locale checks | Typecheck and targeted ESLint passed. Locale validation found 1,141 keys in all 14 locales. |
+| Screenshots | Windows test captures show the Technical reading preset and formatting panel, dark Log Analysis, and the 1.2.0 What's New step. The captures use fictitious documents on a disposable drive mapping. |
+| Packaged smoke checks | The extracted ZIP opened the new demonstration on a fresh profile and preserved a pre-existing, user-edited `Welcome.md` byte for byte. The portable EXE opened a fictitious document under the Welcome Board and preserved the document on disk. |
+
+The bundle builds emitted CSS selector compatibility, chunk-size and dynamic-import warnings. Prior stages cover the broader feature matrices. The open validation issues listed in the roadmap remain outside this qualification.
+
 ## Dependency and updater review
 
 The workspace production audit reported zero critical findings, two high findings and eight moderate findings. The advisory ranges are reviewed against actual app call sites and packaging:
@@ -25,13 +37,31 @@ The workspace production audit reported zero critical findings, two high finding
 | `es-toolkit` | High advisory [GHSA-mc5p-3gj7-h877](https://github.com/advisories/GHSA-mc5p-3gj7-h877) names `compat/template`. Mermaid's runtime imports use `clone`, `isEmpty`, `memoize` and `merge`. The audit found no call to the affected API in the desktop rendering path. |
 | `minimatch` | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) concern glob patterns and escaping. The desktop matches local sidebar exclusion preferences and does not call `minimatch.escape()`. Deliberately costly patterns in local settings remain a denial-of-service risk. |
 | `axios` | [GHSA-26pv-57r2-4g6r](https://github.com/advisories/GHSA-26pv-57r2-4g6r) requires a slash-only base URL with `allowAbsoluteUrls: false`. The desktop instance sets neither option. |
-| `semver`, `terser` | The reported `semver` path is under the build-time Electron downloader. The existing Vega-Embed override already uses the patched runtime version. The Terser advisory concerns input source maps in tooling. |
+| `semver`, `terser` | The reported `semver` path is under the Electron downloader. ASAR includes 7.8.5 for that downloader, native prebuild tooling and `conf` behind `electron-store`. The desktop store configures no migrations, and Vega-Embed uses patched 7.8.6. Terser is absent from the inspected ASAR. |
 | `next` | Three moderate advisories apply to the website, outside desktop distribution. |
 
 Review date is 2026-12-24. Package changes are deferred given the runtime reachability and local-input boundaries above. Reassess when updating the affected dependencies or expanding their app call sites.
 
 The Windows manifest uses schema 1 for three x64 distributions. The Linux manifest uses schema 2 for AppImage and DEB. The release uses the existing production public key and the existing ECDSA P-256/SHA-256 verifier.
 
+## Package inspection
+
+- The Windows build used Electron Builder 26.18.1 and the native NSIS 3.12 compiler from the locked toolset. The toolset's batch wrapper failed to parse an argument during uninstaller compilation. The native compiler built both EXE targets from the same unpacked bundle using a local toolset override. The project packaging configuration was unchanged.
+- Extraction verified 113 matching files across Windows NSIS, portable and ZIP. The installer and portable packages have an additional elevation helper. The Windows EXEs are unsigned.
+- The Linux build took place on WSL Ubuntu, with no app launches or package installation. AppImage and DEB contain the same x64 executable, ASAR and unpacked modules. The DEB contains the installation marker script and its AppArmor profile. Both desktop entries declare the Markdown, text and log MIME types and omit `--no-sandbox`.
+- The two platforms' ASAR archives each passed SHA-256 verification for 18,946 packed members and their block digests. The package inspection checked the 1.2.0 metadata, embedded public SPKI, renderer CSP and five configured Electron fuses. The Windows executable additionally carries the matching ASAR header digest in its PE resources. See the [Electron ASAR integrity documentation](https://www.electronjs.org/docs/latest/tutorial/asar-integrity).
+- The Windows implementations from the published 1.0.0 and 1.1.0 tags each reproduced the unsigned schema 1 manifest byte for byte and verified all three package sizes and digests. The 1.1.0 and 1.2.0 Linux parsers agreed on the schema 2 manifest, and the current verifier validated both Linux artifact sizes and digests.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `markdown-core-win-x64-1.2.0-setup.exe` | 154,006,159 | `0a3294233d2ec23d46971a298bdf7263a2b5851ab0a5d23a14dced6ffdb26730` |
+| `markdown-core-win-x64-1.2.0-portable.exe` | 134,840,207 | `7dc7d3fdcbca86381e246e2b0d1a0455094466c8e96b4982abeae7cbee5a9622` |
+| `markdown-core-win-x64-1.2.0.zip` | 193,736,733 | `0edd0aa9bdfe4ae617aa7470f330224aeafdfec8828440aa993e95b53021abea` |
+| `markdown-core-linux-x64-1.2.0.AppImage` | 164,514,835 | `f4826d304c807db76c47aaa4d2656dbe8d581fd4e126f4251c02a634f97e5637` |
+| `markdown-core-linux-x64-1.2.0.deb` | 138,522,116 | `40800f6de755455f6988af406cbdef76e5a63f00010b2a88bc359e70142cfaa9` |
+| `markdown-core-update.json` | 1,334 | `81a6e83d35a78a902d4e4ee819cb4fe21d8117cf0521e7148d91efce8c42f79e` |
+| `markdown-core-update-linux.json` | 1,165 | `182d00ea0445499c2effb24234cbcfaae3506a18c69f5ba1d3b3ea2656a63b83` |
+
 ## Owner homologation
 
-Review the five package files and both unsigned manifests together with their size and SHA-256 inventory. The local handoff is under `dist/stage-11g/release/`. Use disposable Windows profiles for installer, reinstall and upgrade checks. Review the [release manual](../RELEASE-MANUAL.html) for the owner-controlled signing and publication steps.
+The local handoff under `dist/stage-11g/release/` contains the five packages, two unsigned manifests, release notes, source revision and a SHA-256 inventory. Native Windows installer, reinstall and upgrade operations remain for owner homologation on disposable profiles. Production signature verification and live update delivery require the later signing and publication approvals. See the [release manual](../RELEASE-MANUAL.html).

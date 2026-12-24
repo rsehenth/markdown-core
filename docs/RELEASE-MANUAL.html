@@ -20,7 +20,8 @@
     <h1>Markdown Core release manual</h1>
     <p>Developer: <a href="https://github.com/rsehenth">Lucas Sehnem</a> · <a href="https://github.com/rsehenth/markdown-core">Repository</a> · MIT license</p>
     <h2>1.2.0 Editor Experience Edition</h2>
-    <p class="status"><strong>Stage 11G prepares the 1.2.0 candidate for owner homologation.</strong> Application behavior is tested on Windows. Linux qualification covers package contents and integrity. The latest Linux functional evidence comes from 1.1.0. macOS remains experimental with production update offers disabled.</p>
+    <p class="status"><strong>The 1.2.0 candidate is homologated and its manifests are signed and verified. It is not published.</strong> Application behavior is tested on Windows. Linux qualification covers package contents and integrity. The latest Linux functional evidence comes from 1.1.0. macOS remains experimental with production update offers disabled.</p>
+    <p>Update through the public channel has not been tested end to end. The 1.0.0 and 1.1.0 updater code ran only against a simulated release list, and no published binary downloaded or installed 1.2.0. The Windows executables have no Authenticode signature, and Windows 10 and Windows on ARM remain unqualified.</p>
     <table><thead><tr><th>Platform</th><th>Packages</th><th>Manifest and detached signature</th></tr></thead><tbody>
       <tr><td>Windows x64</td><td>NSIS installer, portable executable and ZIP</td><td><code>markdown-core-update.json</code> and <code>markdown-core-update.json.sig</code> (schema 1)</td></tr>
       <tr><td>Linux x64</td><td>AppImage and DEB</td><td><code>markdown-core-update-linux.json</code> and <code>markdown-core-update-linux.json.sig</code> (schema 2)</td></tr>
@@ -39,8 +40,9 @@
 pnpm tsx scripts/update-release.ts prepare 1.2.0 dist/release RELEASE-NOTES.txt --platform linux
 pnpm tsx scripts/update-release.ts verify 1.2.0 dist/release PUBLIC-SPKI.txt SPKI_SHA256
 pnpm tsx scripts/update-release.ts verify 1.2.0 dist/release PUBLIC-SPKI.txt SPKI_SHA256 --platform linux</code></pre>
-    <p>Windows is the default platform. Run <code>prepare</code> for the unsigned handoff and use <code>verify</code> after authorized signing. Review the Stage 11G findings before authorizing that step.</p>
+    <p>Windows is the default platform. Run <code>prepare</code> for the unsigned handoff and use <code>verify</code> after authorized signing. The 1.2.0 handoff is already signed: run only <code>verify</code> against it, and do not prepare it again.</p>
     <h2>Windows owner homologation</h2>
+    <p>The owner reported that the 1.2.0 candidate passed manual homologation on December 24, 2026. Results for individual scenarios were not recorded, so the following is the procedure and not a list of verified results.</p>
     <p>Use the Stage 11G setup EXE with fictitious documents and a disposable Windows profile. Check fresh installation, same-version reinstallation and upgrades from 1.0.0 and 1.1.0. Verify that the Welcome Board opens with current settings and preserves the open document. Exercise the document, reading and log analysis tools together, then confirm preference and session recovery. Test Cancel and Save when quitting with edits, and verify portable and ZIP replacement with their respective test profiles.</p>
     <h2>Experimental macOS qualification</h2>
     <p>Refer to the <a href="tasks/ETAPA-10D.md">Stage 10D evidence</a> for the experimental builds. Stage 11G supplies Windows and Linux packages. A future macOS qualification requires a clean Mac, Developer ID signing and notarization.</p>

@@ -238,10 +238,12 @@ A hybrid editor for Markdown, technical documents, configuration files and plain
 - A read-only, virtualized view over the unchanged editor; documents are never modified. See the [Stage 11F report](docs/tasks/ETAPA-11F.md).
 - Not covered: syslog and logcat levels and numeric JSON levels.
 
-### Stage 11G — Final qualification and release 1.2.0
+### Stage 11G — Final qualification and release 1.2.0 (homologated and signed, not published)
 
 - Qualify editor workflows on Windows using disposable profiles. Check Linux x64 package integrity and contents, with functional evidence carried forward from 1.1.0. Prepare five packages from one reviewed source commit and unsigned Windows and Linux manifests for owner homologation. See the [Stage 11G report](docs/tasks/ETAPA-11G.md).
-- Production signing and publication require separate owner authorization. macOS remains experimental with production update offers disabled.
+- The owner reported manual homologation on December 24, 2026, then signed the Windows and Linux manifests. Both signatures were verified with the approved public key, together with the sizes and digests of the five packages.
+- Publication requires separate owner authorization. Update through the public channel has not been tested end to end: the 1.0.0 and 1.1.0 updater code ran only against a simulated release list, and no published binary downloaded or installed 1.2.0.
+- Open limitations: the Windows executables have no Authenticode signature; Windows 10 and Windows on ARM remain unqualified; Linux 1.2.0 coverage is package integrity and contents, with functional evidence from 1.1.0; macOS remains experimental with production update offers disabled; the reviewed dependency findings are deferred; and the open validation issue below is unresolved.
 
 ### Stage 12 — Official website (planned, after the 1.2.0 release)
 

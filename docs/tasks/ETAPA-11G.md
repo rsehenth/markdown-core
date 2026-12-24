@@ -64,7 +64,7 @@ The Windows manifest uses schema 1 for three x64 distributions. The Linux manife
 
 ## Owner homologation
 
-The local handoff under `dist/stage-11g/release/` contains the five packages, two unsigned manifests, release notes, source revision and a SHA-256 inventory. Native Windows installer, reinstall and upgrade operations remain for owner homologation on disposable profiles. Signing is recorded below. Live update delivery requires publication approval. See the [release manual](../RELEASE-MANUAL.html).
+The local handoff under `dist/stage-11g/release/` contains the five packages, the two manifests with their detached signatures, release notes, source revision and a SHA-256 inventory. The owner reported that manual homologation passed; results for individual installer, reinstall and upgrade scenarios were not recorded. Approval and signing are recorded below. Live update delivery requires publication approval. See the [release manual](../RELEASE-MANUAL.html).
 
 ### Approval and signing preparation
 

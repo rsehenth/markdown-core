@@ -266,7 +266,11 @@
       "resize": "İçindekiler genişliğini ayarla",
       "title": "İçindekiler",
       "expandAll": "Tümünü genişlet",
-      "collapseAll": "Tümünü daralt"
+      "collapseAll": "Tümünü daralt",
+      "headingTitle": "Başlık H{level}",
+      "headingSubtitle": "Alt başlık H{level}",
+      "insertHeading": "Başlık ekle",
+      "insertHeadingReadOnly": "Okuma modunda başlık eklenemez"
     },
     "icons": {
       "files": "Dosyalar",

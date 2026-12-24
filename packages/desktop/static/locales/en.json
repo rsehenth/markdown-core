@@ -266,7 +266,11 @@
       "resize": "Resize table of contents",
       "title": "Table Of Contents",
       "expandAll": "Expand all",
-      "collapseAll": "Collapse all"
+      "collapseAll": "Collapse all",
+      "headingTitle": "Title H{level}",
+      "headingSubtitle": "Subtitle H{level}",
+      "insertHeading": "Insert heading",
+      "insertHeadingReadOnly": "Headings cannot be inserted in Reading mode"
     },
     "icons": {
       "files": "Files",

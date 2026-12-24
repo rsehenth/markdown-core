@@ -266,7 +266,11 @@
       "resize": "Redimensionner la table des matières",
       "title": "Table des matières",
       "expandAll": "Tout développer",
-      "collapseAll": "Tout réduire"
+      "collapseAll": "Tout réduire",
+      "headingTitle": "Titre H{level}",
+      "headingSubtitle": "Sous-titre H{level}",
+      "insertHeading": "Insérer un titre",
+      "insertHeadingReadOnly": "Impossible d’insérer des titres en mode Lecture"
     },
     "icons": {
       "files": "Fichiers",

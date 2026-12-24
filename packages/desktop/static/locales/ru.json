@@ -266,7 +266,11 @@
       "resize": "Изменить ширину оглавления",
       "title": "Оглавление",
       "expandAll": "Развернуть всё",
-      "collapseAll": "Свернуть всё"
+      "collapseAll": "Свернуть всё",
+      "headingTitle": "Заголовок H{level}",
+      "headingSubtitle": "Подзаголовок H{level}",
+      "insertHeading": "Вставить заголовок",
+      "insertHeadingReadOnly": "В режиме чтения нельзя вставлять заголовки"
     },
     "icons": {
       "files": "Файлы",

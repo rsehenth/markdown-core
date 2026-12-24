@@ -40,26 +40,6 @@
             class="path"
             :title="pathname || undefined"
           >
-            <template
-              v-for="(path, index) of paths"
-              :key="index"
-            >
-              <bdi
-                class="segment"
-                :class="{ root: index === 0 }"
-              >{{ path }}</bdi>
-              <el-icon
-                class="path-arrow"
-                :size="12"
-              >
-                <ArrowRight />
-              </el-icon>
-            </template>
-            <span
-              v-if="paths.length > 1"
-              class="elided"
-              aria-hidden="true"
-            >… ›</span>
             <span
               class="filename"
               :class="{ isOsx: platform === 'darwin' }"
@@ -67,10 +47,6 @@
             >
               <bdi>{{ filename }}</bdi>
             </span>
-            <span
-              v-if="!pathname"
-              class="unsaved-hint"
-            >— {{ t('titleBar.unsavedDocument') }}</span>
           </span>
         </span>
       </div>
@@ -154,13 +130,10 @@ import { useLayoutStore } from '@/store/layout.js'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { storeToRefs } from 'pinia'
 import { minimizePath, restorePath, maximizePath, closePath } from '../../assets/window-controls.js'
-import { PATH_SEPARATOR } from '../../config'
 import { isMac as isOsxPlatform } from '@/util'
-import { pathBreadcrumb } from './pathBreadcrumb'
 import { buildWindowTitle } from './windowTitle'
 import { useEditorStore } from '@/store/editor'
 import { useI18n } from 'vue-i18n'
-import { ArrowRight } from '@element-plus/icons-vue'
 import IconTooltip from '@/components/iconTooltip/index.vue'
 import AppToolbar from './toolbar.vue'
 
@@ -206,8 +179,6 @@ onMounted(async () => {
 
 const { titleBarStyle } = storeToRefs(preferencesStore)
 const { showTabBar } = storeToRefs(layoutStore)
-
-const paths = computed(() => pathBreadcrumb(props.pathname ?? '', PATH_SEPARATOR))
 
 const showCustomTitleBar = computed(() => {
   return titleBarStyle.value === 'custom' && !isOsx
@@ -355,8 +326,6 @@ div.title > span {
   justify-content: center;
 }
 
-/* Narrow windows squeeze the middle directories first; the root and the
-   filename stay readable (GH#339) and the tooltip carries the full path. */
 div.title > span > .path {
   display: flex;
   align-items: center;
@@ -368,54 +337,11 @@ div.title > span > .path {
   /* A drag region swallows hover, so the tooltip needs the text itself to opt out. */
   -webkit-app-region: no-drag;
 }
-.path > .segment,
 .path > .filename {
   overflow: hidden;
   text-overflow: ellipsis;
   unicode-bidi: isolate;
-}
-.path > .segment {
-  flex: 0 1000 auto;
-  min-width: 1.5em;
-}
-.path > .segment.root {
-  flex-shrink: 0;
-  max-width: 30%;
-}
-.path > .filename {
-  flex: 0 1 auto;
   min-width: 4em;
-}
-.path > .path-arrow,
-.path > .unsaved-hint {
-  flex-shrink: 0;
-}
-.unsaved-hint {
-  color: var(--editorColor50);
-}
-.path > .elided {
-  display: none;
-  flex-shrink: 0;
-}
-@media (max-width: 760px) {
-  .path > .segment:not(.root),
-  .path > .segment:not(.root) + .path-arrow {
-    display: none;
-  }
-  .path > .elided {
-    display: inline;
-  }
-  /* The status bar says the same, and the name needs the room. */
-  .path > .unsaved-hint {
-    display: none;
-  }
-  /* A percentage of this little room would cut the drive letter itself. */
-  .path > .segment.root {
-    max-width: 8em;
-  }
-  div.title span .path {
-    gap: 2px;
-  }
 }
 
 .title-bar .title .filename.isOsx:hover {

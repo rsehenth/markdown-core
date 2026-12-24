@@ -266,7 +266,11 @@
       "resize": "调整目录宽度",
       "title": "目录",
       "expandAll": "全部展开",
-      "collapseAll": "全部折叠"
+      "collapseAll": "全部折叠",
+      "headingTitle": "标题 H{level}",
+      "headingSubtitle": "子标题 H{level}",
+      "insertHeading": "插入标题",
+      "insertHeadingReadOnly": "阅读模式下无法插入标题"
     },
     "icons": {
       "files": "文件",

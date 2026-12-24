@@ -27,6 +27,7 @@ import {
 import { storeToRefs } from 'pinia'
 import type CodeMirror from 'codemirror'
 import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMirror'
+import { headingInsertion } from '@/util/headingInsertion'
 import { detectConfigSyntaxMode, type DocumentKind } from 'common/filesystem/fileFormats'
 import { wordCount as getWordCount } from '@muyajs/core'
 import { adjustCursor, isWindows } from '../../util'
@@ -452,6 +453,18 @@ const flushActiveEditor = (): void => {
   }
 }
 
+const handleInsertHeading = (level: unknown): void => {
+  const cm = editor.value
+  if (!cm || !isSourceActive() || props.readOnly) return
+  const lines = cm.getValue().split('\n')
+  const { line, blank } = headingInsertion(lines, cm.getCursor().line)
+  const marker = '#'.repeat(level as number) + ' '
+  const end = { line, ch: lines[line]!.length }
+  cm.replaceRange(blank ? marker : '\n\n' + marker, blank ? { line, ch: 0 } : end, end)
+  cm.setCursor({ line: blank ? line : line + 2, ch: marker.length })
+  cm.focus()
+}
+
 let headingMarkdown = ''
 let headingLines: number[] = []
 
@@ -543,6 +556,7 @@ onMounted(() => {
   bus.on('image-action', handleImageAction)
   bus.on('scroll-to-header', handleScrollToHeader)
   bus.on('flush-active-editor', flushActiveEditor)
+  bus.on('insert-heading', handleInsertHeading)
 
   // CodeMirror's line tree relies on object identity and must not be proxied by Vue.
   const codeMirrorInstance = markRaw(codeMirror(container, codeMirrorConfig))
@@ -614,6 +628,7 @@ onBeforeUnmount(() => {
   lastSelectionKey = ''
   bus.off('scroll-to-header', handleScrollToHeader)
   bus.off('flush-active-editor', flushActiveEditor)
+  bus.off('insert-heading', handleInsertHeading)
 
   if (editor.value && !isPlainOrConfig()) {
     const { cursor, markdown: newMarkdown } = getMarkdownAndCursor(editor.value)

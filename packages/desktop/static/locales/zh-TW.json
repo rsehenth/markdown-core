@@ -266,7 +266,11 @@
       "resize": "調整目錄寬度",
       "title": "目錄",
       "expandAll": "全部展開",
-      "collapseAll": "全部折疊"
+      "collapseAll": "全部折疊",
+      "headingTitle": "標題 H{level}",
+      "headingSubtitle": "子標題 H{level}",
+      "insertHeading": "插入標題",
+      "insertHeadingReadOnly": "閱讀模式下無法插入標題"
     },
     "icons": {
       "files": "檔案",

@@ -266,7 +266,11 @@
       "resize": "目次の幅を変更",
       "title": "目次",
       "expandAll": "すべて展開",
-      "collapseAll": "すべて折りたたむ"
+      "collapseAll": "すべて折りたたむ",
+      "headingTitle": "見出し H{level}",
+      "headingSubtitle": "小見出し H{level}",
+      "insertHeading": "見出しを挿入",
+      "insertHeadingReadOnly": "閲覧モードでは見出しを挿入できません"
     },
     "icons": {
       "files": "ファイル",

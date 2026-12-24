@@ -266,7 +266,11 @@
       "resize": "Zmień rozmiar spisu treści",
       "title": "Spis treści",
       "expandAll": "Rozwiń wszystko",
-      "collapseAll": "Zwiń wszystko"
+      "collapseAll": "Zwiń wszystko",
+      "headingTitle": "Tytuł H{level}",
+      "headingSubtitle": "Podtytuł H{level}",
+      "insertHeading": "Wstaw nagłówek",
+      "insertHeadingReadOnly": "W trybie czytania nie można wstawiać nagłówków"
     },
     "icons": {
       "files": "Pliki",

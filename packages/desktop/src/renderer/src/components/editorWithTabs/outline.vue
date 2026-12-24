@@ -59,13 +59,18 @@
       @mouseenter="enter"
       @mouseleave="leave"
     >
-      <span
+      <div
         v-if="docked"
-        class="outline-title"
-        :title="t('sideBar.toc.title')"
-      >{{
-        t('sideBar.toc.title')
-      }}</span>
+        class="outline-heading"
+      >
+        <span
+          class="outline-title"
+          :title="t('sideBar.toc.title')"
+        >{{
+          t('sideBar.toc.title')
+        }}</span>
+        <insert-heading />
+      </div>
       <icon-tooltip :content="bulkLabel">
         <span
           v-show="hasHeadings"
@@ -125,6 +130,7 @@ import { useEditorStore } from '@/store/editor'
 import { useLayoutStore } from '@/store/layout'
 import { MIN_EDITOR_WIDTH } from '@/util/editorLayout'
 import Toc from '../sideBar/toc.vue'
+import InsertHeading from '../sideBar/insertHeading.vue'
 import IconTooltip from '@/components/iconTooltip/index.vue'
 import bus from '@/bus'
 
@@ -295,11 +301,17 @@ onBeforeUnmount(() => {
 .outline-toggle svg.points-right {
   transform: rotate(180deg);
 }
-.outline-title {
+.outline-heading {
   position: absolute;
   top: 0;
   left: 48px;
   right: 48px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.outline-title {
+  min-width: 0;
   height: 32px;
   line-height: 32px;
   font-size: 13px;

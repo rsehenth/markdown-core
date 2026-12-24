@@ -255,13 +255,10 @@
           @mousedown.prevent
           @click.stop="toggleFormatPanel"
         >
-          <svg
-            class="tool-icon"
-            viewBox="0 0 24 24"
+          <span
+            class="tool-glyph"
             aria-hidden="true"
-          >
-            <path d="M4 5h16v14H4zM15 5v14" />
-          </svg>
+          >A</span>
         </button>
       </icon-tooltip>
     </template>
@@ -465,6 +462,11 @@ onBeforeUnmount(() => {
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.tool-glyph {
+  font-family: var(--mc-font-ui);
+  font-size: 17px;
+  font-weight: 700;
 }
 .tool-button:hover:not(:disabled) {
   background: var(--editorColor10);

@@ -266,7 +266,11 @@
       "resize": "Breite des Inhaltsverzeichnisses ändern",
       "title": "Inhaltsverzeichnis",
       "expandAll": "Alle ausklappen",
-      "collapseAll": "Alle einklappen"
+      "collapseAll": "Alle einklappen",
+      "headingTitle": "Überschrift H{level}",
+      "headingSubtitle": "Unterüberschrift H{level}",
+      "insertHeading": "Überschrift einfügen",
+      "insertHeadingReadOnly": "Im Lesemodus können keine Überschriften eingefügt werden"
     },
     "icons": {
       "files": "Dateien",

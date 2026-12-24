@@ -266,7 +266,11 @@
       "resize": "Ridimensiona il sommario",
       "title": "Sommario",
       "expandAll": "Espandi tutto",
-      "collapseAll": "Comprimi tutto"
+      "collapseAll": "Comprimi tutto",
+      "headingTitle": "Titolo H{level}",
+      "headingSubtitle": "Sottotitolo H{level}",
+      "insertHeading": "Inserisci titolo",
+      "insertHeadingReadOnly": "Impossibile inserire titoli in modalità Lettura"
     },
     "icons": {
       "files": "File",

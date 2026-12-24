@@ -266,7 +266,11 @@
       "resize": "Cambiar el ancho de la tabla de contenido",
       "title": "Tabla de Contenidos",
       "expandAll": "Expandir todo",
-      "collapseAll": "Contraer todo"
+      "collapseAll": "Contraer todo",
+      "headingTitle": "Título H{level}",
+      "headingSubtitle": "Subtítulo H{level}",
+      "insertHeading": "Insertar título",
+      "insertHeadingReadOnly": "No se pueden insertar títulos en el modo Lectura"
     },
     "icons": {
       "files": "Archivos",

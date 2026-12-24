@@ -266,7 +266,11 @@
       "resize": "Redimensionar índice",
       "title": "Índice",
       "expandAll": "Expandir tudo",
-      "collapseAll": "Recolher tudo"
+      "collapseAll": "Recolher tudo",
+      "headingTitle": "Título H{level}",
+      "headingSubtitle": "Subtítulo H{level}",
+      "insertHeading": "Inserir título",
+      "insertHeadingReadOnly": "Não é possível inserir títulos no modo Leitura"
     },
     "icons": {
       "files": "Arquivos",

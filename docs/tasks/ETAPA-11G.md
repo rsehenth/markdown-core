@@ -98,3 +98,17 @@ The owner authorized the push, tag and draft, and then publication, on December 
 - The 1.1.0 release remains available with its nine attachments.
 
 These checks ran the updater source under Node.js. No published binary was launched, and no update was downloaded by the application or installed. A real upgrade on a disposable profile remains unverified, as do the other limitations recorded above.
+
+## Manual upgrade homologation
+
+The owner upgraded their own installation manually from 1.1.0 to 1.2.0 on December 24, 2026 and homologated the result. They reported that the application had shown no update notice. This homologation covers the manual upgrade, not an upgrade performed by the updater.
+
+## Updater check after publication
+
+Automatic update checks are off by default and were off in the owner's profile, which was only read. A disposable copy of the published 1.1.0 ZIP, with an empty profile, automatic checks on and the NSIS marker added to select the installer package, ran against the public channel:
+
+- About a minute after launch it found 1.2.0 and verified the manifest signature.
+- **No notification appeared.** The result is shown only in Preferences → Updates.
+- After the download button was pressed, the 1.2.0 setup was downloaded and passed size and SHA-256 verification.
+
+The install step was not run: the NSIS installer is per machine and would have replaced the owner's installation. An upgrade installed by the updater therefore remains unverified on a disposable system.

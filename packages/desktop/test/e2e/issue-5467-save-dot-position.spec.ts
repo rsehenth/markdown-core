@@ -11,8 +11,9 @@ import { launchElectron, typeIntoEditor, waitForEditor, waitForMenuReady } from 
 // riding the `direction: rtl` clip box as a trailing neutral, hence rendering
 // leftmost — went along into the isolate and landed right of the filename.
 //
-// The assertions below pin both halves at once: the dot on the left, never
-// clipped by an over-long path, and the segments still in path order.
+// The directories now sit in the path bar below the status bar, so the title
+// holds only the dot and the name. The assertions pin the dot on the left of the
+// name, and the path segments still in path order in the bar.
 
 const FILENAME = 'the-document-name.md'
 const roots: string[] = []
@@ -48,17 +49,15 @@ const boxOf = async(page: Page, selector: string) => {
   return box
 }
 
-test('keeps the unsaved dot left of the title bar path', async() => {
+test('keeps the unsaved dot left of the title bar name', async() => {
   const { app, page } = await openIn(['notes'])
   try {
     await markDirty(page)
 
     const dot = await boxOf(page, '.title-bar .title .save-dot')
     const filename = await boxOf(page, '.title-bar .title .filename')
-    const firstSegment = await boxOf(page, '.title-bar .title bdi > span >> nth=0')
 
     expect(dot.width).toBeGreaterThan(0)
-    expect(dot.x + dot.width).toBeLessThanOrEqual(firstSegment.x)
     expect(dot.x + dot.width).toBeLessThanOrEqual(filename.x)
   } finally {
     await app.close()
@@ -74,8 +73,7 @@ test('keeps the dot visible when a long path is clipped', async() => {
   try {
     await markDirty(page)
 
-    // The breadcrumb clips from the left so the filename stays readable
-    // (GH#339). The dot sits outside that clip box and must survive it.
+    // A deep path no longer competes with the name; the dot must still survive.
     const clip = await boxOf(page, '.title-bar .title > span')
     const dot = await boxOf(page, '.title-bar .title .save-dot')
     const filename = await boxOf(page, '.title-bar .title .filename')
@@ -94,14 +92,13 @@ test('renders numeric path segments in path order (#5317)', async() => {
   const { app, page } = await openIn(['2024', '09', '18'])
   try {
     const order = await page.evaluate(() =>
-      [...document.querySelectorAll('.title-bar .title bdi > span')]
-        .filter((el) => !el.classList.contains('filename') && !el.classList.contains('save-dot'))
+      [...document.querySelectorAll('.path-bar .segment')]
         .map((el) => ({ text: (el.textContent ?? '').trim(), x: el.getBoundingClientRect().left }))
         .sort((a, b) => a.x - b.x)
         .map((s) => s.text)
     )
 
-    expect(order).toEqual(['2024', '09', '18'])
+    expect(order.slice(-3)).toEqual(['2024', '09', '18'])
   } finally {
     await app.close()
   }

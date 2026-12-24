@@ -242,7 +242,7 @@ A hybrid editor for Markdown, technical documents, configuration files and plain
 
 - Qualify editor workflows on Windows using disposable profiles. Check Linux x64 package integrity and contents, with functional evidence carried forward from 1.1.0. Prepare five packages from one reviewed source commit and unsigned Windows and Linux manifests for owner homologation. See the [Stage 11G report](docs/tasks/ETAPA-11G.md).
 - The owner reported manual homologation on December 24, 2026, then signed the Windows and Linux manifests. Both signatures were verified with the approved public key, together with the sizes and digests of the five packages.
-- Published on December 24, 2026 with owner authorization. The 1.0.0 and 1.1.0 updater source finds 1.2.0 through the public channel. Update has not been tested end to end: no published binary downloaded or installed 1.2.0.
+- Published on December 24, 2026 with owner authorization. The 1.0.0 and 1.1.0 updater source finds 1.2.0 through the public channel. The owner homologated a manual upgrade from 1.1.0. A disposable published 1.1.0 copy found, verified and downloaded 1.2.0; installation by the updater was not tested.
 - Open limitations: the Windows executables have no Authenticode signature; Windows 10 and Windows on ARM remain unqualified; Linux 1.2.0 coverage is package integrity and contents, with functional evidence from 1.1.0; macOS remains experimental with production update offers disabled; the reviewed dependency findings are deferred; and the open validation issue below is unresolved.
 
 ### Stage 12 — Official website (planned, after the 1.2.0 release)
@@ -280,3 +280,13 @@ A hybrid editor for Markdown, technical documents, configuration files and plain
 | PT-BR / EN-US                     | English and generic Portuguese (`pt`) exist; no dedicated `pt-BR` locale yet                                 |
 | Offline operation                 | Core editing works offline. Stage 07 requires opt-in for remote images and PlantUML.                         |
 | Windows x64 distribution          | NSIS + zip targets exist; portable data folder convention exists; installer identity must stay fork-specific |
+
+## After 1.2.0 — homologated, not released
+
+The owner homologated the three changes below on December 24, 2026. They are not versioned or published; the version remains 1.2.0.
+
+- The formatting panel button shows a bold "A".
+- A "+" button beside the index title inserts an H1–H6 heading at the cursor, in editing and source code modes.
+- The full file path moved from the title bar to a slim bar below the status bar.
+
+Open limitations: an available update raises no notification (it appears only in Preferences → Updates, and automatic checks are off by default); the index is not rebuilt while typing in source code mode, so a heading inserted there appears after returning to editing mode.

@@ -266,7 +266,11 @@
       "resize": "Breedte van inhoudsopgave aanpassen",
       "title": "Inhoudsopgave",
       "expandAll": "Alles uitklappen",
-      "collapseAll": "Alles inklappen"
+      "collapseAll": "Alles inklappen",
+      "headingTitle": "Titel H{level}",
+      "headingSubtitle": "Ondertitel H{level}",
+      "insertHeading": "Kop invoegen",
+      "insertHeadingReadOnly": "In de leesmodus kunnen geen koppen worden ingevoegd"
     },
     "icons": {
       "files": "Bestanden",

@@ -1494,6 +1494,20 @@ const handleParagraph = (type: unknown) => {
   }
 }
 
+// Headings are blocks: an empty paragraph at the caret becomes the heading,
+// anything else keeps its content and gets the heading below.
+const handleInsertHeading = (level: unknown) => {
+  const muya = editor.value
+  if (sourceCode.value || !muya) return
+  focusEditor()
+  const content = muya.editor.activeContentBlock ?? muya.editor.selection.anchorBlock
+  const inPlace = content?.outMostBlock?.blockName === 'paragraph' && !content.text
+  muya.transact(() => {
+    if (!inPlace) muya.insertParagraph('after', '', true)
+    muya.updateParagraph(`heading ${level}`)
+  })
+}
+
 const handleInlineFormat = (type: unknown) => {
   if (sourceCode.value) {
     return
@@ -1953,6 +1967,7 @@ onMounted(() => {
   bus.on('export', handleExport)
   bus.on('print-service-clearup', handlePrintServiceClearup)
   bus.on('paragraph', handleEditParagraph)
+  bus.on('insert-heading', handleInsertHeading)
   bus.on('format', handleInlineFormat)
   bus.on('searchValue', handleSearch)
   bus.on('search-visibility', handleSearchVisibility)
@@ -2126,6 +2141,7 @@ onBeforeUnmount(() => {
   bus.off('export', handleExport)
   bus.off('print-service-clearup', handlePrintServiceClearup)
   bus.off('paragraph', handleEditParagraph)
+  bus.off('insert-heading', handleInsertHeading)
   bus.off('format', handleInlineFormat)
   bus.off('searchValue', handleSearch)
   bus.off('search-visibility', handleSearchVisibility)

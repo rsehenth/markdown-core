@@ -31,6 +31,7 @@
       />
       <!-- Unmounted, not hidden: its popovers would outlive a hidden trigger. -->
       <status-bar v-if="hasCurrentFile && init && !immersive" />
+      <path-bar v-if="hasCurrentFile && init && !immersive" />
       <focus-bar v-if="immersive && hasCurrentFile && init" />
       <command-palette />
       <about-dialog />
@@ -63,6 +64,7 @@ import Recent from '@/components/recent/index.vue'
 import EditorWithTabs from '@/components/editorWithTabs/index.vue'
 import TitleBar from '@/components/titleBar/index.vue'
 import StatusBar from '@/components/statusBar/index.vue'
+import PathBar from '@/components/pathBar/index.vue'
 import FocusBar from '@/components/focusBar/index.vue'
 import SideBar from '@/components/sideBar/index.vue'
 import AboutDialog from '@/components/about/index.vue'

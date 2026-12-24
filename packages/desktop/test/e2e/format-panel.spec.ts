@@ -384,7 +384,16 @@ test('Stage 11C: formatting side panel', async() => {
   await expect(restored.page.locator('#format-panel')).toContainText('Aparência')
   await restored.page.waitForTimeout(800)
   await shot(restored.page, '14-panel-pt-br')
-  await restored.page.locator('[data-action="format-panel"]').click()
+  const formatToggle = restored.page.locator('[data-action="format-panel"]')
+  await expect(formatToggle).toHaveText('A')
+  for (const theme of ['light', 'dark']) {
+    await setPreference(restored.page, { theme })
+    await restored.page.mouse.move(0, 400)
+    await formatToggle.hover()
+    await expect(restored.page.locator('.mt-icon-tooltip').filter({ hasText: 'Painel de formatação' })).toBeVisible()
+    await shot(restored.page, `16-format-button-${theme}`)
+  }
+  await formatToggle.click()
   await expect(restored.page.locator('#format-panel')).toHaveCount(0)
   await expectClipboardUntouched(restored.app, restored.page)
   await restored.page.waitForTimeout(1500)

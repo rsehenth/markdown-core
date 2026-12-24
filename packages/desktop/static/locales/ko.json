@@ -266,7 +266,11 @@
       "resize": "목차 너비 조절",
       "title": "목차",
       "expandAll": "모두 펼치기",
-      "collapseAll": "모두 접기"
+      "collapseAll": "모두 접기",
+      "headingTitle": "제목 H{level}",
+      "headingSubtitle": "부제목 H{level}",
+      "insertHeading": "제목 삽입",
+      "insertHeadingReadOnly": "읽기 모드에서는 제목을 삽입할 수 없습니다"
     },
     "icons": {
       "files": "파일",

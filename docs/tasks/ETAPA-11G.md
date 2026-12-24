@@ -64,4 +64,26 @@ The Windows manifest uses schema 1 for three x64 distributions. The Linux manife
 
 ## Owner homologation
 
-The local handoff under `dist/stage-11g/release/` contains the five packages, two unsigned manifests, release notes, source revision and a SHA-256 inventory. Native Windows installer, reinstall and upgrade operations remain for owner homologation on disposable profiles. Production signature verification and live update delivery require the later signing and publication approvals. See the [release manual](../RELEASE-MANUAL.html).
+The local handoff under `dist/stage-11g/release/` contains the five packages, two unsigned manifests, release notes, source revision and a SHA-256 inventory. Native Windows installer, reinstall and upgrade operations remain for owner homologation on disposable profiles. Signing is recorded below. Live update delivery requires publication approval. See the [release manual](../RELEASE-MANUAL.html).
+
+### Approval and signing preparation
+
+On December 24, 2026 the owner reported that the 1.2.0 candidate passed manual homologation and authorized preparation and validation of the production manifest signatures. Push, changes to the public `main`, tagging and publication remain unauthorized.
+
+Before signing, the five packages and two unsigned manifests matched the SHA-256 values in the table above. The signer approved for 1.1.0 matched its recorded component digests. With a dummy custody file and a disposable copy of the handoff, it accepted both 1.2.0 manifests and reached the passphrase prompt, where it was stopped. No signature was produced by that check.
+
+### Production signing and verification
+
+The owner ran the signing script locally on December 24, 2026 and entered the passphrase once for each manifest. The private key stayed in the owner's custody and was not read by the agent. The release CLI verified both detached signatures with the approved public key, DER SPKI SHA-256 `e87b5a31359e7ff11950aa95f4a962cfda44250a47ec1386815606e10ea73059`, and checked all five package sizes and digests. A second `verify` run for each platform passed. The five packages and two manifests are byte for byte unchanged.
+
+| Signature | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `markdown-core-update.json.sig` | 64 | `b333b2e2f3605e76e62e252b53016d56eeafeac49acd106512fd5711e132906e` |
+| `markdown-core-update-linux.json.sig` | 64 | `43d5046d02f2c776e730072074cc54b6db667da7d055c44729c9163bb02a53e2` |
+
+The updater source from the public `v1.0.0` and `v1.1.0` tags ran under Node.js 24.24.0 against a simulated release list serving the local signed files, with no network access:
+
+- Windows 1.0.0 and 1.1.0 each offered the 1.2.0 NSIS, portable and ZIP packages, verified the three sizes and digests, and rejected an altered manifest.
+- The 1.1.0 updater, given Linux x64 AppImage and DEB targets on Windows, offered the matching 1.2.0 package and verified its digest.
+
+These checks cover offer discovery, signature and digest verification. The published binaries were not launched, and no update was downloaded, installed or delivered through the public channel. After signing, `SHA256SUMS.txt` in the handoff was extended from the five packages to also list the two manifests and the two signatures.

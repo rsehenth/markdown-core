@@ -11,6 +11,7 @@ import type { IBulletListState, IOrderListState, ITableState, ITaskListState, TS
 import type { IMuyaOptions, Nullable } from './types';
 import Format from './block/base/format';
 import { canTurnInto, insertBlockBelowByLabel, insertFrontMatterAtStart, replaceBlockByLabel } from './block/blockTransforms';
+import { isFoldableHeading } from './block/commonMark/atxHeading/foldSection';
 import { getHeadingFoldState, revealBlock, setHeadingFoldState } from './block/folding';
 import { canConvertGithubAlert, convertGithubAlert } from './block/githubAlerts';
 import { ScrollPage } from './block/scrollPage';
@@ -336,6 +337,36 @@ export class Muya {
     setHeadingFoldState(state: IHeadingFoldState[]): void {
         if (this.editor.scrollPage)
             setHeadingFoldState(this.editor.scrollPage, state);
+    }
+
+    private _headingAt(index: number) {
+        const root = this.editor.scrollPage;
+        if (!root || index < 0)
+            return null;
+        let current = -1;
+        for (const node of root.children.iterator()) {
+            if (node.blockName !== 'atx-heading' && node.blockName !== 'setext-heading')
+                continue;
+            current++;
+            if (current === index)
+                return node;
+        }
+        return null;
+    }
+
+    /** Fold or expand the section heading at a table-of-contents index; Setext stays unfolded. */
+    setHeadingFold(index: number, folded: boolean): boolean {
+        const candidate = this._headingAt(index);
+        if (!isFoldableHeading(candidate))
+            return false;
+        candidate.toggleFold(folded);
+        return true;
+    }
+
+    /** Fold state of a heading index, or null when that heading cannot be folded. */
+    getHeadingFold(index: number): boolean | null {
+        const candidate = this._headingAt(index);
+        return isFoldableHeading(candidate) ? candidate.folded : null;
     }
 
     undo() {

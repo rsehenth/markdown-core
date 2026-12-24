@@ -193,10 +193,72 @@ Windows x64 and Linux x64 are the stable distribution targets. Windows qualifica
 - Both production signatures were verified. The original Windows 1.0.0 updater accepted the signed 1.1.0 offers for all three Windows distributions in a controlled test.
 - The four ad-hoc signed macOS packages stay separate, with the production updater disabled. Publication of the stable release requires final owner approval. See the [Stage 10D report](docs/tasks/ETAPA-10D.md).
 
+## Markdown Core 1.2.0 — Editor Experience Edition
+
+A hybrid editor for Markdown, technical documents, configuration files and plain text, built on the existing Electron, Vue, Muya, PrismJS and CodeMirror architecture. Windows and Linux are supported; macOS stays experimental. Each stage needs the owner's homologation and authorization before the next one starts. Split View is backlog only and is not part of 1.2.0.
+
+### Stage 11A — Workspace, tabs and reading layouts (homologated)
+
+- Tab bar visible by default with file-type icons, same-name disambiguation and keyboard navigation; full document path above it.
+- Document, Wide, Technical Editor and Focus layouts, independent of Reading, Editing and Source modes and of themes. See the [Stage 11A report](docs/tasks/ETAPA-11A.md).
+
+### Stage 11B — Technical reading and line guides (homologated)
+
+- Optional, independent line numbers, line guides, active-line highlight and word wrap, with monospaced font and line spacing, in Preferences and in a View menu in the status bar. Presentation only.
+- Numbers follow logical lines in text files and Source mode. Rendered Markdown gets guides but no document line numbers, because the engine keeps no source positions. See the [Stage 11B report](docs/tasks/ETAPA-11B.md).
+
+### Stage 11C — Collapsible formatting panel (homologated)
+
+- A panel on the right of the document area, collapsed by default, with text, paragraph and insert buttons that run the existing editor commands and show the formatting at the cursor, and appearance controls over the existing preferences. See [Stage 11C report](docs/tasks/ETAPA-11C.md).
+- Markdown has no paragraph alignment, text color or per-text fonts, so none of them writes to the file: alignment is shown disabled with an explanation, and table columns keep their alignment in the table toolbar. Underline is stored as `<u>`, which the engine already edits.
+- Editing buttons are disabled in Reading mode, in Source mode and for plain-text and configuration files.
+
+### Stage 11D — Reading presets and advanced focus (homologated)
+
+- Comfortable, Compact, Extended reading, Technical and Custom presets over the existing typography preferences, independent of themes and layouts.
+- A temporary focus reading view with progress, quick text size and preset, optional paragraph highlight and Escape to restore the interface.
+- Last reading position per document, kept locally, limited and optional. See the [Stage 11D report](docs/tasks/ETAPA-11D.md).
+
+### Stage 11E — Smart navigation (homologated)
+
+- Anchored reading positions: Markdown blocks and headings, logical lines in text and configuration files, relative offsets inside the anchor and a pixel fallback. Restores survive preset, font, width and external content changes, and session checkpoints keep the anchors; no document text is stored.
+- Local per-document bookmarks in a compact Navigation popover in the status bar: add, jump, rename, remove, bounded storage and relocation after rename or Save As. Nothing is written to documents or configuration files.
+- Bounded per-window back/forward navigation history for heading jumps, search results, bookmarks, Go to Line and find steps, with `Alt+Left`/`Alt+Right` on Windows and Linux and `Command+[`/`Command+]` on macOS.
+- Go to Line for Source mode and plain-text/configuration files, with the real logical line numbers, from the status bar line count, the Edit menu and the command palette. `Ctrl+G` remains order-list on Windows and Linux and Find Next on macOS, so it was not reassigned; the command stays available for user binding.
+- Find in Open Documents reuses the existing sidebar search panel with a Folders/Open Documents scope switch, groups matches per open document with counts, includes unsaved changes, and supports cancellation and bounded results without scanning the disk.
+- Copy Section as Markdown and Collapse/Expand Section from the outline context menu. Section boundaries follow heading hierarchy, skip front matter and code fences, preserve Markdown structure and hidden content, and do not add UI artifacts to the copied text.
+- Section folding reuses the engine's existing heading fold state, with two thin public wrappers in Muya; Setext headings remain unfolded. Search results reveal folded sections, and folding keeps the reading place where possible.
+- The outline highlights the current heading during document scroll and stops auto-scrolling while the user browses the outline, resuming on document navigation.
+- See the [Stage 11E report](docs/tasks/ETAPA-11E.md).
+
+### Stage 11F — Technical log analysis (closed with Stage 11G authorization)
+
+- Optional per-tab Log Analysis view for text documents, never enabled automatically, for FATAL, CRITICAL, ERROR, FAIL, WARN, SUCCESS, PASS, INFO, DEBUG and TRACE, in line-start, `| LEVEL |`, `level=`/`severity=` and JSON-line layouts.
+- Whole-document counters, combinable level filters and text search, occurrence navigation, real line numbers, stack traces kept with their record, and copy or export of the filtered lines, clearly separate from copying the whole document.
+- A read-only, virtualized view over the unchanged editor; documents are never modified. See the [Stage 11F report](docs/tasks/ETAPA-11F.md).
+- Not covered: syslog and logcat levels and numeric JSON levels.
+
+### Stage 11G — Final qualification and release 1.2.0
+
+- Qualify editor workflows on Windows using disposable profiles. Check Linux x64 package integrity and contents, with functional evidence carried forward from 1.1.0. Prepare five packages from one reviewed source commit and unsigned Windows and Linux manifests for owner homologation. See the [Stage 11G report](docs/tasks/ETAPA-11G.md).
+- Production signing and publication require separate owner authorization. macOS remains experimental with production update offers disabled.
+
+### Stage 12 — Official website (planned, after the 1.2.0 release)
+
+### Backlog
+
+- Split View.
+- Separate default document layouts for Markdown and plain-text files. Stage 11A keeps one global layout.
+- Render only the visible lines in the source editor. It renders the whole document today, so switching line numbers or wrapping lays out every line again, and with wrapping off the horizontal scrollbar sits at the end of the document.
+- Source line numbers in rendered Markdown, if the engine ever records source positions.
+
 ## Open validation issue
 
 <a id="required-before-the-first-stable-release"></a>
 
+- On the Windows development machine, two `issue-5685-opened-files-resize`, four `sidebar-auto-reveal-528` and two `sidebar-drag-move` cases fail identically on the untouched 1.1.0 commit (`9b155507`). Not yet investigated.
+- On the same machine, one `find-replace` (Escape on code fence metadata), one `find-session-5960` (close button), five `host-keybindings` and all fourteen `i18n-shell` reading-mode cases fail on the Stage 11A bundle too (found during Stage 11B). Not yet investigated.
+- On the same machine, `search-prefill-from-selection` selects `fox ` with the trailing space under Electron 45 / Chromium 156. The same result occurs on the older 1.1.0 build `dec102af`, so it is not caused by Stage 11E. Not yet investigated.
 - Investigate the pre-existing failure of the `multi-folder-sidebar` E2E spec: it times out waiting for the application to close after `SIGKILL`, identically on `cd8e7e6b` (before Stage 01), so the restore-after-restart assertions never run on Windows.
 
 ## Feature reuse from MarkText v0.24.0

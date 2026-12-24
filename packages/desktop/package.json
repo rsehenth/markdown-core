@@ -2,7 +2,7 @@
   "name": "markdown-core",
   "productName": "Markdown Core",
   "desktopName": "markdown-core.desktop",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Markdown Core — Markdown editor and viewer derived from MarkText",
   "license": "MIT",
   "main": "./out/main/index.js",

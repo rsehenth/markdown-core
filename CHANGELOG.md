@@ -3,6 +3,39 @@
 Markdown Core is derived from MarkText v0.24.0. Prior releases are documented in the
 [historical MarkText changelog](packages/website/content/docs/CHANGELOG.md).
 
+## 1.2.0 — Editor Experience Edition
+
+- The Welcome Board introduces the 1.2.0 workspace, reading, navigation and log analysis tools in all 14 interface languages. The English demonstration document includes exercises for the new tools.
+
+- New optional Log Analysis view (View menu, status bar or command palette) for logs, text files and technical reports, including pipe-delimited, `level=`/`severity=` and JSON-line logs: level counters and filters, search, occurrence navigation, real line numbers, stack traces kept with their message, and copy or export of the filtered lines. It only changes what is shown.
+- Reading positions are now anchored to headings, blocks and logical lines, so preset, font, width and external content changes keep the same place; a safe pixel fallback remains. Session checkpoints store the anchors too, and no document text is kept.
+- Bookmarks per document, available from a compact Navigation menu in the status bar: add at the current position, list, jump, rename and remove. They live only in the local profile, have bounded storage and follow the document across rename and Save As.
+- Back and Forward navigation between headings, search results, bookmarks, Go to Line and find steps, recorded per window with bounded history (`Alt+Left`/`Alt+Right`, or `Command+[`/`Command+]` on macOS).
+- Go to Line for Source mode and text/configuration files, using real logical line numbers from the status bar line count, Edit menu and command palette.
+- Find in Open Documents reuses the sidebar search panel with a scope switch: results are grouped by open document with occurrence counts, include unsaved changes, can be cancelled and never scan the disk.
+- Copy Section as Markdown and Collapse/Expand Section from the outline context menu. Copied sections follow heading hierarchy, preserve Markdown and include hidden content without UI artifacts.
+- Section folding reuses the existing heading fold state, keeps the reading place on outline toggles, reveals folded content for search results, and leaves Setext headings unfolded.
+- The outline tracks the current heading while scrolling without moving the list while the user browses it.
+- New formatting panel, opened from a button at the top right of the title bar and hidden from its own header. It groups text, paragraph and insert buttons with the appearance and reading settings, stays as you left it, and lies over the document in narrow windows.
+- The formatting panel highlights the formatting at the cursor and disables commands that do not apply there.
+- Reading presets: Comfortable, Compact, Extended reading and Technical, in the formatting panel, View menu and Preferences > Appearance. Custom returns to your own settings. Paragraph spacing and side margin are now adjustable, and lists stay together when the spacing grows.
+- Focus reading: hides tabs, panels and the status bar, shows reading progress, and leaves with Escape.
+- Documents reopen where you stopped reading. This can be turned off in Preferences > General.
+- Fixed: choosing a code font in the View menu left the font list open.
+
+- The tab bar is visible by default, including with a single document. Hiding it is now one setting for every window, kept when the app starts again or opens a file from the system.
+- Tabs show file-type icons, tell same-named files apart by folder and support keyboard navigation (arrows, Home, End, Enter, Space, Delete).
+- The title bar shows the full document path, also with the native title bar, and labels documents that were never saved.
+- New document layouts: Document, Wide, Technical Editor and Focus, in the status bar and in Preferences. They change presentation only.
+- New optional line guides: faint rules under text in rendered Markdown, Source mode and text files.
+- Word wrap and the active-line highlight can now be turned off in Source mode and text files.
+- A View menu in the status bar groups line guides, line spacing, code font, line numbers, word wrap and active-line highlight.
+- Line spacing now also applies to Source mode and text files. The default looks as before.
+- Below 760 px wide, the title bar folds middle folders and groups New, Open, Save and Print in one "File actions" button.
+- The status bar reads "Not saved to disk", not "Saved", for a document that has no file yet.
+- The status bar adapts to narrow windows instead of being cut off; format and line count move into the statistics popover, which also opens with the keyboard.
+- Fixed: quick clicks on different side bar files could open an earlier one instead of the last.
+
 ## 1.1.0
 
 - The stable Windows x64 and Linux x64 packages share one reviewed build snapshot. Both platform manifests carry verified production signatures. See the [qualification report](docs/tasks/ETAPA-10D.md).

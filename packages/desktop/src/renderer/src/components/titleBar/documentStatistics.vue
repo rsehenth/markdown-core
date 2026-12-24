@@ -1,7 +1,7 @@
 <template>
   <el-popover
     v-model:visible="visible"
-    trigger="hover"
+    :trigger="['hover', 'focus']"
     placement="top-end"
     :width="280"
     :show-arrow="false"
@@ -58,6 +58,13 @@
           {{ t('titleBar.documentStatistics.fileInformation') }}
         </el-text>
         <div class="document-statistics__file-info">
+          <div
+            v-for="detail of details"
+            :key="detail"
+            class="document-statistics__file-row"
+          >
+            <span class="document-statistics__file-label">{{ detail }}</span>
+          </div>
           <div class="document-statistics__file-row">
             <span class="document-statistics__file-label">
               <el-icon class="document-statistics__icon"><Calendar /></el-icon>
@@ -91,6 +98,8 @@ const props = defineProps<{
   wordCount?: FileWordCount | null
   selectionWordCount?: FileWordCount | null
   isSaved?: boolean
+  /** Ready-made lines about the file that a narrow status bar cannot show. */
+  details?: string[]
 }>()
 
 const { t, locale } = useI18n()

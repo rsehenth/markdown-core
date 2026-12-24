@@ -146,6 +146,7 @@ import {
 } from '@/util/tocNavigation'
 import { findActiveHeadingSlug, type HeadingPosition } from '@/util/findActiveHeading'
 import { addCommonStyle, setEditorWidth } from '@/util/theme'
+import { keepReadingPlace } from '@/util/keepReadingPlace'
 import { isDarkThemeId, resolveDocumentTheme, resolveMermaidTheme } from 'common/theme'
 import { usePreferencesStore } from '@/store/preferences'
 import {
@@ -154,6 +155,8 @@ import {
 } from '../../services/documentMode'
 import { popupContextMenu } from '../../contextMenu/popupMenu'
 import { useEditorStore } from '@/store/editor'
+import { useLayoutStore } from '@/store/layout'
+import { useNavigationStore } from '@/store/navigation'
 import { useProjectStore } from '@/store/project'
 import { isPlainTextOrConfigDocument } from 'common/filesystem/fileFormats'
 import { storeToRefs } from 'pinia'
@@ -177,6 +180,7 @@ const props = defineProps<{
 
 const preferencesStore = usePreferencesStore()
 const editorStore = useEditorStore()
+const { immersive, immersiveHighlight } = storeToRefs(useLayoutStore())
 const commandCenterStore = useCommandCenterStore()
 const projectStore = useProjectStore()
 
@@ -428,7 +432,11 @@ watch(typewriter, (value) => {
   }
 })
 
-watch(focus, (value) => {
+// Advanced focus borrows the engine's focus mode without changing the window's own setting.
+const paragraphFocus = computed(
+  () => focus.value || (immersive.value && immersiveHighlight.value)
+)
+watch(paragraphFocus, (value) => {
   if (editor.value) {
     editor.value.setFocusMode(value)
   }
@@ -1127,9 +1135,22 @@ const handReplace = (payload: unknown) => {
 
 const handleFindAction = (action: unknown) => {
   if (!editor.value) return
+  useNavigationStore().recordCurrent('search')
   const muya = editor.value
   updateSearchSelection(() => muya.find(action as 'previous' | 'next'))
   if (muya.editor.searchModule.matches.length) nextTick(scrollToSearchResult)
+}
+
+const handleHeadingFold = (payload: unknown) => {
+  if (sourceCode.value || !editor.value) return
+  const { index, folded } = (payload ?? {}) as { index?: unknown; folded?: unknown }
+  if (typeof index !== 'number' || typeof folded !== 'boolean') return
+  keepReadingPlace(() => editor.value?.setHeadingFold(index, folded))
+  void nextTick().then(() =>
+    requestAnimationFrame(() => {
+      if (editor.value) updateActiveHeading(editor.value.domNode.getBoundingClientRect().top + 80)
+    })
+  )
 }
 
 const handleUploadedImage = (url: unknown, deletionUrl?: unknown) => {
@@ -1775,7 +1796,7 @@ onMounted(() => {
   Muya.use(TableRowColumMenu)
 
   const options: Partial<IMuyaOptions> = {
-    focusMode: focus.value,
+    focusMode: paragraphFocus.value,
     markdown: props.markdown,
     readOnly: !!currentFile.value?.readOnly,
     locale: getMuyaLocale(language.value),
@@ -1953,6 +1974,7 @@ onMounted(() => {
   bus.on('insertParagraph', handleInsertParagraph)
   bus.on('scroll-to-header', scrollToHeader)
   bus.on('scroll-to-anchor-element', scrollToAnchorElement)
+  bus.on('heading-fold', handleHeadingFold)
   bus.on('screenshot-captured', handleScreenShot)
   bus.on('show-command-palette', handleModalOpening)
   bus.on('switch-spellchecker-language', switchSpellcheckLanguage)
@@ -2125,6 +2147,7 @@ onBeforeUnmount(() => {
   bus.off('insertParagraph', handleInsertParagraph)
   bus.off('scroll-to-header', scrollToHeader)
   bus.off('scroll-to-anchor-element', scrollToAnchorElement)
+  bus.off('heading-fold', handleHeadingFold)
   bus.off('screenshot-captured', handleScreenShot)
   bus.off('show-command-palette', handleModalOpening)
   bus.off('switch-spellchecker-language', switchSpellcheckLanguage)

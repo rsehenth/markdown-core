@@ -81,6 +81,45 @@
           </svg>
         </button>
       </icon-tooltip>
+      <!-- The four file actions fold into one button when the window is narrow. -->
+      <el-dropdown
+        class="file-overflow"
+        trigger="click"
+        popper-class="toolbar-theme-menu"
+        @command="runFileAction"
+      >
+        <button
+          type="button"
+          class="plain-button tool-button"
+          data-action="file-menu"
+          :title="t('toolbar.fileActions')"
+          :aria-label="t('toolbar.fileActions')"
+        >
+          <el-icon><MoreFilled /></el-icon>
+        </button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="new">
+              {{ t('toolbar.newDocument') }}
+            </el-dropdown-item>
+            <el-dropdown-item command="open">
+              {{ t('toolbar.openFile') }}
+            </el-dropdown-item>
+            <el-dropdown-item
+              command="save"
+              :disabled="!currentFile || currentFile.readOnly"
+            >
+              {{ t('toolbar.save') }}
+            </el-dropdown-item>
+            <el-dropdown-item
+              command="print"
+              :disabled="!currentFile"
+            >
+              {{ t('toolbar.print') }}
+            </el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
     </template>
 
     <template v-else>
@@ -201,12 +240,44 @@
           <el-icon><Setting /></el-icon>
         </button>
       </icon-tooltip>
+
+      <icon-tooltip
+        v-if="currentFile"
+        :content="t('formatPanel.title')"
+        placement="bottom-end"
+      >
+        <button
+          type="button"
+          class="plain-button tool-button"
+          data-action="format-panel"
+          :aria-label="t('formatPanel.title')"
+          :aria-pressed="formatPanelShown"
+          @mousedown.prevent
+          @click.stop="toggleFormatPanel"
+        >
+          <svg
+            class="tool-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M4 5h16v14H4zM15 5v14" />
+          </svg>
+        </button>
+      </icon-tooltip>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, markRaw, onBeforeUnmount, onMounted, ref, type Component } from 'vue'
+import {
+  computed,
+  markRaw,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  type Component
+} from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import {
@@ -216,6 +287,7 @@ import {
   DocumentAdd,
   EditPen,
   FolderOpened,
+  MoreFilled,
   Reading,
   Setting
 } from '@element-plus/icons-vue'
@@ -236,6 +308,7 @@ import {
   switchDocumentMode,
   type DocumentMode
 } from './documentActions'
+import { useLogAnalysisStore } from '@/store/logAnalysis'
 
 const props = defineProps<{ group: 'start' | 'end' }>()
 
@@ -246,7 +319,8 @@ const preferencesStore = usePreferencesStore()
 const { currentFile } = storeToRefs(editorStore)
 const { sourceCode, theme, documentTheme, codeTheme, followSystemTheme } =
   storeToRefs(preferencesStore)
-const { showSideBar } = storeToRefs(useLayoutStore())
+const layoutStore = useLayoutStore()
+const { sideBarShown: showSideBar, formatPanelShown } = storeToRefs(layoutStore)
 
 const commandCenter = useCommandCenterStore()
 // The user may rebind the shortcut, so the hint reads the active binding.
@@ -281,12 +355,31 @@ const themeSections = [
 ]
 
 const toggleSideBar = (): void => bus.emit('view:toggle-layout-entry', 'showSideBar')
+// `detail` is 0 for a keyboard activation: Tab cannot leave the editor, so move there.
+const toggleFormatPanel = async (event: MouseEvent): Promise<void> => {
+  // Formatting means editing, so leave the read-only analysis view first.
+  useLogAnalysisStore().close()
+  layoutStore.TOGGLE_FORMAT_PANEL()
+  if (event.detail !== 0 || !formatPanelShown.value) return
+  await nextTick()
+  document
+    .querySelector<HTMLElement>('#format-panel section :is(button, input):not(:disabled)')
+    ?.focus()
+}
 const newDocument = (): void => editorStore.NEW_UNTITLED_TAB({})
 const openFile = (): void => window.electron.ipcRenderer.send('mt::cmd-open-file')
+const runFileAction = (action: 'new' | 'open' | 'save' | 'print'): void => {
+  if (action === 'new') newDocument()
+  else if (action === 'open') openFile()
+  else if (action === 'save') editorStore.FILE_SAVE()
+  else bus.emit('showExportDialog', 'print')
+}
 
 const setMode = (target: DocumentMode): void => {
   const tabId = currentFile.value?.id
   if (!tabId) return
+  // Choosing a mode leaves Log Analysis and shows that mode.
+  useLogAnalysisStore().close()
   void switchDocumentMode(target, {
     setReadOnly: (value) => editorStore.SET_READ_ONLY(tabId, value),
     sourceCode: () => sourceCode.value,
@@ -403,6 +496,18 @@ onBeforeUnmount(() => {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+.file-overflow {
+  display: none;
+}
+/* Below this the two groups leave the document path no room. */
+@media (max-width: 760px) {
+  .tool-button:is([data-action='new'], [data-action='open'], [data-action='save'], [data-action='print']) {
+    display: none;
+  }
+  .file-overflow {
+    display: inline-flex;
+  }
 }
 @media (max-width: 1180px) {
   .tool-label {

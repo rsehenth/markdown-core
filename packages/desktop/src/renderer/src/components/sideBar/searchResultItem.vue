@@ -22,8 +22,11 @@
           </span>
           <span class="match-count">{{ matchCount }}</span>
         </div>
-        <div class="source-path">
-          {{ projectStore.FILE_LABEL(searchResult.filePath) }}
+        <div
+          v-if="subtitle"
+          class="source-path"
+        >
+          {{ subtitle }}
         </div>
       </div>
     </div>
@@ -64,6 +67,7 @@
 import { ref, computed } from 'vue'
 import { useProjectStore } from '@/store/project'
 import { useEditorStore } from '@/store/editor'
+import { useNavigationStore } from '@/store/navigation'
 import { storeToRefs } from 'pinia'
 import bus from '../../bus'
 import { useI18n } from 'vue-i18n'
@@ -93,10 +97,17 @@ const getMatches = computed<SearchMatch[]>(() => {
 })
 
 const filename = computed<string>(() => {
+  if (props.searchResult.displayName) return props.searchResult.displayName
   return window.path.basename(
     props.searchResult.filePath,
     window.path.extname(props.searchResult.filePath)
   )
+})
+
+const subtitle = computed<string>(() => {
+  if (props.searchResult.subtitle) return props.searchResult.subtitle
+  if (!props.searchResult.filePath) return t('navigation.untitled')
+  return projectStore.FILE_LABEL(props.searchResult.filePath)
 })
 
 const matchCount = computed<number>(() => {
@@ -104,7 +115,8 @@ const matchCount = computed<number>(() => {
 })
 
 const extension = computed<string>(() => {
-  return window.path.extname(props.searchResult.filePath)
+  if (props.searchResult.displayName) return ''
+  return props.searchResult.filePath ? window.path.extname(props.searchResult.filePath) : ''
 })
 
 const toggleSearchMatches = (): void => {
@@ -127,6 +139,14 @@ const ellipsisText = (text: string): string => {
 const handleSearchResultClick = (searchMatch: SearchMatch): void => {
   const { range } = searchMatch
   const { filePath } = props.searchResult
+
+  if (props.searchResult.documentId) {
+    useNavigationStore().navigateToSearchResult(props.searchResult.documentId, {
+      anchor: { line: range[0][0], ch: range[0][1] },
+      focus: { line: range[1][0], ch: range[1][1] }
+    })
+    return
+  }
 
   const openedTab = tabs.value.find((file) =>
     window.fileUtils.isSamePathSync(file.pathname, filePath)

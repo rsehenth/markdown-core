@@ -37,6 +37,12 @@
           ]"
           :on-change="(value) => onSelectChange('defaultOpenMode', value)"
         />
+        <bool
+          id="setting-restoreReadingPosition"
+          :description="preferenceLabel('restoreReadingPosition')"
+          :bool="restoreReadingPosition"
+          :on-change="(value) => onSelectChange('restoreReadingPosition', value)"
+        />
       </template>
     </compound>
     <compound v-if="show('save')">
@@ -289,7 +295,8 @@ const {
   openedFilesInSidebar,
   autoRevealInSidebar,
   openFilesInPreviewMode,
-  showPandocConvert
+  showPandocConvert,
+  restoreReadingPosition
 } = storeToRefs(preferenceStore)
 
 const pandocProbe = ref<PandocCommandInfo | null>(null)

@@ -12,6 +12,7 @@ import type {
   WorkspaceRecentState
 } from '@shared/types/applicationState'
 import type { DiskBaseline, SourceSelection, SaveFormatState } from '@shared/types/files'
+import { normalizeRenderedAnchor, normalizeSourceAnchor } from '@shared/readingAnchor'
 import { contentSha256 } from 'common/filesystem'
 
 type ObjectValue = Record<string, unknown>
@@ -194,7 +195,9 @@ const view = (value: unknown): DocumentSnapshot['view'] => {
     muyaSelection: muya as NonNullable<DocumentSnapshot['view']>['muyaSelection'],
     sourceScrollTopPx: value.sourceScrollTopPx,
     renderedScrollTopPx: value.renderedScrollTopPx,
-    collapsedOutlineKeys: strings(value.collapsedOutlineKeys)
+    collapsedOutlineKeys: strings(value.collapsedOutlineKeys),
+    renderedAnchor: normalizeRenderedAnchor(value.renderedAnchor),
+    sourceAnchor: normalizeSourceAnchor(value.sourceAnchor)
   }
 }
 

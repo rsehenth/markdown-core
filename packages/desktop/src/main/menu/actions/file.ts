@@ -30,6 +30,7 @@ import { EXTENSION_HASN, PANDOC_EXTENSIONS } from '../../config'
 import { normalizeAndResolvePath, resolveLocalLinkTarget, writeFile } from '../../filesystem'
 
 import { documentWrites } from '../../filesystem/documentWrites'
+import { writeMarkdownFile } from '../../filesystem/markdown'
 import { getPath } from '../../utils'
 import pandoc, {
   PANDOC_EXPORT_FORMATS,
@@ -42,6 +43,7 @@ import pandoc, {
 } from '../../utils/pandoc'
 import { t, getCurrentLanguage } from '../../i18n'
 import type { PandocExportPayload, TabOptions } from '@shared/types/files'
+import type { LogExportRequest } from '@shared/types/ipc'
 
 export interface ManagedFileActions {
   rename(id: string, pathname: string): Promise<void>
@@ -675,6 +677,36 @@ async function assertExportDestination(
     throw new Error(t('readingMode.exportSource'))
   }
 }
+
+// Writes filtered log lines to a file the user picks, never over the source.
+handleRendererMessage('mt::log-analysis::export', async(event, request: LogExportRequest) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  const { content, sourcePathname, filename, encoding, lineEnding, adjustLineEndingOnSave } =
+    request ?? {}
+  if (
+    !win ||
+    typeof content !== 'string' ||
+    typeof sourcePathname !== 'string' ||
+    typeof filename !== 'string' ||
+    typeof encoding?.encoding !== 'string' ||
+    !['lf', 'crlf'].includes(lineEnding)
+  )
+    throw new Error('Invalid export request')
+  const extension = path.extname(filename) || '.log'
+  const name = `${sanitizeFilename(path.basename(filename, path.extname(filename)))}.filtered${extension}`
+  const directory = sourcePathname ? path.dirname(sourcePathname) : getPath('documents')
+  const { filePath, canceled } = await dialog.showSaveDialog(win, {
+    defaultPath: path.join(directory, name)
+  })
+  if (canceled || !filePath) return false
+  await assertExportDestination(sourcePathname, filePath)
+  await writeMarkdownFile(filePath, content, {
+    encoding,
+    lineEnding,
+    adjustLineEndingOnSave
+  } as Parameters<typeof writeMarkdownFile>[2])
+  return true
+})
 
 onRendererMessage('mt::forget-document', (event, tabId: string) => {
   registerDocumentOwner(event.sender)

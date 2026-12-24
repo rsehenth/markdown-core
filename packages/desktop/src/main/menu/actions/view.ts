@@ -69,12 +69,35 @@ export const reloadImageCache = (win: Win): void => {
   }
 }
 
+const runRendererCommand = (win: Win, commandId: string): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::execute-command-by-id', commandId)
+  }
+}
+
+export const navigateBack = (win: Win): void => {
+  runRendererCommand(win, COMMANDS.VIEW_NAVIGATE_BACK)
+}
+
+export const navigateForward = (win: Win): void => {
+  runRendererCommand(win, COMMANDS.VIEW_NAVIGATE_FORWARD)
+}
+
+export const addBookmark = (win: Win): void => {
+  runRendererCommand(win, COMMANDS.EDIT_ADD_BOOKMARK)
+}
+
 
 export const loadViewCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.VIEW_READ_ONLY_MODE, (win: Win) =>
     win?.webContents.send('mt::toggle-read-only')
   )
+  commandManager.add(COMMANDS.VIEW_LOG_ANALYSIS, (win: Win) =>
+    win?.webContents.send('mt::toggle-log-analysis')
+  )
   commandManager.add(COMMANDS.VIEW_COMMAND_PALETTE, showCommandPalette)
+  commandManager.add(COMMANDS.VIEW_NAVIGATE_BACK, navigateBack)
+  commandManager.add(COMMANDS.VIEW_NAVIGATE_FORWARD, navigateForward)
   commandManager.add(COMMANDS.VIEW_FOCUS_MODE, toggleFocusMode)
   commandManager.add(COMMANDS.VIEW_FORCE_RELOAD_IMAGES, reloadImageCache)
   commandManager.add(COMMANDS.VIEW_SOURCE_CODE_MODE, toggleSourceCodeMode)

@@ -302,7 +302,8 @@
       "lastModified": "Gewijzigd",
       "unavailable": "—",
       "open": "Documentstatistieken openen"
-    }
+    },
+    "unsavedDocument": "Niet op schijf opgeslagen"
   },
   "commandPalette": {
     "placeholder": "Typ een opdracht om uit te voeren",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Interfacetaal"
       },
-      "openingMode": "Openingsmodus"
+      "openingMode": "Openingsmodus",
+      "restoreReadingPosition": "Documenten openen waar u gebleven was"
     },
     "editor": {
       "title": "Editor",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Voer een getal in gevolgd door px, ch of %, bijvoorbeeld 800px.",
         "codeFontFamily": "Lettertype voor code",
         "codeFontFamilyNotes": "Van toepassing op inlinecode en codeblokken.",
-        "semanticHighlighting": "Statuswoorden zoals PASS, WARN en ERROR markeren in de leesmodus"
+        "semanticHighlighting": "Statuswoorden zoals PASS, WARN en ERROR markeren in de leesmodus",
+        "documentLayout": "Documentindeling",
+        "documentLayoutNotes": "Wijzigt alleen de weergave van documenten, nooit de inhoud."
       },
       "codeBlock": {
         "title": "Codeblok",
@@ -580,7 +584,10 @@
         "autoCheck": "Bovenliggende taken en subtaken koppelen",
         "autoNormalizeLineEndings": "Regeleindes automatisch normaliseren naar LF bij openen",
         "wrapCodeBlocks": "Codeblokken terugloopbaar",
-        "sourceCodeLineNumbers": "Regelnummers tonen in broncodeweergave"
+        "sourceCodeLineNumbers": "Regelnummers tonen in broncodeweergave",
+        "sourceCodeLineWrapping": "Lange regels in broncode en tekstbestanden afbreken",
+        "lineGuides": "Regelhulplijnen",
+        "highlightActiveLine": "Actieve regel markeren"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Afbeeldingen herladen",
       "textDirection": "Tekstrichting",
       "actualSize": "Werkelijke grootte",
-      "devToggleDeveloperTools": "Ontwikkelaarshulpmiddelen in-/uitschakelen"
+      "devToggleDeveloperTools": "Ontwikkelaarshulpmiddelen in-/uitschakelen",
+      "readingFocus": "Beeld: leesfocus"
     },
     "tabs": {
       "cycleForward": "Volgende tabblad",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "{name} sluiten",
-      "preview": "{name}, voorbeeldtabblad"
+      "preview": "{name}, voorbeeldtabblad",
+      "list": "Geopende documenten"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "Weergaveopties",
+    "viewOptionsSource": "Broncode en tekstbestanden",
+    "viewLineNumbers": "Regelnummers",
+    "viewWrap": "Regelterugloop",
+    "viewActiveLine": "Actieve regel markeren"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "Wissel tussen documenten met overzichtelijke tabbladen en volledige paden. Richt je werkruimte in met leesindelingen, lijnhulpen en het opmaakpaneel.",
+      "reading": "Kies een leesvoorinstelling of schakel gefocust lezen in. Plaats een bladwijzer, keer terug naar je leespositie of doorzoek geopende documenten, ook met niet-opgeslagen wijzigingen.",
+      "logs": "Open Loganalyse om op niveau te filteren, naar overeenkomende regels te gaan of resultaten te exporteren. Het oorspronkelijke document blijft intact."
     }
+  },
+  "documentLayout": {
+    "document": "Document",
+    "wide": "Breed",
+    "technical": "Technische editor",
+    "focus": "Focus"
+  },
+  "formatPanel": {
+    "title": "Opmaakpaneel",
+    "hide": "Opmaakpaneel verbergen",
+    "unavailableHere": "{name}: niet beschikbaar op de cursorpositie",
+    "text": "Tekst",
+    "paragraph": "Alinea",
+    "insert": "Invoegen",
+    "appearance": "Weergave",
+    "blocked": {
+      "readOnly": "Leesmodus: bewerken is uitgeschakeld. Weergave-instellingen blijven beschikbaar.",
+      "source": "De opmaakknoppen werken in de bewerkmodus, niet in de bronmodus.",
+      "plainText": "Tekstbestand zonder opmaak: Markdown-opmaak is niet beschikbaar."
+    },
+    "alignment": "Markdown kent geen alinea-uitlijning. Gebruik de tabelwerkbalk om een kolom uit te lijnen.",
+    "alignLeft": "Links uitlijnen",
+    "alignCenter": "Centreren",
+    "alignRight": "Rechts uitlijnen",
+    "widthOverridden": "De indelingen Breed en Technisch gebruiken de volle breedte."
+  },
+  "readingPreset": {
+    "title": "Leesvoorinstelling",
+    "comfortable": "Comfortabel",
+    "compact": "Compact",
+    "extended": "Lang lezen",
+    "technical": "Technisch",
+    "custom": "Aangepast",
+    "paragraphSpacing": "Alinea-afstand (em)",
+    "pageMargin": "Zijmarge (px)"
+  },
+  "focusReading": {
+    "title": "Leesfocus",
+    "enter": "Leesfocus starten",
+    "exit": "Focus verlaten",
+    "progress": "Leesvoortgang",
+    "textSize": "Tekstgrootte",
+    "smaller": "Tekst kleiner",
+    "larger": "Tekst groter",
+    "highlight": "Alinea markeren"
+  },
+  "navigation": {
+    "title": "Navigatie",
+    "menu": "Navigatie",
+    "history": "Navigatiegeschiedenis",
+    "back": "Terug",
+    "forward": "Vooruit",
+    "bookmarks": "Bladwijzers",
+    "addBookmark": "Bladwijzer toevoegen",
+    "noBookmarks": "Geen bladwijzers in dit document",
+    "renameBookmark": "Bladwijzer hernoemen",
+    "removeBookmark": "Bladwijzer verwijderen",
+    "bookmarkLine": "Regel {line}",
+    "bookmarkDefault": "Bladwijzer {index}",
+    "bookmarkFailed": "Er kon hier geen bladwijzer worden toegevoegd",
+    "goToLine": "Ga naar regel",
+    "goToLinePlaceholder": "Regelnummer",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Voer een regel in tussen 1 en {count}",
+    "goToLineUnavailable": "Ga naar regel is beschikbaar in de modus Bron en in tekstbestanden",
+    "go": "Ga",
+    "searchOpenDocuments": "Zoek in geopende documenten",
+    "searchScope": "Zoekbereik",
+    "searchScopeFolder": "Mappen",
+    "searchScopeOpen": "Geopende documenten",
+    "searchOpenPlaceholder": "Zoek in geopende documenten",
+    "searchOpenResultInfo": "{matchCount} overeenkomsten in {documentCount} documenten",
+    "searchCancelled": "Zoeken geannuleerd",
+    "searchOpenLimited": "Zoeken beperkt tot de eerste {count} overeenkomsten",
+    "untitled": "Naamloos",
+    "copySection": "Sectie kopiëren als Markdown",
+    "copySectionSuccess": "Sectie gekopieerd als Markdown",
+    "copySectionFailed": "De sectie kon niet worden gekopieerd",
+    "expandSection": "Sectie uitvouwen",
+    "collapseSection": "Sectie samenvouwen"
+  },
+  "logAnalysis": {
+    "title": "Loganalyse",
+    "exit": "Loganalyse sluiten",
+    "analyzing": "Analyseren… {percent}%",
+    "totalLines": "{total} regels",
+    "shownLines": "{shown} van {total} regels",
+    "levels": "Filteren op niveau",
+    "noLevels": "Geen logniveaus herkend",
+    "noResults": "Geen regels voldoen aan de filters",
+    "search": "Regels doorzoeken",
+    "previous": "Vorige treffer",
+    "next": "Volgende treffer",
+    "originalLine": "Naar oorspronkelijke regel",
+    "originalLineHint": "Deze regel met context tonen",
+    "clearFilters": "Filters wissen",
+    "showFilters": "Filters tonen",
+    "hideFilters": "Filters verbergen",
+    "copyExport": "Kopiëren en exporteren",
+    "copyDocument": "Hele document kopiëren",
+    "copyResults": "Gefilterde resultaten kopiëren",
+    "exportResults": "Gefilterde resultaten exporteren…",
+    "exported": "Geëxporteerd",
+    "exportFailed": "Exporteren mislukt"
   }
 }

@@ -302,7 +302,8 @@
       "lastModified": "Изменён",
       "unavailable": "—",
       "open": "Открыть статистику документа"
-    }
+    },
+    "unsavedDocument": "Не сохранён на диске"
   },
   "commandPalette": {
     "placeholder": "Введите команду",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Язык интерфейса"
       },
-      "openingMode": "Режим открытия"
+      "openingMode": "Режим открытия",
+      "restoreReadingPosition": "Открывать документы там, где остановились"
     },
     "editor": {
       "title": "Редактор",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Введите число с суффиксом px, ch или %, например 800px.",
         "codeFontFamily": "Шрифт кода",
         "codeFontFamilyNotes": "Применяется к встроенному коду и блокам кода.",
-        "semanticHighlighting": "Выделять слова состояния, такие как PASS, WARN и ERROR, в режиме чтения"
+        "semanticHighlighting": "Выделять слова состояния, такие как PASS, WARN и ERROR, в режиме чтения",
+        "documentLayout": "Макет документа",
+        "documentLayoutNotes": "Меняет только отображение документов, но не их содержимое."
       },
       "codeBlock": {
         "title": "Блок кода",
@@ -580,7 +584,10 @@
         "autoCheck": "Связать отметки родительских и дочерних задач",
         "autoNormalizeLineEndings": "Автонормализация концов строк в LF при открытии",
         "wrapCodeBlocks": "Переносить блоки кода",
-        "sourceCodeLineNumbers": "Показывать номера строк в режиме исходного кода"
+        "sourceCodeLineNumbers": "Показывать номера строк в режиме исходного кода",
+        "sourceCodeLineWrapping": "Переносить длинные строки в исходном коде и текстовых файлах",
+        "lineGuides": "Направляющие строк",
+        "highlightActiveLine": "Подсвечивать текущую строку"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Обновить изображения",
       "textDirection": "Направление текста",
       "actualSize": "Реальный размер",
-      "devToggleDeveloperTools": "Переключить инструменты разработчика"
+      "devToggleDeveloperTools": "Переключить инструменты разработчика",
+      "readingFocus": "Вид: фокус чтения"
     },
     "tabs": {
       "cycleForward": "Следующая вкладка",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "Закрыть {name}",
-      "preview": "{name}, вкладка предпросмотра"
+      "preview": "{name}, вкладка предпросмотра",
+      "list": "Открытые документы"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "Параметры вида",
+    "viewOptionsSource": "Исходный код и текстовые файлы",
+    "viewLineNumbers": "Номера строк",
+    "viewWrap": "Перенос строк",
+    "viewActiveLine": "Подсветка текущей строки"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "Переключайтесь между документами с помощью более наглядных вкладок и полных путей. Выберите расположение для чтения, направляющие строк и панель форматирования.",
+      "reading": "Выберите набор настроек чтения или включите режим концентрации. Добавляйте закладки, возвращайтесь к месту чтения и ищите по открытым документам с учётом несохранённых изменений.",
+      "logs": "В анализе журналов можно фильтровать записи по уровню, переходить к совпадениям и экспортировать результаты. Исходный документ остаётся без изменений."
     }
+  },
+  "documentLayout": {
+    "document": "Документ",
+    "wide": "Широкий",
+    "technical": "Технический редактор",
+    "focus": "Фокус"
+  },
+  "formatPanel": {
+    "title": "Панель форматирования",
+    "hide": "Скрыть панель форматирования",
+    "unavailableHere": "{name}: недоступно в позиции курсора",
+    "text": "Текст",
+    "paragraph": "Абзац",
+    "insert": "Вставка",
+    "appearance": "Оформление",
+    "blocked": {
+      "readOnly": "Режим чтения: редактирование отключено. Настройки оформления доступны.",
+      "source": "Кнопки форматирования работают в режиме редактирования, а не в режиме исходного кода.",
+      "plainText": "Обычный текстовый файл: форматирование Markdown недоступно."
+    },
+    "alignment": "В Markdown нет выравнивания абзацев. Столбец можно выровнять на панели таблицы.",
+    "alignLeft": "По левому краю",
+    "alignCenter": "По центру",
+    "alignRight": "По правому краю",
+    "widthOverridden": "Широкий и технический макеты занимают всю ширину."
+  },
+  "readingPreset": {
+    "title": "Пресет чтения",
+    "comfortable": "Комфортный",
+    "compact": "Компактный",
+    "extended": "Долгое чтение",
+    "technical": "Технический",
+    "custom": "Свой",
+    "paragraphSpacing": "Интервал между абзацами (em)",
+    "pageMargin": "Боковое поле (px)"
+  },
+  "focusReading": {
+    "title": "Фокус чтения",
+    "enter": "Включить фокус чтения",
+    "exit": "Выйти из фокуса",
+    "progress": "Прогресс чтения",
+    "textSize": "Размер текста",
+    "smaller": "Уменьшить текст",
+    "larger": "Увеличить текст",
+    "highlight": "Подсветить абзац"
+  },
+  "navigation": {
+    "title": "Навигация",
+    "menu": "Навигация",
+    "history": "История навигации",
+    "back": "Назад",
+    "forward": "Вперёд",
+    "bookmarks": "Закладки",
+    "addBookmark": "Добавить закладку",
+    "noBookmarks": "В этом документе нет закладок",
+    "renameBookmark": "Переименовать закладку",
+    "removeBookmark": "Удалить закладку",
+    "bookmarkLine": "Строка {line}",
+    "bookmarkDefault": "Закладка {index}",
+    "bookmarkFailed": "Не удалось добавить закладку здесь",
+    "goToLine": "Перейти к строке",
+    "goToLinePlaceholder": "Номер строки",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Введите строку от 1 до {count}",
+    "goToLineUnavailable": "Переход к строке доступен в режиме исходного кода и в текстовых файлах",
+    "go": "Перейти",
+    "searchOpenDocuments": "Поиск в открытых документах",
+    "searchScope": "Область поиска",
+    "searchScopeFolder": "Папки",
+    "searchScopeOpen": "Открытые документы",
+    "searchOpenPlaceholder": "Поиск в открытых документах",
+    "searchOpenResultInfo": "{matchCount} совпадений в {documentCount} документах",
+    "searchCancelled": "Поиск отменён",
+    "searchOpenLimited": "Поиск ограничен первыми {count} совпадениями",
+    "untitled": "Без названия",
+    "copySection": "Копировать раздел как Markdown",
+    "copySectionSuccess": "Раздел скопирован как Markdown",
+    "copySectionFailed": "Не удалось скопировать раздел",
+    "expandSection": "Развернуть раздел",
+    "collapseSection": "Свернуть раздел"
+  },
+  "logAnalysis": {
+    "title": "Анализ журнала",
+    "exit": "Выйти из анализа журнала",
+    "analyzing": "Анализ… {percent}%",
+    "totalLines": "Строк: {total}",
+    "shownLines": "Строк: {shown} из {total}",
+    "levels": "Фильтр по уровню",
+    "noLevels": "Уровни журнала не распознаны",
+    "noResults": "Нет строк, соответствующих фильтрам",
+    "search": "Поиск по строкам",
+    "previous": "Предыдущее вхождение",
+    "next": "Следующее вхождение",
+    "originalLine": "К исходной строке",
+    "originalLineHint": "Показать эту строку вместе с окружением",
+    "clearFilters": "Сбросить фильтры",
+    "showFilters": "Показать фильтры",
+    "hideFilters": "Скрыть фильтры",
+    "copyExport": "Копирование и экспорт",
+    "copyDocument": "Копировать весь документ",
+    "copyResults": "Копировать отфильтрованное",
+    "exportResults": "Экспортировать отфильтрованное…",
+    "exported": "Экспортировано",
+    "exportFailed": "Не удалось экспортировать"
   }
 }

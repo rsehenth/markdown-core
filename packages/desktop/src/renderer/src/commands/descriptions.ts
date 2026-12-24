@@ -2,6 +2,7 @@ import { t } from '../i18n'
 
 const COMMAND_KEY_MAP: Record<string, string> = {
   'view.read-only-mode': 'readingMode.title',
+  'view.log-analysis': 'logAnalysis.title',
   'mt.hide': 'commands.mt.hide',
   'mt.hide-others': 'commands.mt.hideOthers',
 
@@ -60,6 +61,11 @@ const COMMAND_KEY_MAP: Record<string, string> = {
   'edit.find-previous': 'commands.edit.findPrevious',
   'edit.replace': 'commands.edit.replace',
   'edit.find-in-folder': 'commands.edit.findInFolder',
+  'edit.find-in-open-documents': 'navigation.searchOpenDocuments',
+  'edit.go-to-line': 'navigation.goToLine',
+  'edit.add-bookmark': 'navigation.addBookmark',
+  'view.navigate-back': 'navigation.back',
+  'view.navigate-forward': 'navigation.forward',
 
   'edit.screenshot': 'commands.edit.screenshot',
 
@@ -131,6 +137,7 @@ const COMMAND_KEY_MAP: Record<string, string> = {
   'view.typewriter-mode': 'commands.view.typewriterMode',
   'view.toggle-focus-mode': 'commands.view.toggleFocusMode',
   'view.focus-mode': 'commands.view.focusMode',
+  'view.reading-focus': 'commands.view.readingFocus',
 
   'view.command-palette': 'commands.view.commandPalette',
   'view.actual-size': 'commands.view.actualSize',

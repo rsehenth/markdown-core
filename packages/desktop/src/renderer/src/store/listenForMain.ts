@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import bus from '../bus'
 import { useEditorStore } from './editor'
 import { useLayoutStore } from './layout'
+import { useLogAnalysisStore } from './logAnalysis'
 
 export const useListenForMainStore = defineStore('listenForMain', () => {
   let stopEditListener: (() => void) | undefined
@@ -9,12 +10,29 @@ export const useListenForMainStore = defineStore('listenForMain', () => {
     if (
       useEditorStore().currentFile?.readOnly &&
       ![
-        'copy', 'copyAll', 'copyAsRich', 'copyAsHtml', 'selectAll', 'find', 'findNext', 'findPrev', 'findInFolder'
+        'copy', 'copyAll', 'copyAsRich', 'copyAsHtml', 'selectAll', 'find', 'findNext', 'findPrev', 'findInFolder', 'findInOpenDocuments', 'goToLine', 'addBookmark'
       ].includes(type)
     )
       return
+    if (useLogAnalysisStore().isActive) {
+      // These act on the analysis view, never on the editor underneath it.
+      if (['find', 'findNext', 'findPrev'].includes(type)) {
+        bus.emit('log-analysis-action', type)
+        return
+      }
+      if (!['copyAll', 'selectAll', 'findInFolder', 'findInOpenDocuments', 'goToLine'].includes(type))
+        return
+    }
     const layoutStore = useLayoutStore()
     if (type === 'findInFolder') {
+      layoutStore.SET_SEARCH_SCOPE('folder')
+      layoutStore.SET_LAYOUT({
+        rightColumn: 'search',
+        showSideBar: true
+      })
+    }
+    if (type === 'findInOpenDocuments') {
+      layoutStore.SET_SEARCH_SCOPE('openDocuments')
       layoutStore.SET_LAYOUT({
         rightColumn: 'search',
         showSideBar: true
@@ -61,10 +79,10 @@ export const useListenForMainStore = defineStore('listenForMain', () => {
 
   function LISTEN_FOR_PARAGRAPH_INLINE_STYLE(): void {
     window.electron.ipcRenderer.on('mt::editor-paragraph-action', (_e, { type }) => {
-      bus.emit('paragraph', type)
+      if (!useLogAnalysisStore().isActive) bus.emit('paragraph', type)
     })
     window.electron.ipcRenderer.on('mt::editor-format-action', (_e, { type }) => {
-      bus.emit('format', type)
+      if (!useLogAnalysisStore().isActive) bus.emit('format', type)
     })
   }
 

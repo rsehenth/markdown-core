@@ -21,6 +21,10 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "readingMode.defaultMode",
     "notes": "readingMode.defaultNote"
   },
+  "restoreReadingPosition": {
+    "category": "general",
+    "label": "preferences.general.restoreReadingPosition"
+  },
   "autoSave": {
     "category": "editor",
     "subTab": "files",
@@ -101,6 +105,18 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "appearance",
     "label": "preferences.editor.textEditor.fontSize"
   },
+  "readingPreset": {
+    "category": "appearance",
+    "label": "readingPreset.title"
+  },
+  "paragraphSpacing": {
+    "category": "appearance",
+    "label": "readingPreset.paragraphSpacing"
+  },
+  "pageMargin": {
+    "category": "appearance",
+    "label": "readingPreset.pageMargin"
+  },
   "lineHeight": {
     "category": "appearance",
     "label": "preferences.editor.textEditor.lineHeight"
@@ -118,6 +134,11 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "appearance",
     "label": "preferences.editor.textEditor.maxWidth",
     "notes": "preferences.editor.textEditor.maxWidthNotes"
+  },
+  "documentLayout": {
+    "category": "appearance",
+    "label": "preferences.editor.textEditor.documentLayout",
+    "notes": "preferences.editor.textEditor.documentLayoutNotes"
   },
   "codeFontSize": {
     "category": "appearance",
@@ -206,6 +227,19 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "editor",
     "label": "preferences.editor.misc.autoCheck",
     "notes": "preferences.explanations.taskCascade"
+  },
+  "sourceCodeLineWrapping": {
+    "category": "editor",
+    "label": "preferences.editor.misc.sourceCodeLineWrapping"
+  },
+  "lineGuides": {
+    "aliases": ["Guias de linha"],
+    "category": "editor",
+    "label": "preferences.editor.misc.lineGuides"
+  },
+  "highlightActiveLine": {
+    "category": "editor",
+    "label": "preferences.editor.misc.highlightActiveLine"
   },
   "sourceCodeLineNumbers": {
     "category": "editor",

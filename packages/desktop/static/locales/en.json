@@ -302,7 +302,8 @@
       "lastModified": "Modified",
       "unavailable": "—",
       "open": "Open document statistics"
-    }
+    },
+    "unsavedDocument": "Not saved to disk"
   },
   "commandPalette": {
     "placeholder": "Type a command to execute",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Interface language"
       },
-      "openingMode": "Opening mode"
+      "openingMode": "Opening mode",
+      "restoreReadingPosition": "Reopen documents where you stopped reading"
     },
     "editor": {
       "title": "Editor",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Enter a number followed by px, ch or %, e.g. 800px.",
         "codeFontFamily": "Code font family",
         "codeFontFamilyNotes": "Applies to inline code and code blocks.",
-        "semanticHighlighting": "Highlight status words such as PASS, WARN and ERROR in reading mode"
+        "semanticHighlighting": "Highlight status words such as PASS, WARN and ERROR in reading mode",
+        "documentLayout": "Document layout",
+        "documentLayoutNotes": "Changes only how documents are presented, never their contents."
       },
       "codeBlock": {
         "title": "Code Block",
@@ -580,7 +584,10 @@
         "autoCheck": "Link parent and child tasks",
         "autoNormalizeLineEndings": "Auto-normalize line endings to LF on open",
         "wrapCodeBlocks": "Wrap code blocks",
-        "sourceCodeLineNumbers": "Show line numbers in source code mode"
+        "sourceCodeLineNumbers": "Show line numbers in source code mode",
+        "sourceCodeLineWrapping": "Wrap long lines in source code and text files",
+        "lineGuides": "Line guides",
+        "highlightActiveLine": "Highlight the active line"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Reload Images",
       "textDirection": "Text Direction",
       "actualSize": "Actual Size",
-      "devToggleDeveloperTools": "Toggle Developer Tools"
+      "devToggleDeveloperTools": "Toggle Developer Tools",
+      "readingFocus": "View: Focus Reading"
     },
     "tabs": {
       "cycleForward": "Cycle Forward",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "Close {name}",
-      "preview": "{name}, preview tab"
+      "preview": "{name}, preview tab",
+      "list": "Open documents"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "View options",
+    "viewOptionsSource": "Source code and text files",
+    "viewLineNumbers": "Line numbers",
+    "viewWrap": "Wrap lines",
+    "viewActiveLine": "Active line highlight"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "Switch between documents with clearer tabs and full paths. Use reading layouts, line guides and the formatting panel to make room for your work.",
+      "reading": "Choose a reading preset or enter Focus Reading. Bookmark a passage, return to your reading position or search open documents, including unsaved changes.",
+      "logs": "Open Log Analysis to filter by level, jump to matching lines or export the results. Your original document stays intact."
     }
+  },
+  "documentLayout": {
+    "document": "Document",
+    "wide": "Wide",
+    "technical": "Technical Editor",
+    "focus": "Focus"
+  },
+  "formatPanel": {
+    "title": "Formatting panel",
+    "hide": "Hide formatting panel",
+    "unavailableHere": "{name}: not available at the cursor",
+    "text": "Text",
+    "paragraph": "Paragraph",
+    "insert": "Insert",
+    "appearance": "Appearance",
+    "blocked": {
+      "readOnly": "Reading mode: editing is off. Appearance settings still work.",
+      "source": "Formatting buttons work in Edit mode, not in Source mode.",
+      "plainText": "Plain-text file: Markdown formatting is not available."
+    },
+    "alignment": "Markdown has no paragraph alignment. To align a table column, use the table toolbar.",
+    "alignLeft": "Align left",
+    "alignCenter": "Align center",
+    "alignRight": "Align right",
+    "widthOverridden": "Wide and Technical layouts use the full width."
+  },
+  "readingPreset": {
+    "title": "Reading preset",
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "extended": "Extended reading",
+    "technical": "Technical",
+    "custom": "Custom",
+    "paragraphSpacing": "Paragraph spacing (em)",
+    "pageMargin": "Side margin (px)"
+  },
+  "focusReading": {
+    "title": "Focus reading",
+    "enter": "Enter focus reading",
+    "exit": "Exit focus",
+    "progress": "Reading progress",
+    "textSize": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "highlight": "Highlight paragraph"
+  },
+  "navigation": {
+    "title": "Navigation",
+    "menu": "Navigation",
+    "history": "Browsing history",
+    "back": "Back",
+    "forward": "Forward",
+    "bookmarks": "Bookmarks",
+    "addBookmark": "Add bookmark",
+    "noBookmarks": "No bookmarks in this document",
+    "renameBookmark": "Rename bookmark",
+    "removeBookmark": "Remove bookmark",
+    "bookmarkLine": "Line {line}",
+    "bookmarkDefault": "Bookmark {index}",
+    "bookmarkFailed": "A bookmark could not be added here",
+    "goToLine": "Go to Line",
+    "goToLinePlaceholder": "Line number",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Enter a line between 1 and {count}",
+    "goToLineUnavailable": "Go to Line is available in Source mode and text files",
+    "go": "Go",
+    "searchOpenDocuments": "Search Open Documents",
+    "searchScope": "Search scope",
+    "searchScopeFolder": "Folders",
+    "searchScopeOpen": "Open documents",
+    "searchOpenPlaceholder": "Search open documents",
+    "searchOpenResultInfo": "{matchCount} matches in {documentCount} documents",
+    "searchCancelled": "Search cancelled",
+    "searchOpenLimited": "Search limited to the first {count} matches",
+    "untitled": "Untitled",
+    "copySection": "Copy Section as Markdown",
+    "copySectionSuccess": "Section copied as Markdown",
+    "copySectionFailed": "The section could not be copied",
+    "expandSection": "Expand Section",
+    "collapseSection": "Collapse Section"
+  },
+  "logAnalysis": {
+    "title": "Log Analysis",
+    "exit": "Exit Log Analysis",
+    "analyzing": "Analyzing… {percent}%",
+    "totalLines": "{total} lines",
+    "shownLines": "{shown} of {total} lines",
+    "levels": "Filter by level",
+    "noLevels": "No log levels recognized",
+    "noResults": "No lines match the filters",
+    "search": "Search lines",
+    "previous": "Previous occurrence",
+    "next": "Next occurrence",
+    "originalLine": "Go to original line",
+    "originalLineHint": "Show this line with everything around it",
+    "clearFilters": "Clear filters",
+    "showFilters": "Show filters",
+    "hideFilters": "Hide filters",
+    "copyExport": "Copy and export",
+    "copyDocument": "Copy whole document",
+    "copyResults": "Copy filtered results",
+    "exportResults": "Export filtered results…",
+    "exported": "Exported",
+    "exportFailed": "Export failed"
   }
 }

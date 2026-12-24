@@ -64,6 +64,26 @@ const commands: CommandDescriptor[] = [
       bus.emit('toggle-read-only')
     }
   },
+  {
+    id: 'view.log-analysis',
+    execute: async() => {
+      bus.emit('toggle-log-analysis')
+    }
+  },
+  {
+    id: 'view.navigate-back',
+    execute: async() => {
+      const { useNavigationStore } = await import('@/store/navigation')
+      useNavigationStore().goBack()
+    }
+  },
+  {
+    id: 'view.navigate-forward',
+    execute: async() => {
+      const { useNavigationStore } = await import('@/store/navigation')
+      useNavigationStore().goForward()
+    }
+  },
 
   {
     id: 'file.new-tab',
@@ -222,7 +242,7 @@ const commands: CommandDescriptor[] = [
     id: 'edit.find',
     execute: async() => {
       await delay(150)
-      bus.emit('find', 'find')
+      bus.emit('mt::editor-edit-action', 'find')
     }
   },
   {
@@ -237,6 +257,25 @@ const commands: CommandDescriptor[] = [
     execute: async() => {
       await delay(150)
       bus.emit('mt::editor-edit-action', 'findInFolder')
+    }
+  },
+  {
+    id: 'edit.find-in-open-documents',
+    execute: async() => {
+      bus.emit('mt::editor-edit-action', 'findInOpenDocuments')
+    }
+  },
+  {
+    id: 'edit.go-to-line',
+    execute: async() => {
+      bus.emit('open-go-to-line')
+    }
+  },
+  {
+    id: 'edit.add-bookmark',
+    execute: async() => {
+      const { useNavigationStore } = await import('@/store/navigation')
+      useNavigationStore().addBookmarkHere()
     }
   },
 
@@ -591,6 +630,12 @@ const commands: CommandDescriptor[] = [
     id: 'view.focus-mode',
     execute: async() => {
       focusEditorAndExecute(() => bus.emit('view:toggle-view-entry', 'focus'))
+    }
+  },
+  {
+    id: 'view.reading-focus',
+    execute: async() => {
+      bus.emit('view:reading-focus')
     }
   },
   {

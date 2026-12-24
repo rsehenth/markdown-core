@@ -4,6 +4,7 @@ import { useEditorStore } from './editor'
 import { defineStore } from 'pinia'
 import bus from '../bus'
 import { setLanguage } from '../i18n'
+import { keepReadingPlace } from '@/util/keepReadingPlace'
 
 export type EndOfLine = 'default' | 'lf' | 'crlf'
 export type TitleBarStyle = 'custom' | 'native'
@@ -48,9 +49,19 @@ export interface PreferencesState {
   codeBlockLanguageDetection: boolean
   semanticHighlighting: boolean
   sourceCodeLineNumbers: boolean
+  sourceCodeLineWrapping: boolean
+  lineGuides: boolean
+  highlightActiveLine: boolean
   trimUnnecessaryCodeBlockEmptyLines: boolean
   wrapCodeBlocks: boolean
   editorLineWidth: string
+  documentLayout: 'document' | 'wide' | 'technical' | 'focus'
+  showTabBar: boolean
+  showFormatPanel: boolean
+  paragraphSpacing: number
+  pageMargin: number
+  readingPresetPrevious: Record<string, unknown>
+  restoreReadingPosition: boolean
 
   autoPairBracket: boolean
   autoPairMarkdownSyntax: boolean
@@ -183,9 +194,19 @@ export const usePreferencesStore = defineStore('preferences', {
     codeBlockLanguageDetection: true,
     semanticHighlighting: true,
     sourceCodeLineNumbers: true,
+    sourceCodeLineWrapping: true,
+    lineGuides: false,
+    highlightActiveLine: true,
     trimUnnecessaryCodeBlockEmptyLines: true,
     wrapCodeBlocks: false,
     editorLineWidth: '',
+    documentLayout: 'document',
+    showTabBar: true,
+    showFormatPanel: false,
+    paragraphSpacing: 0.5,
+    pageMargin: 50,
+    readingPresetPrevious: {},
+    restoreReadingPosition: true,
 
     autoPairBracket: true,
     autoPairMarkdownSyntax: true,
@@ -281,20 +302,42 @@ export const usePreferencesStore = defineStore('preferences', {
     SET_USER_PREFERENCE(preference: Partial<PreferencesState> | Record<string, unknown>): void {
       const oldLanguage = this.language
 
-      Object.keys(preference).forEach((key) => {
-        const incoming = (preference as Record<string, unknown>)[key]
-        if (
-          typeof incoming !== 'undefined' &&
-          typeof (this as unknown as Record<string, unknown>)[key] !== 'undefined'
-        ) {
-          ;(this as unknown as Record<string, unknown>)[key] = incoming
-        }
+      keepReadingPlace(() => {
+        Object.keys(preference).forEach((key) => {
+          const incoming = (preference as Record<string, unknown>)[key]
+          if (
+            typeof incoming !== 'undefined' &&
+            typeof (this as unknown as Record<string, unknown>)[key] !== 'undefined'
+          ) {
+            ;(this as unknown as Record<string, unknown>)[key] = incoming
+          }
+        })
       })
 
       const lang = (preference as { language?: string }).language
       if (lang && lang !== oldLanguage) {
         setLanguage(lang)
       }
+    },
+
+    SET_PREFERENCES(values: Partial<PreferencesState> | Record<string, unknown>): void {
+      const oldLanguage = this.language
+      const patch: Record<string, unknown> = {}
+      for (const [key, incoming] of Object.entries(values)) {
+        if (
+          typeof incoming !== 'undefined' &&
+          typeof (this as unknown as Record<string, unknown>)[key] !== 'undefined'
+        ) {
+          patch[key] = incoming
+        }
+      }
+      if (Object.keys(patch).length === 0) return
+      keepReadingPlace(() => {
+        Object.assign(this as unknown as Record<string, unknown>, patch)
+      })
+      const lang = patch.language
+      if (typeof lang === 'string' && lang !== oldLanguage) setLanguage(lang)
+      window.electron.ipcRenderer.send('mt::set-user-preference', patch)
     },
 
     SET_MODE({ type, checked }: ModeTogglePayload): void {
@@ -321,7 +364,9 @@ export const usePreferencesStore = defineStore('preferences', {
     },
 
     SET_SINGLE_PREFERENCE({ type, value }: SingleSetPreferencePayload): void {
-      ;(this as unknown as Record<string, unknown>)[type as string] = value
+      keepReadingPlace(() => {
+        ;(this as unknown as Record<string, unknown>)[type as string] = value
+      })
 
       if (type === 'language' && typeof value === 'string') {
         setLanguage(value)

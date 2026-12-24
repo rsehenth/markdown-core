@@ -11,6 +11,16 @@ import type { PandocCommandInfo } from './pandoc'
 import type { FileAssociationsSnapshot, FileAssociationRegisterResult } from './fileAssociations'
 import type { UpdateSnapshot } from './updates'
 
+/** Filtered log lines to write to a new file, in the source document's format. */
+export interface LogExportRequest {
+  content: string
+  sourcePathname: string
+  filename: string
+  encoding: { encoding: string; isBom: boolean }
+  lineEnding: 'lf' | 'crlf'
+  adjustLineEndingOnSave: boolean
+}
+
 export interface SaveDialogRequest {
   title?: string
   defaultPath?: string
@@ -50,6 +60,7 @@ export interface IpcInvokeChannels extends StateIpcInvokeChannels {
   'mt::project-retry-root': { args: [key: string]; ret: boolean }
   'mt::clipboard::write-text': { args: [text: string]; ret: boolean }
   'mt::set-document-read-only': { args: [tabId: string, readOnly: boolean]; ret: void }
+  'mt::log-analysis::export': { args: [request: LogExportRequest]; ret: boolean }
   'mt::ask-for-image-path': { args: []; ret: string[] }
   'mt::boot-info-async': { args: []; ret: BootInfo }
   'mt::clipboard::guess-file-path': { args: []; ret: string | null }
@@ -123,7 +134,7 @@ export interface IpcSendChannels {
   'mt::cmd-add-folder': []
   'mt::project-renderer-ready': []
   'mt::forget-document': [tabId: string]
-  'mt::update-document-mode': [readOnly: boolean, hasDocument?: boolean]
+  'mt::update-document-mode': [readOnly: boolean, hasDocument?: boolean, logAnalysis?: boolean]
   'mt::welcome-dismissed': []
   'app-create-editor-window': [config?: unknown]
   'app-create-settings-window': []
@@ -226,6 +237,7 @@ export interface IpcSyncChannels {
 
 export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::toggle-read-only': []
+  'mt::toggle-log-analysis': []
   'language-changed': [language: string]
   'mt::updates::state': [snapshot: UpdateSnapshot]
   'mt::about-dialog': []

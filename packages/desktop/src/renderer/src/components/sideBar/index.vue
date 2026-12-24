@@ -1,6 +1,6 @@
 <template>
   <div
-    v-show="showSideBar"
+    v-show="sideBarShown"
     class="side-bar"
     :style="{ width: `${finalSideBarWidth}px` }"
   >
@@ -78,7 +78,7 @@ const dragBar = ref<HTMLDivElement | null>(null)
 
 const sideBarViewWidth = ref(280)
 
-const { rightColumn, showSideBar, sideBarWidth } = storeToRefs(layoutStore)
+const { rightColumn, sideBarShown, sideBarWidth } = storeToRefs(layoutStore)
 
 const { tabs } = storeToRefs(editorStore)
 
@@ -87,7 +87,7 @@ watch(sideBarWidth, (width) => {
 })
 
 const finalSideBarWidth = computed<number>(() => {
-  if (!showSideBar.value) return 0
+  if (!sideBarShown.value) return 0
   return Math.min(layoutStore.sideBarMaximumWidth, Math.max(220, sideBarViewWidth.value))
 })
 
@@ -134,6 +134,7 @@ onMounted(() => {
 })
 
 const openSearch = (): void => {
+  layoutStore.SET_SEARCH_SCOPE('folder')
   layoutStore.SET_LAYOUT({ rightColumn: 'search' })
 }
 

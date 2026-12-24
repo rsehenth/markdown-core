@@ -711,7 +711,6 @@ export class SessionHost {
   ): Promise<void> {
     const id = editor.sessionStateId
     if (!id) return Promise.resolve()
-    if (typeof options.requestId === 'number') this._previewRequests.set(id, options.requestId)
     return this._enqueueWindowOperation(id, async() => {
       await editor.sessionReady
       const obsolete = () =>
@@ -773,6 +772,10 @@ export class SessionHost {
       }
       this._native(id).webContents.send('mt::state::document-opened', payload)
     })
+  }
+
+  requestPreview(windowId: string, requestId: number): void {
+    this._previewRequests.set(windowId, requestId)
   }
 
   cancelPreview(windowId: string, requestId: number): void {

@@ -16,6 +16,7 @@ import { defineStore } from 'pinia'
 import { toRaw } from 'vue'
 import { usePreferencesStore } from './preferences'
 import { useProjectStore } from './project'
+import { keepReadingPlace } from '@/util/keepReadingPlace'
 
 import { t } from '../i18n'
 import { scheduleWindowCheckpoint } from './checkpoint'
@@ -146,6 +147,9 @@ export interface EditorState {
   // Heading the cursor is inside, for the TOC highlight; null above the first.
   activeHeadingSlug: string | null
   selectionWordCount: FileWordCount | null
+  // What the application menu checks and enables for the caret, for on-screen controls.
+  selectionMenu: ApplicationMenuState | null
+  selectionFormats: Record<string, boolean>
 }
 
 const autoSaveTimers = new Map<string, ReturnType<typeof setTimeout>>()
@@ -169,7 +173,9 @@ export const useEditorStore = defineStore('editor', {
     listToc: [], // Used for equal check and for searching for the correct github-slug to jump to
     toc: [],
     activeHeadingSlug: null,
-    selectionWordCount: null
+    selectionWordCount: null,
+    selectionMenu: null,
+    selectionFormats: {}
   }),
 
   getters: {
@@ -684,6 +690,8 @@ export const useEditorStore = defineStore('editor', {
         this.currentFile = currentFile
         applyReadOnly(currentFile.readOnly)
         this.selectionWordCount = null
+        this.selectionMenu = null
+        this.selectionFormats = {}
         didUpdateCurrentFile = true
         // Slugs belong to the old document; the next selection-change re-seeds.
         this.activeHeadingSlug = null
@@ -811,6 +819,8 @@ export const useEditorStore = defineStore('editor', {
           this.tabs[index] ?? this.tabs[index - 1] ?? this.tabs[0] ?? null
         this.currentFile = fileState
         this.selectionWordCount = null
+        this.selectionMenu = null
+        this.selectionFormats = {}
         if (fileState && typeof fileState.markdown === 'string') {
           const { id, markdown, cursor, history, pathname, scrollTop, muyaIndexCursor } = fileState
           window.DIRNAME = pathname ? window.path.dirname(pathname) : ''
@@ -1206,7 +1216,7 @@ export const useEditorStore = defineStore('editor', {
       window.electron.ipcRenderer.send(
         'mt::editor-selection-changed',
         windowId,
-        createApplicationMenuState(changes)
+        (this.selectionMenu = createApplicationMenuState(changes))
       )
     },
 
@@ -1230,7 +1240,7 @@ export const useEditorStore = defineStore('editor', {
       window.electron.ipcRenderer.send(
         'mt::update-format-menu',
         windowId,
-        createSelectionFormatState(formats)
+        (this.selectionFormats = createSelectionFormatState(formats))
       )
     },
 
@@ -1444,7 +1454,7 @@ export const useEditorStore = defineStore('editor', {
       if (zoom !== zoomFactor) {
         preferencesStore.SET_SINGLE_PREFERENCE({ type: 'zoom', value: zoomFactor })
       }
-      window.electron.webFrame.setZoomFactor(zoomFactor)
+      keepReadingPlace(() => window.electron.webFrame.setZoomFactor(zoomFactor))
     },
 
     LISTEN_WINDOW_ZOOM(): void {
@@ -1487,7 +1497,7 @@ export const useEditorStore = defineStore('editor', {
 })
 
 
-interface ApplicationMenuState {
+export interface ApplicationMenuState {
   alertType?: string
   canGithubAlerts?: boolean
   isDisabled: boolean

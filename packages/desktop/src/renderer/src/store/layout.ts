@@ -2,6 +2,7 @@ import { computed, ref, watch, onScopeDispose } from 'vue'
 import { defineStore } from 'pinia'
 import bus from '../bus'
 import { usePreferencesStore } from './preferences'
+import { keepReadingPlace } from '@/util/keepReadingPlace'
 import type { WindowLayoutState } from '@shared/types/applicationState'
 import { createDefaultLayout } from '@shared/applicationState/defaults'
 
@@ -32,8 +33,14 @@ export const useLayoutStore = defineStore('layout', () => {
   let changed: (() => void) | undefined
   const showToc = outlineVisible
   const rightColumn = ref(defaultLayout.sidebar.activeView)
+  const searchScope = ref<'folder' | 'openDocuments'>('folder')
   const showSideBar = ref(defaultLayout.sidebar.visible)
-  const showTabBar = ref(defaultLayout.tabBar.visible)
+  // A global preference, not window state: every way of creating a window must keep the choice.
+  const showTabBar = computed({
+    get: () => preferencesStore.showTabBar,
+    set: (value: boolean) =>
+      preferencesStore.SET_SINGLE_PREFERENCE({ type: 'showTabBar', value })
+  })
   const sideBarWidth = ref(defaultLayout.sidebar.preferredWidthPx)
   const viewportWidth = ref(window.innerWidth)
   const updateViewport = (): void => {
@@ -45,25 +52,67 @@ export const useLayoutStore = defineStore('layout', () => {
     Math.max(220, viewportWidth.value - 320)
   )
 
+  // Focus only suppresses the panels; the stored visibility stays the user's intent.
+  // Advanced focus is a temporary view of this window: never stored, never restored.
+  const immersive = ref(false)
+  const immersiveHighlight = ref(false)
+  const focusLayout = computed(
+    () => immersive.value || preferencesStore.documentLayout === 'focus'
+  )
+  function SET_IMMERSIVE(value: boolean): void {
+    if (value !== immersive.value) keepReadingPlace(() => { immersive.value = value })
+  }
+  const sideBarShown = computed(() => showSideBar.value && !focusLayout.value)
+
+  function LEAVE_FOCUS_LAYOUT(): void {
+    SET_IMMERSIVE(false)
+    if (preferencesStore.documentLayout === 'focus')
+      preferencesStore.SET_SINGLE_PREFERENCE({ type: 'documentLayout', value: 'document' })
+  }
+
+  const formatPanelShown = computed(() => preferencesStore.showFormatPanel && !focusLayout.value)
+  function TOGGLE_FORMAT_PANEL(): void {
+    const value = !formatPanelShown.value
+    if (value && focusLayout.value) LEAVE_FOCUS_LAYOUT()
+    preferencesStore.SET_SINGLE_PREFERENCE({ type: 'showFormatPanel', value })
+  }
+
   const effectiveSideBarWidth = computed<number>(() => {
-    return showSideBar.value ? Math.min(Number(sideBarWidth.value), sideBarMaximumWidth.value) : 0
+    return sideBarShown.value ? Math.min(Number(sideBarWidth.value), sideBarMaximumWidth.value) : 0
   })
+
+  function SET_SEARCH_SCOPE(scope: 'folder' | 'openDocuments'): void {
+    searchScope.value = scope === 'openDocuments' ? 'openDocuments' : 'folder'
+  }
 
   function SET_LAYOUT(
     layout: LayoutPartial
   ): void {
-    if (layout.rightColumn !== undefined)
-      rightColumn.value = layout.rightColumn === 'search' ? 'search' : 'files'
-    if (layout.showSideBar !== undefined) showSideBar.value = !!layout.showSideBar
-    if (layout.showTabBar !== undefined) showTabBar.value = !!layout.showTabBar
-    if (layout.sideBarWidth !== undefined)
-      sideBarWidth.value = normalizeSideBarWidth(layout.sideBarWidth)
+    keepReadingPlace(() => {
+      // Asking for a specific side bar view is asking to see it.
+      if (layout.rightColumn && layout.showSideBar && focusLayout.value) LEAVE_FOCUS_LAYOUT()
+      if (layout.rightColumn !== undefined)
+        rightColumn.value = layout.rightColumn === 'search' ? 'search' : 'files'
+      if (layout.showSideBar !== undefined) showSideBar.value = !!layout.showSideBar
+      if (layout.showTabBar !== undefined) showTabBar.value = !!layout.showTabBar
+      if (layout.sideBarWidth !== undefined)
+        sideBarWidth.value = normalizeSideBarWidth(layout.sideBarWidth)
+    })
   }
 
   function TOGGLE_LAYOUT_ENTRY(entryName: 'showSideBar' | 'showTabBar' | 'showToc'): void {
-    if (entryName === 'showToc') outlineVisible.value = !outlineVisible.value
-    else if (entryName === 'showSideBar') showSideBar.value = !showSideBar.value
-    else showTabBar.value = !showTabBar.value
+    keepReadingPlace(() => {
+      if (focusLayout.value && entryName !== 'showTabBar') {
+        // The panel is hidden by Focus, so the request reveals it instead of toggling it unseen.
+        LEAVE_FOCUS_LAYOUT()
+        if (entryName === 'showToc') outlineVisible.value = true
+        else showSideBar.value = true
+        return
+      }
+      if (entryName === 'showToc') outlineVisible.value = !outlineVisible.value
+      else if (entryName === 'showSideBar') showSideBar.value = !showSideBar.value
+      else showTabBar.value = !showTabBar.value
+    })
   }
 
   function SET_SIDE_BAR_WIDTH(
@@ -91,6 +140,8 @@ export const useLayoutStore = defineStore('layout', () => {
       TOGGLE_LAYOUT_ENTRY(entryName as 'showSideBar' | 'showTabBar' | 'showToc')
       DISPATCH_LAYOUT_MENU_ITEMS()
     })
+
+    bus.on('view:reading-focus', () => SET_IMMERSIVE(!immersive.value))
 
     bus.on('view:toggle-layout-entry', (entryName: unknown) => {
       const name = entryName as 'showSideBar' | 'showTabBar' | 'showToc'
@@ -122,7 +173,6 @@ export const useLayoutStore = defineStore('layout', () => {
     showSideBar.value = state.sidebar.visible
     rightColumn.value = state.sidebar.activeView
     sideBarWidth.value = normalizeSideBarWidth(state.sidebar.preferredWidthPx)
-    showTabBar.value = state.tabBar.visible
     outlineVisible.value = state.outline.visible
     outlinePosition.value = state.outline.position
     outlineWidth.value = state.outline.preferredWidthPx
@@ -198,6 +248,8 @@ export const useLayoutStore = defineStore('layout', () => {
   )
 
   watch(showToc, DISPATCH_LAYOUT_MENU_ITEMS)
+  // The preference can also change in another window.
+  watch(showTabBar, DISPATCH_LAYOUT_MENU_ITEMS)
 
   return {
     outlinePosition,
@@ -211,10 +263,19 @@ export const useLayoutStore = defineStore('layout', () => {
     SET_OPENED_FILES,
     showToc,
     rightColumn,
+    searchScope,
     showSideBar,
     showTabBar,
     sideBarWidth,
     effectiveSideBarWidth,
+    focusLayout,
+    immersive,
+    immersiveHighlight,
+    SET_IMMERSIVE,
+    sideBarShown,
+    formatPanelShown,
+    TOGGLE_FORMAT_PANEL,
+    SET_SEARCH_SCOPE,
     SET_LAYOUT,
     TOGGLE_LAYOUT_ENTRY,
     SET_SIDE_BAR_WIDTH,

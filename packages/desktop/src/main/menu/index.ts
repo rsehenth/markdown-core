@@ -49,6 +49,7 @@ interface ThemeMenuChange {
 class AppMenu {
   private _documentModes = new Map<number, boolean>()
   private _documentPresence = new Map<number, boolean>()
+  private _logAnalysis = new Map<number, boolean>()
 
   private _applyDocumentMode(windowId: number, update?: (menu: Menu) => void): void {
     const menu = this.windowMenus.get(windowId)?.menu
@@ -61,7 +62,8 @@ class AppMenu {
     applyReadingMenu(
       menu,
       this._documentModes.get(windowId) ?? false,
-      this._documentPresence.get(windowId) ?? true
+      this._documentPresence.get(windowId) ?? true,
+      this._logAnalysis.get(windowId) ?? false
     )
   }
 
@@ -171,6 +173,7 @@ class AppMenu {
   removeWindowMenu(windowId: number): void {
     this._documentModes.delete(windowId)
     this._documentPresence.delete(windowId)
+    this._logAnalysis.delete(windowId)
     // NOTE: Shortcut handler is automatically unregistered when window is closed.
     const { activeWindowId } = this
     this.windowMenus.delete(windowId)
@@ -404,11 +407,12 @@ class AppMenu {
   }
 
   _listenForIpcMain(): void {
-    onRendererMessage('mt::update-document-mode', (event, readOnly: boolean, hasDocument: boolean = true) => {
+    onRendererMessage('mt::update-document-mode', (event, readOnly: boolean, hasDocument: boolean = true, logAnalysis: boolean = false) => {
       const win = BrowserWindow.fromWebContents(event.sender)
       if (!win) return
       this._documentModes.set(win.id, readOnly)
       this._documentPresence.set(win.id, hasDocument)
+      this._logAnalysis.set(win.id, logAnalysis)
       this._applyDocumentMode(win.id)
     })
     onRendererMessage('mt::add-recently-used-document', (_e, pathname: string) => {

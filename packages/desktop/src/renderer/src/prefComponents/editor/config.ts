@@ -59,6 +59,12 @@ export const getTrimTrailingNewlineOptions = (): PrefSelectOption<number>[] => [
   }
 ]
 
+export const getDocumentLayoutOptions = (): PrefSelectOption<string>[] =>
+  ['document', 'wide', 'technical', 'focus'].map((value) => ({
+    label: t(`documentLayout.${value}`),
+    value
+  }))
+
 export const getTextDirectionOptions = (): PrefSelectOption<string>[] => [
   {
     label: t('preferences.editor.misc.textDirection.ltr'),

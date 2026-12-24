@@ -47,6 +47,17 @@ Markdown Core is an Electron + Vue 3 Markdown editor and viewer derived from Mar
 - Prefer mocked clipboard operations and isolated testing.
 - Never log or store personal clipboard contents.
 - If real clipboard testing is explicitly authorized, minimize side effects and explain any data that cannot be restored safely.
+- **Automated tests must never read, write or clear the owner's real clipboard.** No exception is implied by running "only one" spec or by restoring the content afterwards.
+
+Before running any Playwright test:
+
+1. Select spec files by explicit path (`test/e2e/<name>.spec.ts`), never by a generic filter. Path arguments are matched against the full path, so a word that also appears in the worktree folder name selects the whole suite.
+2. Run the same command with `--list` first and read the exact list of selected tests.
+3. Check the selected specs and every helper they import for clipboard access: `clipboard`, `clipboardHelpers`, copy, cut or paste shortcuts and menu items, and UI buttons that copy.
+4. Use only mocks or isolated fixtures. A spec that exercises UI near copy or paste must replace the clipboard entry points before interacting (see `test/e2e/format-panel.spec.ts`).
+5. Stop if the selection includes an incompatible test.
+
+Never run the full E2E suite without the owner's explicit authorization.
 
 ## Performance and Architecture Policy
 
@@ -61,6 +72,17 @@ Markdown Core is an Electron + Vue 3 Markdown editor and viewer derived from Mar
 - Do not introduce complexity without a demonstrated technical benefit.
 
 These rules are mandatory for all present and future development stages. Technology choices must be justified by measurable benefits, not popularity or unnecessary architectural complexity. The objective is a fast, reliable, maintainable Markdown editor, not a large or unnecessarily complex IDE.
+
+## Design Policy (mandatory, all stages)
+
+1. Use the Sculta skill to create any new original visual asset.
+2. Reuse the existing official assets whenever they are sufficient.
+3. Do not create generic illustrations or unnecessary decorative elements.
+4. If Sculta is unavailable, do not create new assets by another method without the owner's approval.
+5. Review interface changes with the Impeccable and MengTo skills when they are available.
+6. Preserve accessibility, contrast, visual identity and consistency across themes.
+7. Do not copy the interface of other software wholesale.
+8. Prefer a functional, minimal interface.
 
 ## Documentation and Language Policy
 

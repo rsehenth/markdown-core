@@ -25,6 +25,12 @@ import {
   isDocumentViewReady,
   onDocumentViewChange
 } from './documentViewState'
+import { forgetPositions, recallPosition, rememberPosition } from './readingPositions'
+import {
+  applyNavigationTarget,
+  clearPendingNavigation,
+  takePendingNavigation
+} from './viewNavigation'
 import notice from './notification'
 import bus from '../bus'
 import { t } from '@/i18n'
@@ -66,6 +72,7 @@ class WindowSession {
       this._interactionEpoch++
       // An unready editor must not apply its old view after the user starts interacting.
       this._pendingRestore = null
+      clearPendingNavigation()
     }
     for (const name of ['pointerdown', 'keydown', 'beforeinput', 'wheel']) {
       document.addEventListener(name, interacted, { capture: true, passive: true })
@@ -97,7 +104,10 @@ class WindowSession {
       ipc.on('mt::state::documents-ended', (_event, ids) => {
         for (const id of ids) {
           const file = this._editor.tabs.find((file) => file.id === id)
-          if (file) this._editor.FORCE_CLOSE_TAB(file)
+          if (file) {
+            this._remember(file)
+            this._editor.FORCE_CLOSE_TAB(file)
+          }
           this._observed.delete(id)
         }
       })
@@ -126,7 +136,9 @@ class WindowSession {
     this._stops.push(
       ipc.on('mt::state::prepare-close', (_event, request) => {
         if (request.contextToken !== this._context?.contextToken) return
-        void requestWindowCheckpoint(request.transactionId).catch((error) => this._failure(error))
+        void requestWindowCheckpoint(request.transactionId)
+          .then(() => this._editor.tabs.forEach((file) => this._remember(file)))
+          .catch((error) => this._failure(error))
       })
     )
     setSessionActions({
@@ -203,8 +215,19 @@ class WindowSession {
     await this._flush()
   }
 
+  // Written when a document leaves the window, never while it scrolls.
+  private _remember(file: IFileState): void {
+    if (!this._preferences.restoreReadingPosition) forgetPositions()
+    else if (file.pathname && file.viewState) rememberPosition(file.pathname, file.viewState)
+  }
+
   private _file(payload: ManagedDocumentPayload): IFileState {
     const { document, markdown } = payload
+    // The session's own view wins; the history covers documents closed earlier.
+    const recalled =
+      !document.view && document.resource.kind === 'file' && this._preferences.restoreReadingPosition
+        ? recallPosition(document.resource.location.path)
+        : null
     const file = createDocumentState(
       {
         filename: document.title,
@@ -216,13 +239,13 @@ class WindowSession {
         ...document.saveFormat,
         cursor: deepClone(document.view?.muyaSelection ?? null),
         muyaIndexCursor: deepClone(document.view?.sourceSelection ?? null),
-        scrollTop: document.view?.renderedScrollTopPx ?? 0
+        scrollTop: (document.view ?? recalled)?.renderedScrollTopPx ?? 0
       },
       document.id
     )
     file.lastSavedMarkdown = document.content.kind === 'disk' ? markdown : undefined
-    file.viewState = deepClone(document.view)
-    file.tocCollapsedKeys = [...(document.view?.collapsedOutlineKeys ?? [])]
+    file.viewState = deepClone(document.view ?? recalled)
+    file.tocCollapsedKeys = [...((document.view ?? recalled)?.collapsedOutlineKeys ?? [])]
     this._observed.set(document.id, {
       markdown,
       format: JSON.stringify(getOptionsFromState(file)),
@@ -326,7 +349,10 @@ class WindowSession {
     const selection = nameInput ? [nameInput.selectionStart, nameInput.selectionEnd] as const : null
     for (const id of payload.replacedDocumentIds ?? []) {
       const replaced = this._editor.tabs.find((file) => file.id === id)
-      if (replaced) this._editor.FORCE_CLOSE_TAB(replaced)
+      if (replaced) {
+        this._remember(replaced)
+        this._editor.FORCE_CLOSE_TAB(replaced)
+      }
       this._observed.delete(id)
     }
     const file = this._file(payload)
@@ -411,6 +437,8 @@ class WindowSession {
     const keys = await restoreDocumentView(id, markdown, file.viewState ?? null, isCurrent, pending.capture !== null)
     // Mode handoffs retain live fold edits; only document restoration reapplies saved keys.
     if (isCurrent() && !pending.capture) file.tocCollapsedKeys = keys
+    const navigation = takePendingNavigation(id)
+    if (navigation && isCurrent()) applyNavigationTarget(navigation, id)
   }
 
   private _flush(transactionId: string | null = null): Promise<PersistResult> {
@@ -550,6 +578,7 @@ class WindowSession {
 
   private async _close(ids: string[]): Promise<void> {
     if (!ids.length || !this._context) return
+    await this._captureActiveView()
     await window.electron.ipcRenderer.invoke(
       'mt::state::close-documents',
       this._context.contextToken,

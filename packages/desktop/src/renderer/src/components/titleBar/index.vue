@@ -27,7 +27,6 @@
         <app-toolbar group="start" />
       </div>
       <div
-        v-if="titleBarStyle !== 'native' || isOsx"
         class="title"
         @dblclick.stop="toggleMaxmizeOnMacOS"
       >
@@ -37,36 +36,44 @@
             class="save-dot"
             :class="{ show: !isSaved }"
           />
-          <span class="path">
-            <bdi dir="ltr">
-              <span
-                v-for="(path, index) of paths"
-                :key="index"
+          <span
+            class="path"
+            :title="pathname || undefined"
+          >
+            <template
+              v-for="(path, index) of paths"
+              :key="index"
+            >
+              <bdi
+                class="segment"
+                :class="{ root: index === 0 }"
+              >{{ path }}</bdi>
+              <el-icon
+                class="path-arrow"
+                :size="12"
               >
-                {{ path }}
-                <el-icon
-                  class="path-arrow"
-                  :size="12"
-                >
-                  <ArrowRight />
-                </el-icon>
-              </span>
-              <span
-                class="filename"
-                :class="{ isOsx: platform === 'darwin' }"
-                @click="rename"
-              >
-                {{ filename }}
-              </span>
-            </bdi>
+                <ArrowRight />
+              </el-icon>
+            </template>
+            <span
+              v-if="paths.length > 1"
+              class="elided"
+              aria-hidden="true"
+            >… ›</span>
+            <span
+              class="filename"
+              :class="{ isOsx: platform === 'darwin' }"
+              @click="rename"
+            >
+              <bdi>{{ filename }}</bdi>
+            </span>
+            <span
+              v-if="!pathname"
+              class="unsaved-hint"
+            >— {{ t('titleBar.unsavedDocument') }}</span>
           </span>
         </span>
       </div>
-      <!-- The OS title bar already names the file; keep the two toolbar groups apart. -->
-      <div
-        v-if="titleBarStyle === 'native' && !isOsx"
-        class="title-spacer"
-      />
       <div class="right-toolbar">
         <app-toolbar group="end" />
       </div>
@@ -319,9 +326,6 @@ img {
   display: flex;
   align-items: center;
 }
-.title-spacer {
-  flex: 1;
-}
 .title {
   flex: 1;
   min-width: 0;
@@ -351,22 +355,67 @@ div.title > span {
   justify-content: center;
 }
 
-/* Workaround for GH#339: the RTL context clips an over-long path from the left
-   so the filename stays visible. The save dot is a sibling rather than a child
-   so that clipping can never swallow it. */
+/* Narrow windows squeeze the middle directories first; the root and the
+   filename stay readable (GH#339) and the tooltip carries the full path. */
 div.title > span > .path {
-  direction: rtl;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   overflow: hidden;
-  text-overflow: clip;
   white-space: nowrap;
   min-width: 0;
+  /* A drag region swallows hover, so the tooltip needs the text itself to opt out. */
+  -webkit-app-region: no-drag;
 }
-
-/* The RTL context above only exists to clip long paths from the left. Isolating
-   each segment keeps an RTL folder name from dragging its separator — or the
-   segments around it — out of order. */
-div.title > span > .path > bdi > span {
+.path > .segment,
+.path > .filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
   unicode-bidi: isolate;
+}
+.path > .segment {
+  flex: 0 1000 auto;
+  min-width: 1.5em;
+}
+.path > .segment.root {
+  flex-shrink: 0;
+  max-width: 30%;
+}
+.path > .filename {
+  flex: 0 1 auto;
+  min-width: 4em;
+}
+.path > .path-arrow,
+.path > .unsaved-hint {
+  flex-shrink: 0;
+}
+.unsaved-hint {
+  color: var(--editorColor50);
+}
+.path > .elided {
+  display: none;
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .path > .segment:not(.root),
+  .path > .segment:not(.root) + .path-arrow {
+    display: none;
+  }
+  .path > .elided {
+    display: inline;
+  }
+  /* The status bar says the same, and the name needs the room. */
+  .path > .unsaved-hint {
+    display: none;
+  }
+  /* A percentage of this little room would cut the drive letter itself. */
+  .path > .segment.root {
+    max-width: 8em;
+  }
+  div.title span .path {
+    gap: 2px;
+  }
 }
 
 .title-bar .title .filename.isOsx:hover {

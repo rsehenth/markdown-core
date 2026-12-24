@@ -2,6 +2,9 @@
   <div
     class="side-bar-toc"
     :class="[{ 'side-bar-toc-overflow': !wordWrapInToc, 'side-bar-toc-wordwrap': wordWrapInToc }]"
+    @wheel.passive="browseOutline"
+    @pointerdown="browseOutline"
+    @keydown="browseOutline"
   >
     <el-tree
       v-if="keyedToc.length"
@@ -17,6 +20,7 @@
       :indent="10"
       :icon="ArrowRight"
       @node-click="handleClick"
+      @node-contextmenu="handleContextMenu"
       @node-expand="onExpand"
       @node-collapse="onCollapse"
     >
@@ -48,9 +52,14 @@
 import { documentViewChanged } from '@/services/documentViewState'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useEditorStore } from '@/store/editor'
+import { useNavigationStore } from '@/store/navigation'
 import { usePreferencesStore } from '@/store/preferences'
 import { deriveKeyedToc, type KeyedTocNode } from '@/util/tocKeys'
 import { sanitize, TOC_DOMPURIFY_CONFIG } from '@/util/dompurify'
+import { extractMarkdownSection } from '@/util/markdownSections'
+import { resolveTocHeadingElement } from '@/util/tocNavigation'
+import { popupContextMenu, type ContextMenuItem } from '@/contextMenu/popupMenu'
+import notice from '@/services/notification'
 import bus from '../../bus'
 import { storeToRefs } from 'pinia'
 import { ArrowRight } from '@element-plus/icons-vue'
@@ -64,12 +73,17 @@ const editorStore = useEditorStore()
 const preferencesStore = usePreferencesStore()
 
 const tocTreeRef = ref<TreeInstance | null>(null)
-// Heading updates during a TOC jump describe the animation's intermediate
-// sections; they must not move the outline the user is browsing.
+// Heading updates during a TOC jump or while the user browses the tree describe
+// intermediate sections; they must not move the outline the user is reading.
 let preserveOutlinePosition = false
+let userBrowsingOutline = false
+const browseOutline = (): void => {
+  userBrowsingOutline = true
+}
 const resumeFollowingDocument = (event: Event): void => {
   if (event.target instanceof Element && event.target.closest('.document-body')) {
     preserveOutlinePosition = false
+    userBrowsingOutline = false
   }
 }
 const navigationEvents = ['wheel', 'pointerdown', 'keydown'] as const
@@ -116,6 +130,7 @@ const collapsedKeys = computed(() => new Set(currentFile.value?.tocCollapsedKeys
 let restoringTree = false
 watch(() => currentFile.value?.id, () => {
   preserveOutlinePosition = false
+  userBrowsingOutline = false
 })
 
 const onCollapse = (data: { key?: string }): void => {
@@ -229,7 +244,7 @@ const revealActiveHeading = async(): Promise<void> => {
   }
   if (!node) return
   tree.setCurrentKey(node.key, false)
-  if (preserveOutlinePosition) return
+  if (preserveOutlinePosition || userBrowsingOutline) return
   const label = Array.from(treeElement.querySelectorAll<HTMLElement>('[data-toc-key]'))
     .find(element => element.dataset.tocKey === node.key)
   if (!label) return
@@ -244,7 +259,80 @@ const handleClick = (data: { slug?: unknown }): void => {
   // Skip headings without usable slugs; the editor resolves scroll targets by slug.
   if (typeof data.slug !== 'string' || data.slug.length === 0) return
   preserveOutlinePosition = true
+  useNavigationStore().recordCurrent('heading')
   bus.emit('scroll-to-header', data.slug)
+}
+
+const copySection = async(index: number): Promise<void> => {
+  editorStore.flushActiveEditor()
+  const markdown = editorStore.currentFile?.markdown ?? ''
+  const section = extractMarkdownSection(markdown, index)
+  if (!section) {
+    void notice.notify({
+      title: t('navigation.copySection'),
+      message: t('navigation.copySectionFailed'),
+      type: 'error',
+      showConfirm: false,
+      time: 3000
+    })
+    return
+  }
+  let copied: boolean
+  try {
+    copied = Boolean(await window.electron.clipboard.writeText(section))
+  } catch {
+    copied = false
+  }
+  if (copied) {
+    void notice.notify({
+      title: t('navigation.copySection'),
+      message: t('navigation.copySectionSuccess'),
+      type: 'info',
+      showConfirm: false,
+      time: 2000
+    })
+  } else {
+    void notice.notify({
+      title: t('navigation.copySection'),
+      message: t('navigation.copySectionFailed'),
+      type: 'error',
+      showConfirm: false,
+      time: 3000
+    })
+  }
+}
+
+const handleContextMenu = (event: MouseEvent, data: KeyedTocNode): void => {
+  event.preventDefault()
+  event.stopPropagation()
+  if (typeof data.slug !== 'string') return
+  const index = editorStore.listToc.findIndex((item) => item.slug === data.slug)
+  if (index < 0) return
+  const items: ContextMenuItem[] = [
+    {
+      id: 'copy-section',
+      label: t('navigation.copySection'),
+      click: () => {
+        void copySection(index)
+      }
+    }
+  ]
+  const sourceActive = !!document.querySelector('.source-code .CodeMirror')
+  if (!sourceActive) {
+    const container = document.querySelector<HTMLElement>('.editor-component') ?? document.documentElement
+    const heading = resolveTocHeadingElement(container, editorStore.listToc, data.slug)
+    const toggle = heading?.querySelector<HTMLElement>(':scope > .mu-fold-toggle')
+    const folded = toggle?.getAttribute('aria-expanded') === 'false'
+    items.push({
+      id: 'toggle-section-fold',
+      label: t(folded ? 'navigation.expandSection' : 'navigation.collapseSection'),
+      enabled: !!toggle,
+      click: () => {
+        bus.emit('heading-fold', { index, folded: !folded })
+      }
+    })
+  }
+  popupContextMenu(items, { x: event.clientX, y: event.clientY })
 }
 </script>
 

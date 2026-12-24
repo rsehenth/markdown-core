@@ -3,20 +3,13 @@ import type { ElectronApplication, Page } from 'playwright'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import * as path from 'node:path'
-import { clickMenuById, launchElectron, openProjectFolder, sendIpcToRenderer } from './helpers'
+import { clickMenuById, launchElectron, openProjectFolder, openViaDialog, sendIpcToRenderer } from './helpers'
 
 const expectTabBar = async(app: ElectronApplication, page: Page, visible: boolean) => {
   await expect(page.locator('.editor-tabs')).toBeVisible({ visible })
   await expect.poll(() => app.evaluate(({ Menu }) =>
     Menu.getApplicationMenu()?.getMenuItemById('tabBarMenuItem')?.checked
   )).toBe(visible)
-}
-
-const openFile = async(app: ElectronApplication, pathname: string) => {
-  await app.evaluate(({ BrowserWindow, ipcMain }, target) => {
-    const win = BrowserWindow.getAllWindows()[0]
-    ipcMain.emit('app-open-file-by-id', win.id, target)
-  }, pathname)
 }
 
 test.describe('Issue #5581 tab bar visibility', () => {
@@ -50,7 +43,7 @@ test.describe('Issue #5581 tab bar visibility', () => {
   for (const remaining of [0, 1]) {
     test(`hidden tab bar stays hidden after closing to ${remaining} files and reopening`, async() => {
       const tabs = page.locator('.tabs-container > li')
-      await openFile(app, path.join(directory, 'second.md'))
+      await openViaDialog(app, page, 'mt::cmd-open-file', path.join(directory, 'second.md'))
       await expect(tabs).toHaveCount(2)
       await clickMenuById(app, 'tabBarMenuItem')
       await expectTabBar(app, page, false)
@@ -62,9 +55,9 @@ test.describe('Issue #5581 tab bar visibility', () => {
       if (remaining === 0) await expect(page.locator('.recent-files-projects')).toBeVisible()
       await expectTabBar(app, page, false)
 
-      await openFile(app, path.join(directory, 'first.md'))
+      await openViaDialog(app, page, 'mt::cmd-open-file', path.join(directory, 'first.md'))
       await expect(tabs).toHaveCount(1)
-      await openFile(app, path.join(directory, 'second.md'))
+      await openViaDialog(app, page, 'mt::cmd-open-file', path.join(directory, 'second.md'))
       await expect(tabs).toHaveCount(2)
       await expectTabBar(app, page, false)
 
@@ -92,7 +85,7 @@ test.describe('Issue #5581 tab bar visibility', () => {
 
     await clickMenuById(app, 'tabBarMenuItem')
     await expectTabBar(app, page, true)
-    await openFile(app, path.join(directory, 'second.md'))
+    await openViaDialog(app, page, 'mt::cmd-open-file', path.join(directory, 'second.md'))
     await expect(page.locator('.tabs-container > li')).toHaveCount(2)
     await expectTabBar(app, page, true)
   })

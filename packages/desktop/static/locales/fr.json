@@ -302,7 +302,8 @@
       "lastModified": "Modifié",
       "unavailable": "—",
       "open": "Ouvrir les statistiques du document"
-    }
+    },
+    "unsavedDocument": "Non enregistré sur le disque"
   },
   "commandPalette": {
     "placeholder": "Tapez une commande à exécuter",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Langue de l’interface"
       },
-      "openingMode": "Mode d’ouverture"
+      "openingMode": "Mode d’ouverture",
+      "restoreReadingPosition": "Rouvrir les documents là où la lecture s’est arrêtée"
     },
     "editor": {
       "title": "Éditeur",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Saisissez un nombre suivi de px, ch ou %, par exemple 800px.",
         "codeFontFamily": "Police du code",
         "codeFontFamilyNotes": "S’applique au code en ligne et aux blocs de code.",
-        "semanticHighlighting": "Mettre en évidence les mots d’état comme PASS, WARN et ERROR en mode lecture"
+        "semanticHighlighting": "Mettre en évidence les mots d’état comme PASS, WARN et ERROR en mode lecture",
+        "documentLayout": "Disposition du document",
+        "documentLayoutNotes": "Modifie uniquement la présentation des documents, jamais leur contenu."
       },
       "codeBlock": {
         "title": "Bloc de code",
@@ -580,7 +584,10 @@
         "autoCheck": "Lier les tâches parentes et leurs sous-tâches",
         "autoNormalizeLineEndings": "Normaliser automatiquement les fins de ligne en LF à l'ouverture",
         "wrapCodeBlocks": "Retour à la ligne des blocs de code",
-        "sourceCodeLineNumbers": "Afficher les numéros de ligne en mode code source"
+        "sourceCodeLineNumbers": "Afficher les numéros de ligne en mode code source",
+        "sourceCodeLineWrapping": "Renvoyer les longues lignes dans le code source et les fichiers texte",
+        "lineGuides": "Guides de ligne",
+        "highlightActiveLine": "Surligner la ligne active"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Recharger les images",
       "textDirection": "Direction du texte",
       "actualSize": "Taille réelle",
-      "devToggleDeveloperTools": "Basculer les outils de développement"
+      "devToggleDeveloperTools": "Basculer les outils de développement",
+      "readingFocus": "Affichage : lecture concentrée"
     },
     "tabs": {
       "cycleForward": "Cycle vers l'avant",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "Fermer {name}",
-      "preview": "{name}, onglet d’aperçu"
+      "preview": "{name}, onglet d’aperçu",
+      "list": "Documents ouverts"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "Options d’affichage",
+    "viewOptionsSource": "Code source et fichiers texte",
+    "viewLineNumbers": "Numéros de ligne",
+    "viewWrap": "Retour à la ligne",
+    "viewActiveLine": "Surligner la ligne active"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "Passez d’un document à l’autre grâce aux onglets plus clairs et aux chemins complets. Adaptez l’espace avec les mises en page de lecture, les guides de ligne et le panneau de mise en forme.",
+      "reading": "Choisissez un préréglage ou activez la lecture concentrée. Ajoutez un signet, retrouvez votre position ou recherchez dans les documents ouverts, y compris les modifications non enregistrées.",
+      "logs": "Ouvrez l’analyse des journaux pour filtrer par niveau, atteindre les lignes correspondantes ou exporter les résultats. Le document d’origine reste intact."
     }
+  },
+  "documentLayout": {
+    "document": "Document",
+    "wide": "Large",
+    "technical": "Éditeur technique",
+    "focus": "Concentration"
+  },
+  "formatPanel": {
+    "title": "Panneau de mise en forme",
+    "hide": "Masquer le panneau de mise en forme",
+    "unavailableHere": "{name} : indisponible à la position du curseur",
+    "text": "Texte",
+    "paragraph": "Paragraphe",
+    "insert": "Insérer",
+    "appearance": "Apparence",
+    "blocked": {
+      "readOnly": "Mode lecture : l'édition est désactivée. Les réglages d'apparence restent disponibles.",
+      "source": "Les boutons de mise en forme fonctionnent en mode édition, pas en mode source.",
+      "plainText": "Fichier texte brut : la mise en forme Markdown n'est pas disponible."
+    },
+    "alignment": "Markdown ne permet pas d'aligner un paragraphe. Pour aligner une colonne, utilisez la barre du tableau.",
+    "alignLeft": "Aligner à gauche",
+    "alignCenter": "Centrer",
+    "alignRight": "Aligner à droite",
+    "widthOverridden": "Les mises en page Large et Technique utilisent toute la largeur."
+  },
+  "readingPreset": {
+    "title": "Préréglage de lecture",
+    "comfortable": "Confortable",
+    "compact": "Compact",
+    "extended": "Lecture prolongée",
+    "technical": "Technique",
+    "custom": "Personnalisé",
+    "paragraphSpacing": "Espacement des paragraphes (em)",
+    "pageMargin": "Marge latérale (px)"
+  },
+  "focusReading": {
+    "title": "Lecture concentrée",
+    "enter": "Passer en lecture concentrée",
+    "exit": "Quitter",
+    "progress": "Progression de lecture",
+    "textSize": "Taille du texte",
+    "smaller": "Réduire le texte",
+    "larger": "Agrandir le texte",
+    "highlight": "Mettre en évidence le paragraphe"
+  },
+  "navigation": {
+    "title": "Navigation",
+    "menu": "Navigation",
+    "history": "Historique de navigation",
+    "back": "Retour",
+    "forward": "Avancer",
+    "bookmarks": "Signets",
+    "addBookmark": "Ajouter un signet",
+    "noBookmarks": "Aucun signet dans ce document",
+    "renameBookmark": "Renommer le signet",
+    "removeBookmark": "Supprimer le signet",
+    "bookmarkLine": "Ligne {line}",
+    "bookmarkDefault": "Signet {index}",
+    "bookmarkFailed": "Impossible d’ajouter un signet ici",
+    "goToLine": "Aller à la ligne",
+    "goToLinePlaceholder": "Numéro de ligne",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Saisissez une ligne entre 1 et {count}",
+    "goToLineUnavailable": "Aller à la ligne est disponible en mode Source et dans les fichiers texte",
+    "go": "Aller",
+    "searchOpenDocuments": "Rechercher dans les documents ouverts",
+    "searchScope": "Portée de la recherche",
+    "searchScopeFolder": "Dossiers",
+    "searchScopeOpen": "Documents ouverts",
+    "searchOpenPlaceholder": "Rechercher dans les documents ouverts",
+    "searchOpenResultInfo": "{matchCount} correspondances dans {documentCount} documents",
+    "searchCancelled": "Recherche annulée",
+    "searchOpenLimited": "Recherche limitée aux {count} premières correspondances",
+    "untitled": "Sans titre",
+    "copySection": "Copier la section en Markdown",
+    "copySectionSuccess": "Section copiée en Markdown",
+    "copySectionFailed": "Impossible de copier la section",
+    "expandSection": "Développer la section",
+    "collapseSection": "Réduire la section"
+  },
+  "logAnalysis": {
+    "title": "Analyse de journal",
+    "exit": "Quitter l’analyse de journal",
+    "analyzing": "Analyse… {percent} %",
+    "totalLines": "{total} lignes",
+    "shownLines": "{shown} lignes sur {total}",
+    "levels": "Filtrer par niveau",
+    "noLevels": "Aucun niveau de journal reconnu",
+    "noResults": "Aucune ligne ne correspond aux filtres",
+    "search": "Rechercher dans les lignes",
+    "previous": "Occurrence précédente",
+    "next": "Occurrence suivante",
+    "originalLine": "Aller à la ligne d’origine",
+    "originalLineHint": "Afficher cette ligne avec son contexte",
+    "clearFilters": "Effacer les filtres",
+    "showFilters": "Afficher les filtres",
+    "hideFilters": "Masquer les filtres",
+    "copyExport": "Copier et exporter",
+    "copyDocument": "Copier tout le document",
+    "copyResults": "Copier les résultats filtrés",
+    "exportResults": "Exporter les résultats filtrés…",
+    "exported": "Exporté",
+    "exportFailed": "Échec de l’exportation"
   }
 }

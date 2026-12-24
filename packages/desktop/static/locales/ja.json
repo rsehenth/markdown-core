@@ -302,7 +302,8 @@
       "lastModified": "変更日時",
       "unavailable": "—",
       "open": "文書の統計を開く"
-    }
+    },
+    "unsavedDocument": "ディスクに未保存"
   },
   "commandPalette": {
     "placeholder": "実行するコマンドの入力",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "表示言語"
       },
-      "openingMode": "開くモード"
+      "openingMode": "開くモード",
+      "restoreReadingPosition": "前回読んでいた位置で文書を開く"
     },
     "editor": {
       "title": "エディタ",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "数値の後に px、ch、% のいずれかを付けて入力してください (例 : 800px)。",
         "codeFontFamily": "コードのフォント",
         "codeFontFamilyNotes": "インラインコードとコードブロックに適用されます。",
-        "semanticHighlighting": "閲覧モードで PASS、WARN、ERROR などのステータス語を強調表示する"
+        "semanticHighlighting": "閲覧モードで PASS、WARN、ERROR などのステータス語を強調表示する",
+        "documentLayout": "ドキュメントのレイアウト",
+        "documentLayoutNotes": "表示方法のみを変更し、内容は変更しません。"
       },
       "codeBlock": {
         "title": "コードブロック",
@@ -580,7 +584,10 @@
         "autoCheck": "親子タスクのチェックを連動",
         "autoNormalizeLineEndings": "開くときに改行コードを自動的に LF へ統一",
         "wrapCodeBlocks": "コードブロックを折り返し",
-        "sourceCodeLineNumbers": "ソースコードモードで行番号を表示"
+        "sourceCodeLineNumbers": "ソースコードモードで行番号を表示",
+        "sourceCodeLineWrapping": "ソースコードとテキストファイルで長い行を折り返す",
+        "lineGuides": "行ガイド",
+        "highlightActiveLine": "現在の行を強調表示"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "画像を再読み込み",
       "textDirection": "テキスト方向",
       "actualSize": "実際のサイズ",
-      "devToggleDeveloperTools": "開発者ツールの切り替え"
+      "devToggleDeveloperTools": "開発者ツールの切り替え",
+      "readingFocus": "表示: 集中読書"
     },
     "tabs": {
       "cycleForward": "前方に循環",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "{name} を閉じる",
-      "preview": "{name}、プレビュータブ"
+      "preview": "{name}、プレビュータブ",
+      "list": "開いているドキュメント"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "表示オプション",
+    "viewOptionsSource": "ソースコードとテキストファイル",
+    "viewLineNumbers": "行番号",
+    "viewWrap": "折り返し",
+    "viewActiveLine": "現在の行の強調表示"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "見やすいタブと完全なパスで文書を切り替えられます。閲覧レイアウト、行ガイド、書式設定パネルで作業スペースを調整できます。",
+      "reading": "閲覧プリセットを選択するか、集中閲覧を開始できます。ブックマークを追加したり、読んでいた位置に戻ったり、未保存の変更を含めて開いている文書を検索したりできます。",
+      "logs": "ログ分析では、レベルで絞り込み、一致する行への移動、結果の書き出しができます。元の文書はそのままです。"
     }
+  },
+  "documentLayout": {
+    "document": "文書",
+    "wide": "ワイド",
+    "technical": "テクニカルエディター",
+    "focus": "集中"
+  },
+  "formatPanel": {
+    "title": "書式パネル",
+    "hide": "書式パネルを隠す",
+    "unavailableHere": "{name}: カーソル位置では使用できません",
+    "text": "テキスト",
+    "paragraph": "段落",
+    "insert": "挿入",
+    "appearance": "外観",
+    "blocked": {
+      "readOnly": "閲覧モードでは編集できません。外観の設定は使用できます。",
+      "source": "書式ボタンはソースモードではなく編集モードで使用できます。",
+      "plainText": "プレーンテキストファイルでは Markdown の書式は使用できません。"
+    },
+    "alignment": "Markdown には段落の配置指定がありません。表の列は表のツールバーで揃えます。",
+    "alignLeft": "左揃え",
+    "alignCenter": "中央揃え",
+    "alignRight": "右揃え",
+    "widthOverridden": "ワイドと技術レイアウトは全幅を使用します。"
+  },
+  "readingPreset": {
+    "title": "読書プリセット",
+    "comfortable": "快適",
+    "compact": "コンパクト",
+    "extended": "長文読書",
+    "technical": "技術文書",
+    "custom": "カスタム",
+    "paragraphSpacing": "段落の間隔 (em)",
+    "pageMargin": "左右の余白 (px)"
+  },
+  "focusReading": {
+    "title": "集中読書",
+    "enter": "集中読書を開始",
+    "exit": "終了",
+    "progress": "読書の進み具合",
+    "textSize": "文字サイズ",
+    "smaller": "文字を小さく",
+    "larger": "文字を大きく",
+    "highlight": "段落を強調表示"
+  },
+  "navigation": {
+    "title": "ナビゲーション",
+    "menu": "ナビゲーション",
+    "history": "閲覧履歴",
+    "back": "戻る",
+    "forward": "進む",
+    "bookmarks": "ブックマーク",
+    "addBookmark": "ブックマークを追加",
+    "noBookmarks": "このドキュメントにブックマークはありません",
+    "renameBookmark": "ブックマーク名を変更",
+    "removeBookmark": "ブックマークを削除",
+    "bookmarkLine": "{line} 行目",
+    "bookmarkDefault": "ブックマーク {index}",
+    "bookmarkFailed": "ここにブックマークを追加できませんでした",
+    "goToLine": "行へ移動",
+    "goToLinePlaceholder": "行番号",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "1 から {count} の行を入力してください",
+    "goToLineUnavailable": "行へ移動はソースモードとテキストファイルで利用できます",
+    "go": "移動",
+    "searchOpenDocuments": "開いているドキュメントを検索",
+    "searchScope": "検索範囲",
+    "searchScopeFolder": "フォルダー",
+    "searchScopeOpen": "開いているドキュメント",
+    "searchOpenPlaceholder": "開いているドキュメントを検索",
+    "searchOpenResultInfo": "{documentCount} 個のドキュメントで {matchCount} 件一致",
+    "searchCancelled": "検索をキャンセルしました",
+    "searchOpenLimited": "検索は最初の {count} 件に制限されました",
+    "untitled": "無題",
+    "copySection": "セクションを Markdown としてコピー",
+    "copySectionSuccess": "セクションを Markdown としてコピーしました",
+    "copySectionFailed": "セクションをコピーできませんでした",
+    "expandSection": "セクションを展開",
+    "collapseSection": "セクションを折りたたむ"
+  },
+  "logAnalysis": {
+    "title": "ログ解析",
+    "exit": "ログ解析を終了",
+    "analyzing": "解析中… {percent}%",
+    "totalLines": "{total} 行",
+    "shownLines": "{total} 行中 {shown} 行",
+    "levels": "レベルで絞り込む",
+    "noLevels": "ログレベルが見つかりません",
+    "noResults": "条件に一致する行はありません",
+    "search": "行を検索",
+    "previous": "前の一致",
+    "next": "次の一致",
+    "originalLine": "元の行へ移動",
+    "originalLineHint": "この行を前後の内容とともに表示",
+    "clearFilters": "絞り込みを解除",
+    "showFilters": "フィルターを表示",
+    "hideFilters": "フィルターを隠す",
+    "copyExport": "コピーとエクスポート",
+    "copyDocument": "文書全体をコピー",
+    "copyResults": "絞り込み結果をコピー",
+    "exportResults": "絞り込み結果をエクスポート…",
+    "exported": "エクスポートしました",
+    "exportFailed": "エクスポートに失敗しました"
   }
 }

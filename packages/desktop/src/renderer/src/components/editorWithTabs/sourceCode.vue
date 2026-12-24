@@ -2,6 +2,7 @@
   <div
     ref="sourceCodeContainer"
     class="source-code"
+    :style="{ lineHeight }"
     @scroll.passive="handleScroll"
   />
 </template>
@@ -12,8 +13,9 @@ import {
   captureSourceHistory,
   restoreSourceHistory
 } from '../../services/documentMode'
-import { ref, shallowRef, markRaw, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { computed, ref, shallowRef, markRaw, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useEditorStore } from '@/store/editor'
+import { useLayoutStore } from '@/store/layout'
 import { usePreferencesStore } from '@/store/preferences'
 
 import { registerSourceViewState, documentViewChanged } from '@/services/documentViewState'
@@ -67,6 +69,12 @@ const {
   theme,
   sourceCode,
   sourceCodeLineNumbers,
+  sourceCodeLineWrapping,
+  highlightActiveLine,
+  codeFontFamily,
+  codeFontSize,
+  lineHeight,
+  documentLayout,
   texMathDollars,
   texMathGfm,
   texMathSingleBackslash,
@@ -88,8 +96,32 @@ watch(
   }
 )
 
+watch(documentLayout, () => {
+  // CodeMirror caches its geometry; re-measure after the new CSS applies.
+  nextTick(() => editor.value?.refresh())
+})
+
 watch(sourceCodeLineNumbers, (value) => {
   editor.value?.setOption('lineNumbers', value)
+})
+
+watch(sourceCodeLineWrapping, (value) => {
+  editor.value?.setOption('lineWrapping', value)
+})
+
+const { immersive, immersiveHighlight } = storeToRefs(useLayoutStore())
+const activeLine = computed(
+  () => highlightActiveLine.value || (immersive.value && immersiveHighlight.value)
+)
+watch(activeLine, (value) => {
+  editor.value?.setOption('styleActiveLine', value)
+})
+
+// Type changes move every line; CodeMirror has to measure again or the cursor drifts.
+watch([codeFontFamily, codeFontSize, lineHeight], async () => {
+  await nextTick()
+  await document.fonts.ready
+  editor.value?.refresh()
 })
 
 // A fresh instance reads these at mount; the watch is for a preference changed
@@ -488,8 +520,8 @@ onMounted(() => {
     value: markdown,
     lineNumbers: sourceCodeLineNumbers.value,
     autofocus: true,
-    lineWrapping: true,
-    styleActiveLine: true,
+    lineWrapping: sourceCodeLineWrapping.value,
+    styleActiveLine: activeLine.value,
     readOnly: !!props.readOnly,
     extraKeys: getSourceExtraKeys(isWindows),
     direction: textDirection,

@@ -46,8 +46,12 @@
           class="welcome-done"
         >
           <h3>{{ t('welcome.news.title', { version: offer.version }) }}</h3>
-          <p>{{ t('welcome.news.guide') }}</p>
-          <p>{{ t('welcome.news.existingProfiles') }}</p>
+          <p><strong>{{ t('welcome.news.edition') }}</strong></p>
+          <ul class="welcome-points">
+            <li>{{ t('welcome.news.workspace') }}</li>
+            <li>{{ t('welcome.news.reading') }}</li>
+            <li>{{ t('welcome.news.logs') }}</li>
+          </ul>
         </div>
 
         <div

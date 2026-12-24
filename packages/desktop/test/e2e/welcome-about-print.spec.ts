@@ -163,6 +163,7 @@ test('a first start with a file shows the guide over that file, without changing
 
 test('an existing profile is offered the guide with what is new, over its restored documents', async() => {
   const userDataDir = scratch()
+  writeFileSync(join(userDataDir, 'welcome-state.json'), JSON.stringify({ version: '1.1.0' }))
   writeFileSync(
     join(userDataDir, 'preferences.json'),
     JSON.stringify({ language: 'en', theme: 'dark', followSystemTheme: false })
@@ -181,6 +182,8 @@ test('an existing profile is offered the guide with what is new, over its restor
     await expect(dialog).toBeVisible()
     await expect(dialog.locator('[data-step="news"]')).toHaveAttribute('aria-current', 'step')
     await expect(dialog).toContainText(en.welcome.news.title.replace('{version}', version))
+    await expect(dialog).toContainText(en.welcome.news.edition)
+    await expect(dialog).toContainText(en.welcome.news.logs)
     await expectUntouched(page, file)
     await shot(page, 'welcome-news-dark')
     await dialog.locator('[data-step="appearance"]').click()

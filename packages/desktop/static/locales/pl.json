@@ -302,7 +302,8 @@
       "lastModified": "Zmodyfikowano",
       "unavailable": "—",
       "open": "Otwórz statystyki dokumentu"
-    }
+    },
+    "unsavedDocument": "Niezapisany na dysku"
   },
   "commandPalette": {
     "placeholder": "Wpisz polecenie do wykonania",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Język interfejsu"
       },
-      "openingMode": "Tryb otwierania"
+      "openingMode": "Tryb otwierania",
+      "restoreReadingPosition": "Otwieraj dokumenty tam, gdzie przerwano czytanie"
     },
     "editor": {
       "title": "Edytor",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Wpisz liczbę z jednostką px, ch lub %, np. 800px.",
         "codeFontFamily": "Czcionka kodu",
         "codeFontFamilyNotes": "Dotyczy kodu w linii i bloków kodu.",
-        "semanticHighlighting": "Wyróżniaj słowa statusu, takie jak PASS, WARN i ERROR, w trybie czytania"
+        "semanticHighlighting": "Wyróżniaj słowa statusu, takie jak PASS, WARN i ERROR, w trybie czytania",
+        "documentLayout": "Układ dokumentu",
+        "documentLayoutNotes": "Zmienia tylko sposób wyświetlania dokumentów, nigdy ich treść."
       },
       "codeBlock": {
         "title": "Blok kodu",
@@ -580,7 +584,10 @@
         "autoCheck": "Powiąż zadania nadrzędne i podrzędne",
         "autoNormalizeLineEndings": "Przy otwieraniu automatycznie ujednolicaj końce linii do LF",
         "wrapCodeBlocks": "Zawijaj bloki kodu",
-        "sourceCodeLineNumbers": "Pokaż numery linii w trybie kodu źródłowego"
+        "sourceCodeLineNumbers": "Pokaż numery linii w trybie kodu źródłowego",
+        "sourceCodeLineWrapping": "Zawijaj długie wiersze w kodzie źródłowym i plikach tekstowych",
+        "lineGuides": "Linie pomocnicze wierszy",
+        "highlightActiveLine": "Wyróżniaj aktywny wiersz"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Wczytaj ponownie obrazy",
       "textDirection": "Kierunek tekstu",
       "actualSize": "Rzeczywisty rozmiar",
-      "devToggleDeveloperTools": "Przełącz narzędzia deweloperskie"
+      "devToggleDeveloperTools": "Przełącz narzędzia deweloperskie",
+      "readingFocus": "Widok: tryb skupienia"
     },
     "tabs": {
       "cycleForward": "Następna karta",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "Zamknij {name}",
-      "preview": "{name}, karta podglądu"
+      "preview": "{name}, karta podglądu",
+      "list": "Otwarte dokumenty"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "Opcje widoku",
+    "viewOptionsSource": "Kod źródłowy i pliki tekstowe",
+    "viewLineNumbers": "Numery wierszy",
+    "viewWrap": "Zawijanie wierszy",
+    "viewActiveLine": "Wyróżnienie aktywnego wiersza"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "Przełączaj dokumenty za pomocą czytelniejszych kart i pełnych ścieżek. Dostosuj miejsce pracy dzięki układom czytania, liniom pomocniczym i panelowi formatowania.",
+      "reading": "Wybierz ustawienie wstępne lub włącz tryb skupienia. Dodaj zakładkę, wróć do miejsca czytania lub przeszukaj otwarte dokumenty wraz z niezapisanymi zmianami.",
+      "logs": "Otwórz analizę logów, aby filtrować według poziomu, przechodzić do pasujących wierszy lub eksportować wyniki. Oryginalny dokument pozostaje bez zmian."
     }
+  },
+  "documentLayout": {
+    "document": "Dokument",
+    "wide": "Szeroki",
+    "technical": "Edytor techniczny",
+    "focus": "Skupienie"
+  },
+  "formatPanel": {
+    "title": "Panel formatowania",
+    "hide": "Ukryj panel formatowania",
+    "unavailableHere": "{name}: niedostępne w miejscu kursora",
+    "text": "Tekst",
+    "paragraph": "Akapit",
+    "insert": "Wstaw",
+    "appearance": "Wygląd",
+    "blocked": {
+      "readOnly": "Tryb czytania: edycja jest wyłączona. Ustawienia wyglądu nadal działają.",
+      "source": "Przyciski formatowania działają w trybie edycji, nie w trybie źródłowym.",
+      "plainText": "Zwykły plik tekstowy: formatowanie Markdown jest niedostępne."
+    },
+    "alignment": "Markdown nie obsługuje wyrównywania akapitów. Kolumnę wyrównasz na pasku tabeli.",
+    "alignLeft": "Wyrównaj do lewej",
+    "alignCenter": "Wyśrodkuj",
+    "alignRight": "Wyrównaj do prawej",
+    "widthOverridden": "Układy szeroki i techniczny używają pełnej szerokości."
+  },
+  "readingPreset": {
+    "title": "Ustawienie czytania",
+    "comfortable": "Wygodne",
+    "compact": "Zwarte",
+    "extended": "Długie czytanie",
+    "technical": "Techniczne",
+    "custom": "Własne",
+    "paragraphSpacing": "Odstęp między akapitami (em)",
+    "pageMargin": "Margines boczny (px)"
+  },
+  "focusReading": {
+    "title": "Tryb skupienia",
+    "enter": "Włącz tryb skupienia",
+    "exit": "Zakończ skupienie",
+    "progress": "Postęp czytania",
+    "textSize": "Rozmiar tekstu",
+    "smaller": "Mniejszy tekst",
+    "larger": "Większy tekst",
+    "highlight": "Wyróżnij akapit"
+  },
+  "navigation": {
+    "title": "Nawigacja",
+    "menu": "Nawigacja",
+    "history": "Historia nawigacji",
+    "back": "Wstecz",
+    "forward": "Dalej",
+    "bookmarks": "Zakładki",
+    "addBookmark": "Dodaj zakładkę",
+    "noBookmarks": "Brak zakładek w tym dokumencie",
+    "renameBookmark": "Zmień nazwę zakładki",
+    "removeBookmark": "Usuń zakładkę",
+    "bookmarkLine": "Wiersz {line}",
+    "bookmarkDefault": "Zakładka {index}",
+    "bookmarkFailed": "Nie można tu dodać zakładki",
+    "goToLine": "Przejdź do wiersza",
+    "goToLinePlaceholder": "Numer wiersza",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Wpisz wiersz od 1 do {count}",
+    "goToLineUnavailable": "Przejdź do wiersza jest dostępne w trybie źródła i w plikach tekstowych",
+    "go": "Przejdź",
+    "searchOpenDocuments": "Szukaj w otwartych dokumentach",
+    "searchScope": "Zakres wyszukiwania",
+    "searchScopeFolder": "Foldery",
+    "searchScopeOpen": "Otwarte dokumenty",
+    "searchOpenPlaceholder": "Szukaj w otwartych dokumentach",
+    "searchOpenResultInfo": "{matchCount} dopasowań w {documentCount} dokumentach",
+    "searchCancelled": "Wyszukiwanie anulowane",
+    "searchOpenLimited": "Wyszukiwanie ograniczone do pierwszych {count} dopasowań",
+    "untitled": "Bez tytułu",
+    "copySection": "Kopiuj sekcję jako Markdown",
+    "copySectionSuccess": "Sekcja skopiowana jako Markdown",
+    "copySectionFailed": "Nie można skopiować sekcji",
+    "expandSection": "Rozwiń sekcję",
+    "collapseSection": "Zwiń sekcję"
+  },
+  "logAnalysis": {
+    "title": "Analiza logów",
+    "exit": "Zakończ analizę logów",
+    "analyzing": "Analizowanie… {percent}%",
+    "totalLines": "Wiersze: {total}",
+    "shownLines": "Wiersze: {shown} z {total}",
+    "levels": "Filtruj według poziomu",
+    "noLevels": "Nie rozpoznano poziomów logów",
+    "noResults": "Żaden wiersz nie pasuje do filtrów",
+    "search": "Szukaj w wierszach",
+    "previous": "Poprzednie wystąpienie",
+    "next": "Następne wystąpienie",
+    "originalLine": "Przejdź do oryginalnego wiersza",
+    "originalLineHint": "Pokaż ten wiersz wraz z otoczeniem",
+    "clearFilters": "Wyczyść filtry",
+    "showFilters": "Pokaż filtry",
+    "hideFilters": "Ukryj filtry",
+    "copyExport": "Kopiowanie i eksport",
+    "copyDocument": "Kopiuj cały dokument",
+    "copyResults": "Kopiuj przefiltrowane wyniki",
+    "exportResults": "Eksportuj przefiltrowane wyniki…",
+    "exported": "Wyeksportowano",
+    "exportFailed": "Eksport nie powiódł się"
   }
 }

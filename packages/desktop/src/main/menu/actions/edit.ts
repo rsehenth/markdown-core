@@ -127,6 +127,24 @@ export const findInFolder = (win: Win): void => {
   edit(win, 'findInFolder')
 }
 
+const runRendererCommand = (win: Win, commandId: string): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::execute-command-by-id', commandId)
+  }
+}
+
+export const editorGoToLine = (win: Win): void => {
+  runRendererCommand(win, COMMANDS.EDIT_GO_TO_LINE)
+}
+
+export const editorFindInOpenDocuments = (win: Win): void => {
+  edit(win, 'findInOpenDocuments')
+}
+
+export const editorAddBookmark = (win: Win): void => {
+  runRendererCommand(win, COMMANDS.EDIT_ADD_BOOKMARK)
+}
+
 export const edit = (win: Win, type: string): void => {
   if (win && win.webContents) {
     win.webContents.send('mt::editor-edit-action', type)
@@ -177,6 +195,9 @@ export const loadEditCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.EDIT_DUPLICATE, editorDuplicate)
   commandManager.add(COMMANDS.EDIT_FIND, editorFind)
   commandManager.add(COMMANDS.EDIT_FIND_IN_FOLDER, findInFolder)
+  commandManager.add(COMMANDS.EDIT_FIND_IN_OPEN_DOCUMENTS, editorFindInOpenDocuments)
+  commandManager.add(COMMANDS.EDIT_GO_TO_LINE, editorGoToLine)
+  commandManager.add(COMMANDS.EDIT_ADD_BOOKMARK, editorAddBookmark)
   commandManager.add(COMMANDS.EDIT_FIND_NEXT, editorFindNext)
   commandManager.add(COMMANDS.EDIT_FIND_PREVIOUS, editorFindPrevious)
   commandManager.add(COMMANDS.EDIT_PASTE, nativePaste)

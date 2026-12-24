@@ -285,8 +285,8 @@ export const delaySessionStateWrites = async(app: ElectronApplication, delayMs: 
  * `marker` (a markdown file inside `root`) appears in the tree.
  *
  * A launch argument cannot be used: the launcher passes the app path first, so
- * a second directory would open a second window. This uses the same internal
- * channel as the side bar's "Open Folder" dialog, which starts the watcher.
+ * a second directory would open a second window. This goes through the "Open
+ * Folder" command with a stubbed dialog: main-process channels are private.
  */
 export const openProjectFolder = async(
   app: ElectronApplication,
@@ -295,12 +295,25 @@ export const openProjectFolder = async(
   marker: string,
   timeout = 20000
 ): Promise<void> => {
-  await app.evaluate(({ BrowserWindow, ipcMain }, target) => {
-    const win = BrowserWindow.getAllWindows()[0]
-    if (!win) throw new Error('no editor window')
-    ipcMain.emit('app-open-directory-by-id', win.id, target, true)
-  }, root)
+  await openViaDialog(app, page, 'mt::cmd-open-folder', root)
   await page.locator('.tree-wrapper').getByTitle(marker, { exact: true }).waitFor({ timeout })
+}
+
+/** Runs an "Open ..." command as if the user picked `target` in its dialog. */
+export const openViaDialog = async(
+  app: ElectronApplication,
+  page: Page,
+  command: 'mt::cmd-open-file' | 'mt::cmd-open-folder',
+  target: string
+): Promise<void> => {
+  await app.evaluate(({ dialog }, picked) => {
+    const original = dialog.showOpenDialog
+    dialog.showOpenDialog = (async() => {
+      dialog.showOpenDialog = original
+      return { canceled: false, filePaths: [picked] }
+    }) as typeof original
+  }, target)
+  await page.evaluate((channel) => window.electron.ipcRenderer.send(channel), command)
 }
 
 export const toggleReadingMode = async(page: Page): Promise<void> => {

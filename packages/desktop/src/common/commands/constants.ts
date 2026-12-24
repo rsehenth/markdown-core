@@ -1,5 +1,6 @@
 const COMMANDS = Object.freeze({
   VIEW_READ_ONLY_MODE: 'view.read-only-mode',
+  VIEW_LOG_ANALYSIS: 'view.log-analysis',
   EDIT_COPY: 'edit.copy',
   EDIT_COPY_ALL: 'edit.copy-all',
   EDIT_COPY_AS_HTML: 'edit.copy-as-html',
@@ -10,6 +11,9 @@ const COMMANDS = Object.freeze({
   EDIT_DUPLICATE: 'edit.duplicate',
   EDIT_FIND: 'edit.find',
   EDIT_FIND_IN_FOLDER: 'edit.find-in-folder',
+  EDIT_FIND_IN_OPEN_DOCUMENTS: 'edit.find-in-open-documents',
+  EDIT_GO_TO_LINE: 'edit.go-to-line',
+  EDIT_ADD_BOOKMARK: 'edit.add-bookmark',
   EDIT_FIND_NEXT: 'edit.find-next',
   EDIT_FIND_PREVIOUS: 'edit.find-previous',
   EDIT_PASTE: 'edit.paste',
@@ -94,6 +98,8 @@ const COMMANDS = Object.freeze({
   TABS_SWITCH_TO_THIRD: 'tabs.switchToThird',
 
   VIEW_COMMAND_PALETTE: 'view.command-palette',
+  VIEW_NAVIGATE_BACK: 'view.navigate-back',
+  VIEW_NAVIGATE_FORWARD: 'view.navigate-forward',
   VIEW_DEV_RELOAD: 'view.dev-reload',
   VIEW_FOCUS_MODE: 'view.focus-mode',
   VIEW_FORCE_RELOAD_IMAGES: 'view.reload-images',

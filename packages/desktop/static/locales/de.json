@@ -302,7 +302,8 @@
       "lastModified": "Geändert",
       "unavailable": "—",
       "open": "Dokumentstatistik öffnen"
-    }
+    },
+    "unsavedDocument": "Nicht auf dem Datenträger gespeichert"
   },
   "commandPalette": {
     "placeholder": "Befehl zum Ausführen eingeben",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Oberflächensprache"
       },
-      "openingMode": "Öffnungsmodus"
+      "openingMode": "Öffnungsmodus",
+      "restoreReadingPosition": "Dokumente an der letzten Leseposition öffnen"
     },
     "editor": {
       "title": "Editor",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Geben Sie eine Zahl gefolgt von px, ch oder % ein, z. B. 800px.",
         "codeFontFamily": "Code-Schriftart",
         "codeFontFamilyNotes": "Gilt für Inline-Code und Codeblöcke.",
-        "semanticHighlighting": "Statuswörter wie PASS, WARN und ERROR im Lesemodus hervorheben"
+        "semanticHighlighting": "Statuswörter wie PASS, WARN und ERROR im Lesemodus hervorheben",
+        "documentLayout": "Dokumentlayout",
+        "documentLayoutNotes": "Ändert nur die Darstellung von Dokumenten, nie ihren Inhalt."
       },
       "codeBlock": {
         "title": "Code-Block",
@@ -580,7 +584,10 @@
         "autoCheck": "Über- und Unteraufgaben gemeinsam markieren",
         "autoNormalizeLineEndings": "Zeilenenden beim Öffnen automatisch auf LF normalisieren",
         "wrapCodeBlocks": "Code-Blöcke umbrechen",
-        "sourceCodeLineNumbers": "Zeilennummern im Quellcode-Modus anzeigen"
+        "sourceCodeLineNumbers": "Zeilennummern im Quellcode-Modus anzeigen",
+        "sourceCodeLineWrapping": "Lange Zeilen in Quelltext und Textdateien umbrechen",
+        "lineGuides": "Zeilenführungslinien",
+        "highlightActiveLine": "Aktive Zeile hervorheben"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Bilder neu laden",
       "textDirection": "Textrichtung",
       "actualSize": "Tatsächliche Größe",
-      "devToggleDeveloperTools": "Entwicklertools umschalten"
+      "devToggleDeveloperTools": "Entwicklertools umschalten",
+      "readingFocus": "Ansicht: Lesefokus"
     },
     "tabs": {
       "cycleForward": "Vorwärts wechseln",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "{name} schließen",
-      "preview": "{name}, Vorschauregister"
+      "preview": "{name}, Vorschauregister",
+      "list": "Geöffnete Dokumente"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "Ansichtsoptionen",
+    "viewOptionsSource": "Quelltext und Textdateien",
+    "viewLineNumbers": "Zeilennummern",
+    "viewWrap": "Zeilenumbruch",
+    "viewActiveLine": "Aktive Zeile hervorheben"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "Wechseln Sie mit übersichtlichen Tabs und vollständigen Pfaden zwischen Dokumenten. Leselayouts, Zeilenhilfen und die Formatierungsleiste schaffen Platz zum Arbeiten.",
+      "reading": "Wählen Sie eine Lesevoreinstellung oder den Lesefokus. Setzen Sie Lesezeichen, kehren Sie zur Leseposition zurück oder durchsuchen Sie offene Dokumente samt ungespeicherten Änderungen.",
+      "logs": "Filtern Sie in der Protokollanalyse nach Stufe, springen Sie zu Treffern oder exportieren Sie die Ergebnisse. Das Originaldokument bleibt erhalten."
     }
+  },
+  "documentLayout": {
+    "document": "Dokument",
+    "wide": "Breit",
+    "technical": "Technischer Editor",
+    "focus": "Fokus"
+  },
+  "formatPanel": {
+    "title": "Formatierungsleiste",
+    "hide": "Formatierungsleiste ausblenden",
+    "unavailableHere": "{name}: an der Cursorposition nicht verfügbar",
+    "text": "Text",
+    "paragraph": "Absatz",
+    "insert": "Einfügen",
+    "appearance": "Darstellung",
+    "blocked": {
+      "readOnly": "Lesemodus: Bearbeiten ist deaktiviert. Darstellungseinstellungen bleiben verfügbar.",
+      "source": "Die Formatierungsschaltflächen funktionieren im Bearbeitungsmodus, nicht im Quelltextmodus.",
+      "plainText": "Nur-Text-Datei: Markdown-Formatierung ist nicht verfügbar."
+    },
+    "alignment": "Markdown kennt keine Absatzausrichtung. Spalten richten Sie über die Tabellenleiste aus.",
+    "alignLeft": "Linksbündig",
+    "alignCenter": "Zentriert",
+    "alignRight": "Rechtsbündig",
+    "widthOverridden": "Die Layouts „Breit“ und „Technisch“ nutzen die volle Breite."
+  },
+  "readingPreset": {
+    "title": "Lesevoreinstellung",
+    "comfortable": "Angenehm",
+    "compact": "Kompakt",
+    "extended": "Langes Lesen",
+    "technical": "Technisch",
+    "custom": "Benutzerdefiniert",
+    "paragraphSpacing": "Absatzabstand (em)",
+    "pageMargin": "Seitenrand (px)"
+  },
+  "focusReading": {
+    "title": "Lesefokus",
+    "enter": "Lesefokus starten",
+    "exit": "Fokus beenden",
+    "progress": "Lesefortschritt",
+    "textSize": "Textgröße",
+    "smaller": "Text verkleinern",
+    "larger": "Text vergrößern",
+    "highlight": "Absatz hervorheben"
+  },
+  "navigation": {
+    "title": "Navigation",
+    "menu": "Navigation",
+    "history": "Verlauf",
+    "back": "Zurück",
+    "forward": "Vorwärts",
+    "bookmarks": "Lesezeichen",
+    "addBookmark": "Lesezeichen hinzufügen",
+    "noBookmarks": "Keine Lesezeichen in diesem Dokument",
+    "renameBookmark": "Lesezeichen umbenennen",
+    "removeBookmark": "Lesezeichen entfernen",
+    "bookmarkLine": "Zeile {line}",
+    "bookmarkDefault": "Lesezeichen {index}",
+    "bookmarkFailed": "Ein Lesezeichen konnte hier nicht hinzugefügt werden",
+    "goToLine": "Gehe zu Zeile",
+    "goToLinePlaceholder": "Zeilennummer",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Geben Sie eine Zeile zwischen 1 und {count} ein",
+    "goToLineUnavailable": "Gehe zu Zeile ist im Quellmodus und in Textdateien verfügbar",
+    "go": "Los",
+    "searchOpenDocuments": "Geöffnete Dokumente durchsuchen",
+    "searchScope": "Suchbereich",
+    "searchScopeFolder": "Ordner",
+    "searchScopeOpen": "Geöffnete Dokumente",
+    "searchOpenPlaceholder": "Geöffnete Dokumente durchsuchen",
+    "searchOpenResultInfo": "{matchCount} Treffer in {documentCount} Dokumenten",
+    "searchCancelled": "Suche abgebrochen",
+    "searchOpenLimited": "Suche auf die ersten {count} Treffer begrenzt",
+    "untitled": "Ohne Titel",
+    "copySection": "Abschnitt als Markdown kopieren",
+    "copySectionSuccess": "Abschnitt als Markdown kopiert",
+    "copySectionFailed": "Der Abschnitt konnte nicht kopiert werden",
+    "expandSection": "Abschnitt erweitern",
+    "collapseSection": "Abschnitt einklappen"
+  },
+  "logAnalysis": {
+    "title": "Protokollanalyse",
+    "exit": "Protokollanalyse beenden",
+    "analyzing": "Analyse läuft… {percent}%",
+    "totalLines": "{total} Zeilen",
+    "shownLines": "{shown} von {total} Zeilen",
+    "levels": "Nach Stufe filtern",
+    "noLevels": "Keine Protokollstufen erkannt",
+    "noResults": "Keine Zeile entspricht den Filtern",
+    "search": "Zeilen durchsuchen",
+    "previous": "Vorheriges Vorkommen",
+    "next": "Nächstes Vorkommen",
+    "originalLine": "Zur Originalzeile",
+    "originalLineHint": "Diese Zeile mit ihrem Umfeld anzeigen",
+    "clearFilters": "Filter zurücksetzen",
+    "showFilters": "Filter anzeigen",
+    "hideFilters": "Filter ausblenden",
+    "copyExport": "Kopieren und exportieren",
+    "copyDocument": "Gesamtes Dokument kopieren",
+    "copyResults": "Gefilterte Ergebnisse kopieren",
+    "exportResults": "Gefilterte Ergebnisse exportieren…",
+    "exported": "Exportiert",
+    "exportFailed": "Export fehlgeschlagen"
   }
 }

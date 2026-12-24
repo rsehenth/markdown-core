@@ -302,7 +302,8 @@
       "lastModified": "修改時間",
       "unavailable": "—",
       "open": "開啟文件統計"
-    }
+    },
+    "unsavedDocument": "尚未儲存到磁碟"
   },
   "commandPalette": {
     "placeholder": "輸入要執行的命令",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "介面語言"
       },
-      "openingMode": "開啟模式"
+      "openingMode": "開啟模式",
+      "restoreReadingPosition": "在上次閱讀位置重新開啟文件"
     },
     "editor": {
       "title": "編輯器",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "請輸入數字並帶上單位 px、ch 或 %，例如 800px。",
         "codeFontFamily": "程式碼字型",
         "codeFontFamilyNotes": "適用於行內程式碼和程式碼區塊。",
-        "semanticHighlighting": "在閱讀模式下醒目顯示 PASS、WARN、ERROR 等狀態詞"
+        "semanticHighlighting": "在閱讀模式下醒目顯示 PASS、WARN、ERROR 等狀態詞",
+        "documentLayout": "文件版面",
+        "documentLayoutNotes": "僅改變文件的顯示方式，不改變其內容。"
       },
       "codeBlock": {
         "title": "程式碼區塊",
@@ -580,7 +584,10 @@
         "autoCheck": "連動勾選父子任務",
         "autoNormalizeLineEndings": "開啟時自動將行尾標準化為 LF",
         "wrapCodeBlocks": "換行程式碼區塊",
-        "sourceCodeLineNumbers": "在原始碼模式中顯示行號"
+        "sourceCodeLineNumbers": "在原始碼模式中顯示行號",
+        "sourceCodeLineWrapping": "在原始碼與文字檔案中自動換行",
+        "lineGuides": "行參考線",
+        "highlightActiveLine": "醒目提示目前行"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "重新載入圖片",
       "textDirection": "文字方向",
       "actualSize": "實際大小",
-      "devToggleDeveloperTools": "切換開發者工具"
+      "devToggleDeveloperTools": "切換開發者工具",
+      "readingFocus": "檢視：專注閱讀"
     },
     "tabs": {
       "cycleForward": "向前循環",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "關閉 {name}",
-      "preview": "{name}，預覽分頁"
+      "preview": "{name}，預覽分頁",
+      "list": "已開啟的文件"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "檢視選項",
+    "viewOptionsSource": "原始碼與文字檔案",
+    "viewLineNumbers": "行號",
+    "viewWrap": "自動換行",
+    "viewActiveLine": "醒目提示目前行"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "使用更清楚的分頁和完整路徑在文件間切換。透過閱讀版面、行輔助線和格式面板調整工作區。",
+      "reading": "選擇閱讀預設或進入專注閱讀。新增書籤、回到閱讀位置，或搜尋已開啟的文件（包含尚未儲存的變更）。",
+      "logs": "開啟日誌分析，依層級篩選、跳至符合的行或匯出結果。原始文件保持不變。"
     }
+  },
+  "documentLayout": {
+    "document": "文件",
+    "wide": "寬版",
+    "technical": "技術編輯器",
+    "focus": "專注"
+  },
+  "formatPanel": {
+    "title": "格式面板",
+    "hide": "隱藏格式面板",
+    "unavailableHere": "{name}：游標位置無法使用",
+    "text": "文字",
+    "paragraph": "段落",
+    "insert": "插入",
+    "appearance": "外觀",
+    "blocked": {
+      "readOnly": "閱讀模式下無法編輯。外觀設定仍可使用。",
+      "source": "格式按鈕僅在編輯模式下可用，原始碼模式下不可用。",
+      "plainText": "純文字檔案無法使用 Markdown 格式。"
+    },
+    "alignment": "Markdown 不支援段落對齊。要對齊表格欄，請使用表格工具列。",
+    "alignLeft": "靠左對齊",
+    "alignCenter": "置中對齊",
+    "alignRight": "靠右對齊",
+    "widthOverridden": "寬版與技術版面使用完整寬度。"
+  },
+  "readingPreset": {
+    "title": "閱讀預設",
+    "comfortable": "舒適",
+    "compact": "緊湊",
+    "extended": "長時間閱讀",
+    "technical": "技術",
+    "custom": "自訂",
+    "paragraphSpacing": "段落間距 (em)",
+    "pageMargin": "左右邊界 (px)"
+  },
+  "focusReading": {
+    "title": "專注閱讀",
+    "enter": "進入專注閱讀",
+    "exit": "結束專注",
+    "progress": "閱讀進度",
+    "textSize": "文字大小",
+    "smaller": "縮小文字",
+    "larger": "放大文字",
+    "highlight": "醒目標示段落"
+  },
+  "navigation": {
+    "title": "導覽",
+    "menu": "導覽",
+    "history": "瀏覽記錄",
+    "back": "上一頁",
+    "forward": "下一頁",
+    "bookmarks": "書籤",
+    "addBookmark": "新增書籤",
+    "noBookmarks": "此文件沒有書籤",
+    "renameBookmark": "重新命名書籤",
+    "removeBookmark": "移除書籤",
+    "bookmarkLine": "第 {line} 行",
+    "bookmarkDefault": "書籤 {index}",
+    "bookmarkFailed": "無法在此新增書籤",
+    "goToLine": "前往行",
+    "goToLinePlaceholder": "行號",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "請輸入 1 到 {count} 之間的行號",
+    "goToLineUnavailable": "「前往行」在原始碼模式和文字檔中可用",
+    "go": "前往",
+    "searchOpenDocuments": "搜尋開啟的文件",
+    "searchScope": "搜尋範圍",
+    "searchScopeFolder": "資料夾",
+    "searchScopeOpen": "開啟的文件",
+    "searchOpenPlaceholder": "搜尋開啟的文件",
+    "searchOpenResultInfo": "在 {documentCount} 份文件中有 {matchCount} 筆相符",
+    "searchCancelled": "搜尋已取消",
+    "searchOpenLimited": "搜尋限制為前 {count} 筆相符",
+    "untitled": "未命名",
+    "copySection": "將章節複製為 Markdown",
+    "copySectionSuccess": "章節已複製為 Markdown",
+    "copySectionFailed": "無法複製章節",
+    "expandSection": "展開章節",
+    "collapseSection": "收合章節"
+  },
+  "logAnalysis": {
+    "title": "記錄分析",
+    "exit": "結束記錄分析",
+    "analyzing": "分析中… {percent}%",
+    "totalLines": "共 {total} 行",
+    "shownLines": "{total} 行中的 {shown} 行",
+    "levels": "依層級篩選",
+    "noLevels": "未辨識到記錄層級",
+    "noResults": "沒有符合篩選條件的行",
+    "search": "搜尋行",
+    "previous": "上一個",
+    "next": "下一個",
+    "originalLine": "前往原始行",
+    "originalLineHint": "顯示此行及其前後內容",
+    "clearFilters": "清除篩選",
+    "showFilters": "顯示篩選器",
+    "hideFilters": "隱藏篩選器",
+    "copyExport": "複製與匯出",
+    "copyDocument": "複製整份文件",
+    "copyResults": "複製篩選結果",
+    "exportResults": "匯出篩選結果…",
+    "exported": "已匯出",
+    "exportFailed": "匯出失敗"
   }
 }

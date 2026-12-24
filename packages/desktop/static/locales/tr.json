@@ -302,7 +302,8 @@
       "lastModified": "Değişti",
       "unavailable": "—",
       "open": "Belge istatistiklerini aç"
-    }
+    },
+    "unsavedDocument": "Diske kaydedilmedi"
   },
   "commandPalette": {
     "placeholder": "Çalıştırmak için bir komut yazın",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Arayüz dili"
       },
-      "openingMode": "Açılış modu"
+      "openingMode": "Açılış modu",
+      "restoreReadingPosition": "Belgeleri okumayı bıraktığınız yerde aç"
     },
     "editor": {
       "title": "Düzenleyici",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Bir sayının ardından px, ch veya % girin, örneğin 800px.",
         "codeFontFamily": "Kod yazı tipi",
         "codeFontFamilyNotes": "Satır içi kod ve kod blokları için geçerlidir.",
-        "semanticHighlighting": "Okuma modunda PASS, WARN ve ERROR gibi durum sözcüklerini vurgula"
+        "semanticHighlighting": "Okuma modunda PASS, WARN ve ERROR gibi durum sözcüklerini vurgula",
+        "documentLayout": "Belge düzeni",
+        "documentLayoutNotes": "Yalnızca belgelerin görünümünü değiştirir, içeriğini asla değiştirmez."
       },
       "codeBlock": {
         "title": "Kod Bloğu",
@@ -580,7 +584,10 @@
         "autoCheck": "Üst ve alt görevlerin işaretlerini bağla",
         "autoNormalizeLineEndings": "Açılışta satır sonlarını LF'ye otomatik normalleştir",
         "wrapCodeBlocks": "Kod bloklarını kaydır",
-        "sourceCodeLineNumbers": "Kaynak kod modunda satır numaralarını göster"
+        "sourceCodeLineNumbers": "Kaynak kod modunda satır numaralarını göster",
+        "sourceCodeLineWrapping": "Kaynak kodda ve metin dosyalarında uzun satırları kaydır",
+        "lineGuides": "Satır kılavuzları",
+        "highlightActiveLine": "Etkin satırı vurgula"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Görselleri Yeniden Yükle",
       "textDirection": "Metin Yönü",
       "actualSize": "Gerçek Boyut",
-      "devToggleDeveloperTools": "Geliştirici Araçlarını Aç/Kapat"
+      "devToggleDeveloperTools": "Geliştirici Araçlarını Aç/Kapat",
+      "readingFocus": "Görünüm: okuma odağı"
     },
     "tabs": {
       "cycleForward": "İleri Geç",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "Kapat: {name}",
-      "preview": "{name}, önizleme sekmesi"
+      "preview": "{name}, önizleme sekmesi",
+      "list": "Açık belgeler"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "Görünüm seçenekleri",
+    "viewOptionsSource": "Kaynak kod ve metin dosyaları",
+    "viewLineNumbers": "Satır numaraları",
+    "viewWrap": "Sözcük kaydırma",
+    "viewActiveLine": "Etkin satır vurgusu"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "Daha anlaşılır sekmeler ve tam yollarla belgeler arasında geçiş yapın. Okuma düzenleri, satır kılavuzları ve biçimlendirme paneliyle çalışma alanınızı düzenleyin.",
+      "reading": "Bir okuma ön ayarı seçin veya odaklı okumayı açın. Yer imi ekleyin, okuma konumunuza dönün ya da kaydedilmemiş değişiklikler dahil açık belgelerde arayın.",
+      "logs": "Günlük Analizi’nde düzeye göre filtreleyin, eşleşen satırlara gidin veya sonuçları dışa aktarın. Özgün belge korunur."
     }
+  },
+  "documentLayout": {
+    "document": "Belge",
+    "wide": "Geniş",
+    "technical": "Teknik düzenleyici",
+    "focus": "Odak"
+  },
+  "formatPanel": {
+    "title": "Biçimlendirme paneli",
+    "hide": "Biçimlendirme panelini gizle",
+    "unavailableHere": "{name}: imleç konumunda kullanılamaz",
+    "text": "Metin",
+    "paragraph": "Paragraf",
+    "insert": "Ekle",
+    "appearance": "Görünüm",
+    "blocked": {
+      "readOnly": "Okuma modu: düzenleme kapalı. Görünüm ayarları kullanılabilir.",
+      "source": "Biçimlendirme düğmeleri kaynak modunda değil, düzenleme modunda çalışır.",
+      "plainText": "Düz metin dosyası: Markdown biçimlendirmesi kullanılamaz."
+    },
+    "alignment": "Markdown'da paragraf hizalama yoktur. Sütun hizalamak için tablo araç çubuğunu kullanın.",
+    "alignLeft": "Sola hizala",
+    "alignCenter": "Ortala",
+    "alignRight": "Sağa hizala",
+    "widthOverridden": "Geniş ve Teknik düzenler tam genişliği kullanır."
+  },
+  "readingPreset": {
+    "title": "Okuma ön ayarı",
+    "comfortable": "Rahat",
+    "compact": "Sıkışık",
+    "extended": "Uzun okuma",
+    "technical": "Teknik",
+    "custom": "Özel",
+    "paragraphSpacing": "Paragraf aralığı (em)",
+    "pageMargin": "Yan boşluk (px)"
+  },
+  "focusReading": {
+    "title": "Okuma odağı",
+    "enter": "Okuma odağına geç",
+    "exit": "Odaktan çık",
+    "progress": "Okuma ilerlemesi",
+    "textSize": "Metin boyutu",
+    "smaller": "Metni küçült",
+    "larger": "Metni büyüt",
+    "highlight": "Paragrafı vurgula"
+  },
+  "navigation": {
+    "title": "Gezinme",
+    "menu": "Gezinme",
+    "history": "Gezinme geçmişi",
+    "back": "Geri",
+    "forward": "İleri",
+    "bookmarks": "Yer imleri",
+    "addBookmark": "Yer imi ekle",
+    "noBookmarks": "Bu belgede yer imi yok",
+    "renameBookmark": "Yer imini yeniden adlandır",
+    "removeBookmark": "Yer imini kaldır",
+    "bookmarkLine": "Satır {line}",
+    "bookmarkDefault": "Yer imi {index}",
+    "bookmarkFailed": "Buraya yer imi eklenemedi",
+    "goToLine": "Satıra git",
+    "goToLinePlaceholder": "Satır numarası",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "1 ile {count} arasında bir satır girin",
+    "goToLineUnavailable": "Satıra git Kaynak modunda ve metin dosyalarında kullanılabilir",
+    "go": "Git",
+    "searchOpenDocuments": "Açık belgelerde ara",
+    "searchScope": "Arama kapsamı",
+    "searchScopeFolder": "Klasörler",
+    "searchScopeOpen": "Açık belgeler",
+    "searchOpenPlaceholder": "Açık belgelerde ara",
+    "searchOpenResultInfo": "{documentCount} belgede {matchCount} eşleşme",
+    "searchCancelled": "Arama iptal edildi",
+    "searchOpenLimited": "Arama ilk {count} eşleşmeyle sınırlandı",
+    "untitled": "Başlıksız",
+    "copySection": "Bölümü Markdown olarak kopyala",
+    "copySectionSuccess": "Bölüm Markdown olarak kopyalandı",
+    "copySectionFailed": "Bölüm kopyalanamadı",
+    "expandSection": "Bölümü genişlet",
+    "collapseSection": "Bölümü daralt"
+  },
+  "logAnalysis": {
+    "title": "Günlük analizi",
+    "exit": "Günlük analizinden çık",
+    "analyzing": "Analiz ediliyor… %{percent}",
+    "totalLines": "{total} satır",
+    "shownLines": "{total} satırdan {shown}",
+    "levels": "Düzeye göre filtrele",
+    "noLevels": "Günlük düzeyi tanınmadı",
+    "noResults": "Filtrelere uyan satır yok",
+    "search": "Satırlarda ara",
+    "previous": "Önceki eşleşme",
+    "next": "Sonraki eşleşme",
+    "originalLine": "Özgün satıra git",
+    "originalLineHint": "Bu satırı çevresiyle birlikte göster",
+    "clearFilters": "Filtreleri temizle",
+    "showFilters": "Filtreleri göster",
+    "hideFilters": "Filtreleri gizle",
+    "copyExport": "Kopyala ve dışa aktar",
+    "copyDocument": "Tüm belgeyi kopyala",
+    "copyResults": "Filtrelenen sonuçları kopyala",
+    "exportResults": "Filtrelenen sonuçları dışa aktar…",
+    "exported": "Dışa aktarıldı",
+    "exportFailed": "Dışa aktarma başarısız"
   }
 }

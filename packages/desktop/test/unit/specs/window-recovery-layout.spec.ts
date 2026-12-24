@@ -104,6 +104,32 @@ describe('window-owned layout', () => {
       typewriter: true
     })
   })
+  it('hides panels in the Focus layout without losing them, and leaves it when one is requested', () => {
+    const layout = useLayoutStore()
+    const preferences = usePreferencesStore()
+    const state = createDefaultLayout()
+    state.sidebar.visible = true
+    layout.INITIALIZE_WINDOW_LAYOUT(state)
+    preferences.SET_SINGLE_PREFERENCE({ type: 'documentLayout', value: 'focus' })
+    expect(layout.sideBarShown).toBe(false)
+    expect(layout.effectiveSideBarWidth).toBe(0)
+    expect(layout.CAPTURE_WINDOW_LAYOUT().sidebar.visible).toBe(true)
+    // Asking for a suppressed panel must reveal it rather than toggle it off unseen.
+    layout.TOGGLE_LAYOUT_ENTRY('showSideBar')
+    expect(preferences.documentLayout).toBe('document')
+    expect(layout.sideBarShown).toBe(true)
+  })
+  it('keeps the tab bar choice as a preference that restored window state cannot undo', () => {
+    const layout = useLayoutStore()
+    layout.TOGGLE_LAYOUT_ENTRY('showTabBar')
+    expect(window.electron.ipcRenderer.send).toHaveBeenCalledWith(
+      'mt::set-user-preference',
+      { showTabBar: false }
+    )
+    layout.INITIALIZE_WINDOW_LAYOUT(createDefaultLayout())
+    expect(layout.showTabBar).toBe(false)
+    expect(layout.CAPTURE_WINDOW_LAYOUT().tabBar).toEqual({ visible: false })
+  })
   it('does not expand a hidden sidebar when a folder loads', () => {
     const layout = useLayoutStore()
     layout.INITIALIZE_WINDOW_LAYOUT(createDefaultLayout())

@@ -13,6 +13,38 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
       }
     },
     {
+      label: t('navigation.menu'),
+      submenu: [
+        {
+          id: 'navigateBackMenuItem',
+          label: t('navigation.back'),
+          accelerator: keybindings.getAccelerator('view.navigate-back') ?? undefined,
+          click(_item, focusedWindow) {
+            actions.navigateBack(focusedWindow as BrowserWindow | undefined)
+          }
+        },
+        {
+          id: 'navigateForwardMenuItem',
+          label: t('navigation.forward'),
+          accelerator: keybindings.getAccelerator('view.navigate-forward') ?? undefined,
+          click(_item, focusedWindow) {
+            actions.navigateForward(focusedWindow as BrowserWindow | undefined)
+          }
+        },
+        {
+          type: 'separator'
+        },
+        {
+          id: 'addBookmarkMenuItem',
+          label: t('navigation.addBookmark'),
+          accelerator: keybindings.getAccelerator('edit.add-bookmark') ?? undefined,
+          click(_item, focusedWindow) {
+            actions.addBookmark(focusedWindow as BrowserWindow | undefined)
+          }
+        }
+      ]
+    },
+    {
       type: 'separator'
     },
     {
@@ -22,6 +54,15 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
       accelerator: keybindings.getAccelerator('view.read-only-mode') ?? undefined,
       click(_item, focusedWindow) {
         ;(focusedWindow as BrowserWindow | undefined)?.webContents.send('mt::toggle-read-only')
+      }
+    },
+    {
+      id: 'logAnalysisMenuItem',
+      label: t('logAnalysis.title'),
+      type: 'checkbox',
+      accelerator: keybindings.getAccelerator('view.log-analysis') ?? undefined,
+      click(_item, focusedWindow) {
+        ;(focusedWindow as BrowserWindow | undefined)?.webContents.send('mt::toggle-log-analysis')
       }
     },
     {

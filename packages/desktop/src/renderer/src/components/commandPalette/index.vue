@@ -100,6 +100,7 @@
 import { isReadingCommandAllowed } from 'common/commands/readingMode'
 import { useProjectStore } from '@/store/project'
 import { useEditorStore } from '@/store/editor'
+import { useLogAnalysisStore } from '@/store/logAnalysis'
 import { ref, onMounted, onBeforeUnmount, nextTick, onBeforeUpdate, computed, watch } from 'vue'
 import { useCommandCenterStore } from '@/store/commandCenter'
 import log from 'electron-log'
@@ -155,7 +156,9 @@ const searcherBusy = ref(false)
 
 const commandCenterStore = useCommandCenterStore()
 const editorStore = useEditorStore()
-const canRun = (id: string) => !editorStore.currentFile?.readOnly || isReadingCommandAllowed(id)
+const logStore = useLogAnalysisStore()
+const canRun = (id: string) =>
+  !(editorStore.currentFile?.readOnly || logStore.isActive) || isReadingCommandAllowed(id)
 
 const noResultsText = computed(() =>
   query.value.trim()

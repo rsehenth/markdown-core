@@ -2,16 +2,29 @@ import type CodeMirror from 'codemirror'
 import type { Muya, TSelectionState } from '@muyajs/core'
 import type { DocumentViewState, SourcePosition, IFileState } from '@shared/types/files'
 import { STATE_LIMITS } from '@shared/types/applicationState'
+import { isRenderedReadingAnchor, isSourceReadingAnchor } from '@shared/readingAnchor'
 import { getHash } from '@/util/fileSystem'
 import { adjustTrailingNewlines } from '@/util/markdown'
+import {
+  captureRenderedPosition,
+  captureSourcePosition,
+  resolveRenderedAnchor,
+  resolveSourceAnchor
+} from '@/util/readingAnchor'
 
 interface SourceView {
   editor: Pick<CodeMirror.Editor, 'getValue' | 'getCursor' | 'setSelection' | 'lineCount' | 'getLine'>
+    & {
+      getWrapperElement(): HTMLElement
+      heightAtLine(line: number, mode?: 'window' | 'local' | 'page'): number
+      lineAtHeight(height: number, mode?: 'window' | 'local' | 'page'): number
+      defaultTextHeight?(): number
+    }
   // CodeMirror renders full-height; its containing source pane owns scrolling.
   container: HTMLElement
 }
 interface RenderedView {
-  engine: Pick<Muya, 'getMarkdown' | 'getSelectionState' | 'setSelection' | 'setCursorByOffset'>
+  engine: Pick<Muya, 'getMarkdown' | 'getSelectionState' | 'setSelection' | 'setCursorByOffset' | 'revealElement'>
   container: HTMLElement
   refreshToc?(): void
 }
@@ -46,7 +59,12 @@ export class DocumentViewAdapter {
   async capture(markdown: string, ports: ViewPorts): Promise<DocumentViewState> {
     const source = ports.source?.editor
     const selection = !source ? (ports.rendered?.engine.getSelectionState() ?? null) : null
-    const captured = {
+    const sourcePosition = ports.source
+      ? captureSourcePosition(ports.source.container, ports.source.editor)
+      : null
+    const renderedPosition =
+      !ports.source && ports.rendered ? captureRenderedPosition(ports.rendered.container) : null
+    const captured: DocumentViewState = {
       sourceSelection:
         source &&
         adjustTrailingNewlines(source.getValue(), ports.trimTrailingNewline ?? 2) ===
@@ -61,7 +79,10 @@ export class DocumentViewAdapter {
         : null,
       sourceScrollTopPx: nonnegative(ports.source?.container.scrollTop ?? 0),
       renderedScrollTopPx: nonnegative(ports.rendered?.container.scrollTop ?? 0),
-      collapsedOutlineKeys: keys(ports.collapsedOutlineKeys ?? [])
+      collapsedOutlineKeys: keys(ports.collapsedOutlineKeys ?? []),
+      sourceAnchor: sourcePosition?.anchor ?? null,
+      renderedAnchor: renderedPosition?.anchor ?? null,
+      contentSha256: ''
     }
     return { ...captured, contentSha256: await this._hash(markdown) }
   }
@@ -82,7 +103,12 @@ export class DocumentViewAdapter {
       const anchor = position(source.editor, selection?.anchor ?? { line: 0, ch: 0 })
       const focus = position(source.editor, selection?.focus ?? { line: 0, ch: 0 })
       if (!ports.preserveCaret) source.editor.setSelection(anchor, focus, { scroll: false })
-      source.container.scrollTop = enabled ? nonnegative(state?.sourceScrollTopPx ?? 0) : 0
+      let top = enabled ? nonnegative(state?.sourceScrollTopPx ?? 0) : 0
+      if (enabled && state?.sourceAnchor && isSourceReadingAnchor(state.sourceAnchor)) {
+        const resolved = resolveSourceAnchor(source.container, source.editor, state.sourceAnchor)
+        if (resolved !== null) top = resolved
+      }
+      source.container.scrollTop = top
     }
     if (ports.rendered) {
       const { engine, container } = ports.rendered
@@ -98,7 +124,16 @@ export class DocumentViewAdapter {
       if (!ports.preserveCaret && !restored)
         engine.setCursorByOffset({ anchor: { line: 0, ch: 0 }, focus: { line: 0, ch: 0 } })
       ports.rendered.refreshToc?.()
-      container.scrollTop = enabled ? nonnegative(state?.renderedScrollTopPx ?? 0) : 0
+      let top = enabled ? nonnegative(state?.renderedScrollTopPx ?? 0) : 0
+      if (enabled && state?.renderedAnchor && isRenderedReadingAnchor(state.renderedAnchor)) {
+        const resolved = resolveRenderedAnchor(
+          container,
+          state.renderedAnchor,
+          engine.revealElement?.bind(engine)
+        )
+        if (resolved) top = resolved.scrollTop
+      }
+      container.scrollTop = top
     }
     if (
       focused &&
@@ -141,6 +176,9 @@ export const onDocumentViewChange = (listener: (() => void) | null): void => {
 export const documentViewChanged = (): void => {
   changed?.()
 }
+/** Engine of the mounted rendered view for a document, for navigation and reveal calls. */
+export const getRenderedEngine = (documentId: string | null) =>
+  documentId && rendered?.documentId() === documentId ? rendered.view.engine : null
 const portsFor = (id: string): ViewPorts => ({
   source: source?.documentId() === id ? source.view : undefined,
   rendered: rendered?.documentId() === id ? rendered.view : undefined
@@ -161,11 +199,13 @@ export const captureDocumentView = async(
         ? JSON.parse(JSON.stringify(previous.sourceSelection))
         : null
       captured.sourceScrollTopPx = previous.sourceScrollTopPx
+      captured.sourceAnchor = previous.sourceAnchor ?? null
     } else {
       captured.muyaSelection = previous.muyaSelection
         ? JSON.parse(JSON.stringify(previous.muyaSelection))
         : null
       captured.renderedScrollTopPx = previous.renderedScrollTopPx
+      captured.renderedAnchor = previous.renderedAnchor ?? null
     }
   }
   return captured

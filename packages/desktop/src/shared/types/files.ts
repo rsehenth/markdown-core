@@ -175,6 +175,44 @@ export type MuyaSelection =
     focus: { row: number; column: number }
   }
 
+/** Short heading identity captured with a rendered reading position. */
+export interface RenderedAnchorHeading {
+  // Heading order in the document, matching the table of contents.
+  index: number
+  level: number
+  // Fingerprint of the heading's normalised text; the text itself is not stored.
+  textHash: number
+  textLength: number
+  // Index among headings with the same level and text.
+  occurrence: number
+}
+
+/** Anchor of a rendered Markdown position; content text is fingerprinted, never kept. */
+export interface RenderedReadingAnchor {
+  kind: 'rendered'
+  heading: RenderedAnchorHeading | null
+  blockTag: string
+  blockTextHash: number
+  blockTextLength: number
+  // Blocks after the heading, or the absolute block index when no heading precedes it.
+  blockOffset: number
+  // Fraction of the target block's height above the viewport top.
+  relativeOffset: number
+  // Pixel fallback for when the anchor can no longer be resolved.
+  scrollTopPx: number
+}
+
+/** Anchor of a logical line in source, plain-text or configuration files. */
+export interface SourceReadingAnchor {
+  kind: 'source'
+  line: number
+  // Fraction of the logical line's height above the viewport top.
+  relativeOffset: number
+  scrollTopPx: number
+}
+
+export type ReadingAnchor = RenderedReadingAnchor | SourceReadingAnchor
+
 /** Independent rendered/source positions plus folding state for one document. */
 export interface DocumentViewState {
   // Hash of the editor's Markdown string encoded as UTF-8, not the raw disk bytes.
@@ -186,6 +224,9 @@ export interface DocumentViewState {
   renderedScrollTopPx: number
   // Heading identities, not Muya DOM or block references.
   collapsedOutlineKeys: string[]
+  // Optional anchor records, added in Stage 11E; older records lack them.
+  renderedAnchor?: RenderedReadingAnchor | null
+  sourceAnchor?: SourceReadingAnchor | null
 }
 
 /** Save-affecting options participate in dirty detection alongside Markdown text. */

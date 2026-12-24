@@ -321,8 +321,6 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
   private _listenForIpcMain(): void {
     onRendererMessage('mt::open-file', async(e, filePath: string, options: Record<string, unknown>) => {
       if (!isLocalAbsolutePath(filePath)) return
-      if (!await resolveDocumentResource(e.sender, filePath) &&
-          !this._appMenu.getRecentlyUsedDocuments().includes(filePath)) return
       const win = BrowserWindow.fromWebContents(e.sender)
       if (!win) return
       const editor = this.get(win.id) as EditorWindow | undefined
@@ -330,6 +328,10 @@ class WindowManager extends TypedEmitter<WindowManagerEvents> {
         log.error(`Cannot find window id "${win.id}" to open file.`)
         return
       }
+      // Recorded before the async path check, which may finish out of click order.
+      if (typeof options.requestId === 'number') editor.requestPreview(options.requestId)
+      if (!await resolveDocumentResource(e.sender, filePath) &&
+          !this._appMenu.getRecentlyUsedDocuments().includes(filePath)) return
       editor.openTab(filePath, options, true)
     })
 

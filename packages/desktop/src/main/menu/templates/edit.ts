@@ -172,6 +172,14 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         }
       },
       {
+        id: 'goToLineMenuItem',
+        label: t('navigation.goToLine'),
+        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_GO_TO_LINE) ?? undefined,
+        click(_menuItem, browserWindow) {
+          actions.editorGoToLine(browserWindow as BrowserWindow | undefined)
+        }
+      },
+      {
         type: 'separator'
       },
       {
@@ -179,6 +187,14 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         accelerator: keybindings.getAccelerator(COMMANDS.EDIT_FIND_IN_FOLDER) ?? undefined,
         click(_menuItem, browserWindow) {
           actions.findInFolder(browserWindow as BrowserWindow | undefined)
+        }
+      },
+      {
+        id: 'findInOpenDocumentsMenuItem',
+        label: t('navigation.searchOpenDocuments'),
+        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_FIND_IN_OPEN_DOCUMENTS) ?? undefined,
+        click(_menuItem, browserWindow) {
+          actions.editorFindInOpenDocuments(browserWindow as BrowserWindow | undefined)
         }
       },
       {

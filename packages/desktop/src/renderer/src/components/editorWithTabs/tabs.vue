@@ -7,11 +7,16 @@
       <ul
         ref="tabDropContainer"
         class="tabs-container"
+        role="tablist"
+        :aria-label="t('editor.tabs.list')"
       >
         <li
           v-for="file of tabs"
           :key="file.id"
-          :title="file.pathname"
+          :title="file.pathname || file.filename"
+          role="tab"
+          :aria-selected="currentFile?.id === file.id"
+          :tabindex="currentFile?.id === file.id ? 0 : -1"
           :aria-label="
             file.isPreview ? t('editor.tabs.preview', { name: file.filename }) : file.filename
           "
@@ -21,6 +26,7 @@
             unsaved: !file.isSaved
           }"
           :data-id="file.id"
+          @keydown="handleKeydown($event, file)"
           @click.stop="selectFile(file)"
           @click.middle.stop.prevent="removeFileInTab(file)"
           @contextmenu.prevent="handleContextMenu($event, file)"
@@ -33,11 +39,17 @@
           >
             <Lock />
           </el-icon>
-          <span>{{ file.filename }}</span>
+          <file-icon :name="file.filename" />
+          <span class="tab-name">{{ file.filename }}</span>
+          <span
+            v-if="directoryHints.has(file.id)"
+            class="tab-directory"
+          >{{ directoryHints.get(file.id) }}</span>
           <span class="unsaved-dot" />
           <button
             type="button"
             class="plain-button close-icon"
+            :tabindex="currentFile?.id === file.id ? 0 : -1"
             :aria-label="t('editor.tabs.close', { name: file.filename })"
             @click.stop="removeFileInTab(file)"
           >
@@ -51,7 +63,7 @@
     <icon-tooltip :content="t('menu.file.newTab')">
       <button
         type="button"
-        class="plain-button new-file"
+        class="plain-button new-file always-visible"
         :aria-label="t('menu.file.newTab')"
         @click.stop="newFile()"
       >
@@ -64,13 +76,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useEditorStore } from '@/store/editor'
 import { storeToRefs } from 'pinia'
 import { useTabReorder } from '../useTabReorder'
 import { Plus, Close, Lock } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import IconTooltip from '@/components/iconTooltip/index.vue'
+import FileIcon from '@/components/sideBar/icon.vue'
+import { tabDirectoryHints } from './tabDirectoryHints'
+import { PATH_SEPARATOR } from '../../config'
 import { showContextMenu } from '../../contextMenu/tabs'
 import type { IFileState } from '@shared/types/files'
 
@@ -82,6 +97,8 @@ const { currentFile, tabs } = storeToRefs(editorStore)
 const tabContainer = ref<HTMLElement | null>(null)
 const tabDropContainer = ref<HTMLElement | null>(null)
 useTabReorder(tabDropContainer, tabContainer, 'horizontal')
+
+const directoryHints = computed(() => tabDirectoryHints(tabs.value, PATH_SEPARATOR))
 
 const selectFile = (file: IFileState) => {
   if (file.id !== currentFile.value?.id) {
@@ -95,6 +112,32 @@ const removeFileInTab = (file: IFileState) => {
 
 const newFile = () => {
   editorStore.NEW_UNTITLED_TAB({})
+}
+
+// Arrows only move focus; switching documents needs Enter or Space, so that
+// browsing the strip never re-renders the editor or steals focus from it.
+const handleKeydown = (event: KeyboardEvent, file: IFileState) => {
+  if (event.target !== event.currentTarget || event.ctrlKey || event.altKey || event.metaKey) return
+  const items = [...(tabDropContainer.value?.querySelectorAll<HTMLElement>('li[data-id]') ?? [])]
+  const index = items.indexOf(event.currentTarget as HTMLElement)
+  const step = document.dir === 'rtl' ? -1 : 1
+  const targets: Record<string, number> = {
+    ArrowLeft: index - step,
+    ArrowRight: index + step,
+    Home: 0,
+    End: items.length - 1
+  }
+  if (event.key in targets) {
+    items[(targets[event.key]! + items.length) % items.length]?.focus()
+  } else if (event.key === 'Enter' || event.key === ' ') {
+    selectFile(file)
+  } else if (event.key === 'Delete') {
+    removeFileInTab(file)
+  } else {
+    return
+  }
+  event.preventDefault()
+  event.stopPropagation()
 }
 
 // Keep the active tab visible when the selection changes by something other
@@ -142,11 +185,16 @@ watch(
   }
 )
 
+// Collapsing the side bar or resizing the window can push the active tab off-screen.
+const resizeObserver = new ResizeObserver(() => scrollActiveTabIntoView())
+
 onMounted(() => {
   tabContainer.value?.addEventListener('wheel', handleTabScroll)
+  if (tabContainer.value) resizeObserver.observe(tabContainer.value)
 })
 
 onBeforeUnmount(() => {
+  resizeObserver.disconnect()
   tabContainer.value?.removeEventListener('wheel', handleTabScroll)
 })
 </script>
@@ -230,6 +278,10 @@ onBeforeUnmount(() => {
     &:focus {
       outline: none;
     }
+    &:focus-visible {
+      outline: 2px solid var(--sideBarTitleColor);
+      outline-offset: -2px;
+    }
     &:hover {
       background: var(--floatBgColor) !important;
     }
@@ -241,6 +293,13 @@ onBeforeUnmount(() => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    & > .file-icon {
+      overflow: visible;
+    }
+    & > .tab-directory {
+      margin-inline-start: 6px;
+      font-size: 11px;
     }
     & > .unsaved-dot {
       display: none;
@@ -283,7 +342,7 @@ onBeforeUnmount(() => {
       background: var(--mc-ui-accent, var(--themeColor));
     }
   }
-  & > li.preview > span {
+  & > li.preview > .tab-name {
     font-style: italic;
   }
 }

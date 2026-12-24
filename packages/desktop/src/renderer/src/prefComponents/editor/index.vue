@@ -10,6 +10,12 @@
         </h6>
       </template>
       <template #children>
+        <div
+          id="setting-readingPreset"
+          class="pref-reading-preset"
+        >
+          <reading-preset-picker />
+        </div>
         <range
           id="setting-fontSize"
           :description="preferenceLabel('fontSize')"
@@ -39,6 +45,24 @@
           :step="0.1"
           :on-change="(value) => onSelectChange('lineHeight', value)"
         />
+        <range
+          id="setting-paragraphSpacing"
+          :description="preferenceLabel('paragraphSpacing')"
+          :value="paragraphSpacing"
+          :min="0"
+          :max="2"
+          :step="0.1"
+          :on-change="(value) => onSelectChange('paragraphSpacing', value)"
+        />
+        <range
+          id="setting-pageMargin"
+          :description="preferenceLabel('pageMargin')"
+          :value="pageMargin"
+          :min="24"
+          :max="120"
+          :step="2"
+          :on-change="(value) => onSelectChange('pageMargin', value)"
+        />
         <font-text-box
           id="setting-editorFontFamily"
           multiple
@@ -65,6 +89,15 @@
           :error-message="t('preferences.editor.textEditor.maxWidthInvalid')"
           :on-change="(value) => onSelectChange('editorLineWidth', value)"
         />
+        <cur-select
+          id="setting-documentLayout"
+          :description="preferenceLabel('documentLayout')"
+          :notes="preferenceNotes('documentLayout')"
+          :value="documentLayout"
+          :options="getDocumentLayoutOptions()"
+          :on-change="(value) => onSelectChange('documentLayout', value)"
+        />
+
         <bool
           id="setting-semanticHighlighting"
           :description="preferenceLabel('semanticHighlighting')"
@@ -230,6 +263,24 @@
           :bool="sourceCodeLineNumbers"
           :on-change="(value) => onSelectChange('sourceCodeLineNumbers', value)"
         />
+        <bool
+          id="setting-sourceCodeLineWrapping"
+          :description="preferenceLabel('sourceCodeLineWrapping')"
+          :bool="sourceCodeLineWrapping"
+          :on-change="(value) => onSelectChange('sourceCodeLineWrapping', value)"
+        />
+        <bool
+          id="setting-lineGuides"
+          :description="preferenceLabel('lineGuides')"
+          :bool="lineGuides"
+          :on-change="(value) => onSelectChange('lineGuides', value)"
+        />
+        <bool
+          id="setting-highlightActiveLine"
+          :description="preferenceLabel('highlightActiveLine')"
+          :bool="highlightActiveLine"
+          :on-change="(value) => onSelectChange('highlightActiveLine', value)"
+        />
       </template>
     </compound>
   </div>
@@ -248,10 +299,12 @@ import Range from '../common/range/index.vue'
 import CurSelect from '../common/select/index.vue'
 import Bool from '../common/bool/index.vue'
 import TextBox from '../common/textBox/index.vue'
+import ReadingPresetPicker from '@/components/readingPresetPicker/index.vue'
 import {
   getTabSizeOptions,
   getEndOfLineOptions,
   getTextDirectionOptions,
+  getDocumentLayoutOptions,
   getTrimTrailingNewlineOptions,
   getDefaultEncodingOptions
 } from './config'
@@ -287,9 +340,15 @@ const {
   hideLinkPopup,
   autoCheck,
   sourceCodeLineNumbers,
+  sourceCodeLineWrapping,
+  lineGuides,
+  highlightActiveLine,
   autoNormalizeLineEndings,
   wrapCodeBlocks,
   editorLineWidth,
+  documentLayout,
+  paragraphSpacing,
+  pageMargin,
   defaultEncoding,
   autoGuessEncoding,
   trimTrailingNewline
@@ -301,6 +360,9 @@ const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
 </script>
 
 <style scoped>
+.pref-reading-preset {
+  max-width: 360px;
+}
 .pref-editor .image-ctrl {
   font-size: 14px;
   user-select: none;

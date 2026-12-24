@@ -244,6 +244,10 @@ class EditorWindow extends BaseWindow {
     return this._accessor.sessionHost.removeRoot(this, key)
   }
 
+  requestPreview(requestId: number): void {
+    this._accessor.sessionHost.requestPreview(this.sessionStateId, requestId)
+  }
+
   cancelPendingPreview(requestId: number): void {
     this._accessor.sessionHost.cancelPreview(this.sessionStateId, requestId)
   }

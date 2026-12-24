@@ -120,6 +120,45 @@
     "pattern": "^(?:$|[0-9]+(?:ch|px|%)$)",
     "default": ""
   },
+  "documentLayout": {
+    "description": "Editor--Presentation of the document area. Never changes document contents.",
+    "enum": ["document", "wide", "technical", "focus"],
+    "default": "document"
+  },
+  "showFormatPanel": {
+    "description": "View--Whether the formatting side panel is expanded, in every window.",
+    "type": "boolean",
+    "default": false
+  },
+  "paragraphSpacing": {
+    "description": "View--Space between paragraphs, lists, quotes and tables in the formatted view, in em.",
+    "type": "number",
+    "minimum": 0,
+    "maximum": 2,
+    "default": 0.5
+  },
+  "pageMargin": {
+    "description": "View--Side margin of the formatted text column, in px.",
+    "type": "number",
+    "minimum": 24,
+    "maximum": 120,
+    "default": 50
+  },
+  "readingPresetPrevious": {
+    "description": "View--The typography in use before a reading preset replaced it.",
+    "type": "object",
+    "default": {}
+  },
+  "restoreReadingPosition": {
+    "description": "View--Reopen documents where they were last read.",
+    "type": "boolean",
+    "default": true
+  },
+  "showTabBar": {
+    "description": "View--Whether the tab bar is shown, in every window.",
+    "type": "boolean",
+    "default": true
+  },
   "codeFontSize": {
     "description": "Editor--Font size in code Block, the range is 12 ~ 18",
     "type": "number",
@@ -145,6 +184,21 @@
   },
   "semanticHighlighting": {
     "description": "Editor--Highlight status words such as PASS, WARN and ERROR in reading mode",
+    "type": "boolean",
+    "default": true
+  },
+  "sourceCodeLineWrapping": {
+    "description": "Editor--Wrap long lines in source code mode and text files",
+    "type": "boolean",
+    "default": true
+  },
+  "lineGuides": {
+    "description": "Editor--Draw faint guides under lines of text. Presentation only.",
+    "type": "boolean",
+    "default": false
+  },
+  "highlightActiveLine": {
+    "description": "Editor--Highlight the cursor line in source code mode and text files",
     "type": "boolean",
     "default": true
   },

@@ -49,12 +49,22 @@ export interface UserPreferences extends RecoveryPreferences {
   lineHeight: number
   wrapCodeBlocks: boolean
   editorLineWidth: string
+  documentLayout: 'document' | 'wide' | 'technical' | 'focus'
+  showTabBar: boolean
+  showFormatPanel: boolean
+  paragraphSpacing: number
+  pageMargin: number
+  readingPresetPrevious: Record<string, unknown>
+  restoreReadingPosition: boolean
   codeFontSize: number
   codeFontFamily: string
   codeBlockLineNumbers: boolean
   codeBlockLanguageDetection: boolean
   semanticHighlighting: boolean
   sourceCodeLineNumbers: boolean
+  sourceCodeLineWrapping: boolean
+  lineGuides: boolean
+  highlightActiveLine: boolean
   trimUnnecessaryCodeBlockEmptyLines: boolean
   autoPairBracket: boolean
   autoPairMarkdownSyntax: boolean

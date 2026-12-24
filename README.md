@@ -34,7 +34,7 @@
 
 Markdown Core opens a Markdown file as a readable document and lets you edit it in place. It is built for the text developers and technical writers handle every day: READMEs, design notes, build reports, log excerpts and configuration files.
 
-It is derived from [MarkText](https://github.com/marktext/marktext) and keeps its visual editing engine, then adds clearer code blocks, a reading mode that highlights status words, independent themes and a more compact interface. It is a document editor, not an IDE.
+The 1.2.0 Editor Experience Edition builds on the visual editor from [MarkText](https://github.com/marktext/marktext). It adds workspace controls for switching between documents, focused technical reading and log analysis.
 
 ## Key features
 
@@ -42,23 +42,27 @@ It is derived from [MarkText](https://github.com/marktext/marktext) and keeps it
 
 - Syntax highlighting for fenced code blocks.
 - Automatic language detection for code blocks without a language label, done offline.
-- Line numbers on code blocks, and in Source mode.
+- Line numbers in fenced code blocks, Source mode and plain-text files. View options include line guides, spacing, word wrap and active-line highlighting.
 - A copy button on every code block, plus **Copy all** to copy the whole document as Markdown (`Ctrl+Shift+A`).
 
 **Three ways to work**
 
 - **Reading**, **Editing** and **Source** modes, one click apart in the top bar.
 - Rich Markdown editing with CommonMark and GitHub Flavored Markdown: tables, task lists, KaTeX math and Mermaid diagrams.
+- File-type icons, folder hints on same-named tabs and a full-path breadcrumb. Use the collapsible formatting panel to edit Markdown and adjust document appearance.
+- Choose Document, Wide, Technical Editor or Focus layouts independently of mode. Reading presets adjust typography, and Focus Reading shows progress while hiding surrounding panels.
+- Bookmark passages, resume at the last reading position, jump by heading or logical line, and search open documents including unsaved edits.
 
 **Built for reports and logs**
 
 - In Reading mode, status words such as `PASS`, `WARNING` and `ERROR` are color-coded in tables, lists, status lines and log blocks, in English and Portuguese. Your file is not changed, and you can turn this off.
+- Open Log Analysis to filter by level, search and jump to matches, and copy or export filtered records. It recognizes plain, pipe-delimited, key-value and JSON-line logs.
 
 **Make it yours**
 
 - Choose interface, document and code themes independently, or keep them linked.
 - The Welcome Board shows your current settings on first launch, after installation or reinstallation with NSIS or DEB, and after a version change. Updates include a **What’s New** step. Reopen the board from **Help → Welcome Guide** at any time.
-- On first launch with no selected documents, the English welcome document demonstrates Markdown, numbered code, technical reports and highlighted logs. Reopen it through the Welcome Board and find keyboard shortcuts in the **Quick guide**.
+- The English welcome document walks through layouts, formatting, reading presets, bookmarks and Log Analysis. Open a fresh copy through the Welcome Board's **Quick guide**.
 
 **Everyday files**
 
@@ -82,7 +86,7 @@ It is derived from [MarkText](https://github.com/marktext/marktext) and keeps it
 
 ## Download and installation
 
-Markdown Core 1.1.0 targets Windows x64 and Linux x64 for stable distribution. macOS is experimental. Published builds are available on [GitHub Releases](https://github.com/rsehenth/markdown-core/releases).
+Markdown Core 1.2.0 targets Windows x64 and Linux x64 for stable distribution. macOS remains experimental. Published builds are available on [GitHub Releases](https://github.com/rsehenth/markdown-core/releases).
 
 ### Windows x64
 
@@ -101,7 +105,7 @@ Windows 11 x64 is the primary tested Windows target. Windows 10 and Windows on A
 | **AppImage** | `markdown-core-linux-x64-<version>.AppImage` | Make it executable and run it. The Chromium sandbox requires unprivileged user namespaces. |
 | **DEB**      | `markdown-core-linux-x64-<version>.deb`      | Open it with your system package installer. The package adds desktop and MIME entries.     |
 
-Linux stores preferences in `$XDG_CONFIG_HOME/Markdown Core` or `~/.config/Markdown Core`. Linux testing covered Ubuntu 26.04.1 under WSLg. Physical Linux systems and other distributions remain unqualified.
+Linux stores preferences in `$XDG_CONFIG_HOME/Markdown Core` or `~/.config/Markdown Core`. Stage 11G covers package integrity and contents. Functional evidence comes from the 1.1.0 qualification on Ubuntu 26.04.1 under WSLg.
 
 ### Experimental macOS
 
@@ -113,7 +117,7 @@ Markdown Core can be installed alongside MarkText. The two do not share settings
 
 - **Offline first.** Reading and editing need no internet connection, no account and no telemetry.
 - **Network features are opt-in.** Automatic update checks, remote images and online PlantUML rendering are off until you turn them on.
-- **Signed update manifests.** The app verifies the Windows or Linux manifest against its embedded public key. Windows 1.0.0 uses the same Windows manifest format as 1.1.0.
+- **Signed update manifests.** The app verifies the Windows or Linux manifest against its embedded public key. The Windows manifest format is shared by versions 1.0.0, 1.1.0 and 1.2.0.
 - **Verified downloads.** An update must match the signed size and SHA-256 before handoff. Windows can start the verified NSIS installer after confirmation. Windows portable and ZIP, Linux AppImage and DEB updates use manual replacement or installation.
 - **No Authenticode.** The manifest signature protects updates made through the app. It does not give the Windows executables a publisher identity, which is why SmartScreen may warn you.
 

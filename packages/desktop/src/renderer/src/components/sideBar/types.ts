@@ -39,6 +39,10 @@ export interface SearchMatch {
 export interface SearchResult {
   filePath: string
   matches: SearchMatch[]
+  // Set for results from open documents, including unsaved buffers.
+  documentId?: string
+  displayName?: string
+  subtitle?: string
 }
 
 

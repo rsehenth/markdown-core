@@ -29,7 +29,9 @@
         :text-direction="textDirection"
         :platform="platform"
       />
-      <status-bar v-if="hasCurrentFile && init" />
+      <!-- Unmounted, not hidden: its popovers would outlive a hidden trigger. -->
+      <status-bar v-if="hasCurrentFile && init && !immersive" />
+      <focus-bar v-if="immersive && hasCurrentFile && init" />
       <command-palette />
       <about-dialog />
       <welcome-board
@@ -61,6 +63,7 @@ import Recent from '@/components/recent/index.vue'
 import EditorWithTabs from '@/components/editorWithTabs/index.vue'
 import TitleBar from '@/components/titleBar/index.vue'
 import StatusBar from '@/components/statusBar/index.vue'
+import FocusBar from '@/components/focusBar/index.vue'
 import SideBar from '@/components/sideBar/index.vue'
 import AboutDialog from '@/components/about/index.vue'
 import CommandPalette from '@/components/commandPalette/index.vue'
@@ -70,6 +73,7 @@ import ImportModal from '@/components/import/index.vue'
 import bus from '@/bus'
 import { DEFAULT_STYLE } from '@/config'
 import { useLayoutStore } from '@/store/layout'
+import { useLogAnalysisStore } from '@/store/logAnalysis'
 import { useListenForMainStore } from '@/store/listenForMain'
 import { usePreferencesStore } from '@/store/preferences'
 import type { WelcomeOffer } from '@shared/types/ipc'
@@ -83,6 +87,7 @@ const mainStore = useMainStore()
 const editorStore = useEditorStore()
 const preferencesStore = usePreferencesStore()
 const layoutStore = useLayoutStore()
+const logAnalysisStore = useLogAnalysisStore()
 const projectStore = useProjectStore()
 const listenForMainStore = useListenForMainStore()
 const commandCenterStore = useCommandCenterStore()
@@ -94,19 +99,20 @@ const WelcomeBoard = defineAsyncComponent(() => import('@/components/welcome/ind
 const timer = ref<ReturnType<typeof setTimeout> | null>(null)
 
 const { windowActive, platform, init } = storeToRefs(mainStore)
-const { showTabBar } = storeToRefs(layoutStore)
+const { showTabBar, immersive } = storeToRefs(layoutStore)
 const { sourceCode, theme, documentTheme, codeTheme, accentColor, customCss, textDirection, zoom } =
   storeToRefs(preferencesStore)
 const { projectTree } = storeToRefs(projectStore)
 const { currentFile } = storeToRefs(editorStore)
 
 watch(
-  () => [currentFile.value?.id, currentFile.value?.readOnly],
+  () => [currentFile.value?.id, currentFile.value?.readOnly, logAnalysisStore.isActive],
   () => {
     window.electron.ipcRenderer.send(
       'mt::update-document-mode',
       !!currentFile.value?.readOnly,
-      !!currentFile.value
+      !!currentFile.value,
+      logAnalysisStore.isActive
     )
   },
   { immediate: true }
@@ -241,6 +247,7 @@ onMounted(async () => {
   preferencesStore.LISTEN_TOGGLE_VIEW()
   editorStore.LISTEN_SCREEN_SHOT()
   editorStore.LISTEN_FOR_READING_MODE()
+  logAnalysisStore.listen()
   editorStore.LISTEN_FOR_SAVE_AS()
   editorStore.LISTEN_FOR_MOVE_TO()
   editorStore.LISTEN_FOR_SAVE()

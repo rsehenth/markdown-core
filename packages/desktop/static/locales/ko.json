@@ -302,7 +302,8 @@
       "lastModified": "수정됨",
       "unavailable": "—",
       "open": "문서 통계 열기"
-    }
+    },
+    "unsavedDocument": "디스크에 저장되지 않음"
   },
   "commandPalette": {
     "placeholder": "실행할 명령을 입력하세요",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "인터페이스 언어"
       },
-      "openingMode": "열기 모드"
+      "openingMode": "열기 모드",
+      "restoreReadingPosition": "마지막으로 읽던 위치에서 문서 열기"
     },
     "editor": {
       "title": "편집기",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "숫자 뒤에 px, ch 또는 %를 붙여 입력하세요(예: 800px).",
         "codeFontFamily": "코드 글꼴",
         "codeFontFamilyNotes": "인라인 코드와 코드 블록에 적용됩니다.",
-        "semanticHighlighting": "읽기 모드에서 PASS, WARN, ERROR 같은 상태 단어 강조"
+        "semanticHighlighting": "읽기 모드에서 PASS, WARN, ERROR 같은 상태 단어 강조",
+        "documentLayout": "문서 레이아웃",
+        "documentLayoutNotes": "문서의 표시 방식만 바꾸며 내용은 변경하지 않습니다."
       },
       "codeBlock": {
         "title": "코드 블록",
@@ -580,7 +584,10 @@
         "autoCheck": "상위·하위 작업 체크 연동",
         "autoNormalizeLineEndings": "열 때 줄 바꿈을 자동으로 LF로 정규화",
         "wrapCodeBlocks": "코드 블록 줄바꿈",
-        "sourceCodeLineNumbers": "소스 코드 모드에서 줄 번호 표시"
+        "sourceCodeLineNumbers": "소스 코드 모드에서 줄 번호 표시",
+        "sourceCodeLineWrapping": "소스 코드와 텍스트 파일에서 긴 줄 바꿈",
+        "lineGuides": "줄 안내선",
+        "highlightActiveLine": "현재 줄 강조"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "이미지 새로고침",
       "textDirection": "텍스트 방향",
       "actualSize": "실제 크기",
-      "devToggleDeveloperTools": "개발자 도구 전환"
+      "devToggleDeveloperTools": "개발자 도구 전환",
+      "readingFocus": "보기: 읽기 집중"
     },
     "tabs": {
       "cycleForward": "앞으로 순환",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "{name} 닫기",
-      "preview": "{name}, 미리보기 탭"
+      "preview": "{name}, 미리보기 탭",
+      "list": "열린 문서"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "보기 옵션",
+    "viewOptionsSource": "소스 코드와 텍스트 파일",
+    "viewLineNumbers": "줄 번호",
+    "viewWrap": "자동 줄 바꿈",
+    "viewActiveLine": "현재 줄 강조"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "더 명확한 탭과 전체 경로로 문서 사이를 전환하세요. 읽기 레이아웃, 줄 안내선, 서식 패널로 작업 공간을 조정할 수 있습니다.",
+      "reading": "읽기 프리셋을 선택하거나 집중 읽기에 들어가세요. 책갈피를 추가하고 읽던 위치로 돌아가거나, 저장하지 않은 변경 사항까지 열린 문서를 검색할 수 있습니다.",
+      "logs": "로그 분석을 열어 수준별로 필터링하고, 일치하는 줄로 이동하거나 결과를 내보내세요. 원본 문서는 그대로 유지됩니다."
     }
+  },
+  "documentLayout": {
+    "document": "문서",
+    "wide": "넓게",
+    "technical": "기술 편집기",
+    "focus": "집중"
+  },
+  "formatPanel": {
+    "title": "서식 패널",
+    "hide": "서식 패널 숨기기",
+    "unavailableHere": "{name}: 커서 위치에서는 사용할 수 없습니다",
+    "text": "텍스트",
+    "paragraph": "단락",
+    "insert": "삽입",
+    "appearance": "모양",
+    "blocked": {
+      "readOnly": "읽기 모드에서는 편집할 수 없습니다. 모양 설정은 사용할 수 있습니다.",
+      "source": "서식 버튼은 소스 모드가 아닌 편집 모드에서 작동합니다.",
+      "plainText": "일반 텍스트 파일에서는 Markdown 서식을 사용할 수 없습니다."
+    },
+    "alignment": "Markdown에는 단락 정렬이 없습니다. 표 열은 표 도구 모음에서 정렬하세요.",
+    "alignLeft": "왼쪽 맞춤",
+    "alignCenter": "가운데 맞춤",
+    "alignRight": "오른쪽 맞춤",
+    "widthOverridden": "넓게 및 기술 레이아웃은 전체 너비를 사용합니다."
+  },
+  "readingPreset": {
+    "title": "읽기 프리셋",
+    "comfortable": "편안하게",
+    "compact": "촘촘하게",
+    "extended": "긴 글 읽기",
+    "technical": "기술 문서",
+    "custom": "사용자 지정",
+    "paragraphSpacing": "단락 간격 (em)",
+    "pageMargin": "좌우 여백 (px)"
+  },
+  "focusReading": {
+    "title": "읽기 집중",
+    "enter": "읽기 집중 시작",
+    "exit": "집중 종료",
+    "progress": "읽기 진행률",
+    "textSize": "글자 크기",
+    "smaller": "글자 작게",
+    "larger": "글자 크게",
+    "highlight": "단락 강조"
+  },
+  "navigation": {
+    "title": "탐색",
+    "menu": "탐색",
+    "history": "탐색 기록",
+    "back": "뒤로",
+    "forward": "앞으로",
+    "bookmarks": "책갈피",
+    "addBookmark": "책갈피 추가",
+    "noBookmarks": "이 문서에 책갈피가 없습니다",
+    "renameBookmark": "책갈피 이름 변경",
+    "removeBookmark": "책갈피 삭제",
+    "bookmarkLine": "{line}번째 줄",
+    "bookmarkDefault": "책갈피 {index}",
+    "bookmarkFailed": "여기에 책갈피를 추가할 수 없습니다",
+    "goToLine": "줄로 이동",
+    "goToLinePlaceholder": "줄 번호",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "1과 {count} 사이의 줄을 입력하세요",
+    "goToLineUnavailable": "줄로 이동은 소스 모드와 텍스트 파일에서 사용할 수 있습니다",
+    "go": "이동",
+    "searchOpenDocuments": "열린 문서 검색",
+    "searchScope": "검색 범위",
+    "searchScopeFolder": "폴더",
+    "searchScopeOpen": "열린 문서",
+    "searchOpenPlaceholder": "열린 문서 검색",
+    "searchOpenResultInfo": "{documentCount}개 문서에서 {matchCount}개 일치",
+    "searchCancelled": "검색이 취소되었습니다",
+    "searchOpenLimited": "검색이 처음 {count}개 일치로 제한되었습니다",
+    "untitled": "제목 없음",
+    "copySection": "섹션을 Markdown으로 복사",
+    "copySectionSuccess": "섹션이 Markdown으로 복사되었습니다",
+    "copySectionFailed": "섹션을 복사할 수 없습니다",
+    "expandSection": "섹션 펼치기",
+    "collapseSection": "섹션 접기"
+  },
+  "logAnalysis": {
+    "title": "로그 분석",
+    "exit": "로그 분석 종료",
+    "analyzing": "분석 중… {percent}%",
+    "totalLines": "{total}줄",
+    "shownLines": "{total}줄 중 {shown}줄",
+    "levels": "수준별 필터",
+    "noLevels": "인식된 로그 수준 없음",
+    "noResults": "필터와 일치하는 줄이 없습니다",
+    "search": "줄 검색",
+    "previous": "이전 항목",
+    "next": "다음 항목",
+    "originalLine": "원본 줄로 이동",
+    "originalLineHint": "이 줄을 주변 내용과 함께 표시",
+    "clearFilters": "필터 지우기",
+    "showFilters": "필터 표시",
+    "hideFilters": "필터 숨기기",
+    "copyExport": "복사 및 내보내기",
+    "copyDocument": "전체 문서 복사",
+    "copyResults": "필터 결과 복사",
+    "exportResults": "필터 결과 내보내기…",
+    "exported": "내보냈습니다",
+    "exportFailed": "내보내기 실패"
   }
 }

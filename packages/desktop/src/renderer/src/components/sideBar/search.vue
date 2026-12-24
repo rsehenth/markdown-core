@@ -22,7 +22,7 @@
           v-model="keyword"
           type="text"
           class="search-input"
-          :placeholder="t('sideBar.search.searchInFolders')"
+          :placeholder="scope === 'openDocuments' ? t('navigation.searchOpenPlaceholder') : t('sideBar.search.searchInFolders')"
           @keydown="handleSearchKeydown"
           @keyup="handleSearchKeyup"
         >
@@ -65,6 +65,35 @@
           </icon-tooltip>
         </div>
       </div>
+    </div>
+
+    <div
+      class="scope-switch"
+      role="tablist"
+      :aria-label="t('navigation.searchScope')"
+    >
+      <button
+        type="button"
+        role="tab"
+        class="plain-button scope-button"
+        data-scope="folder"
+        :aria-selected="scope === 'folder'"
+        :class="{ active: scope === 'folder' }"
+        @click="switchScope('folder')"
+      >
+        {{ t('navigation.searchScopeFolder') }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="plain-button scope-button"
+        data-scope="openDocuments"
+        :aria-selected="scope === 'openDocuments'"
+        :class="{ active: scope === 'openDocuments' }"
+        @click="switchScope('openDocuments')"
+      >
+        {{ t('navigation.searchScopeOpen') }}
+      </button>
     </div>
 
     <div
@@ -151,6 +180,10 @@ import bus from '../../bus'
 import log from 'electron-log'
 import SearchResultItem from './searchResultItem.vue'
 import RipgrepDirectorySearcher from '../../node/ripgrepSearcher'
+import {
+  OPEN_SEARCH_TOTAL_LIMIT,
+  searchOpenDocuments
+} from '@/services/openDocumentSearch'
 import FindCaseIcon from '@/assets/icons/searchIcons/iconCase.svg'
 import FindWordIcon from '@/assets/icons/searchIcons/iconWord.svg'
 import FindRegexIcon from '@/assets/icons/searchIcons/iconRegex.svg'
@@ -180,9 +213,10 @@ const isWholeWord = ref(false)
 const isRegexp = ref(false)
 const searchEl = ref<HTMLInputElement | null>(null)
 
-const { showSideBar } = storeToRefs(layoutStore)
-const { currentFile } = storeToRefs(editorStore)
+const { showSideBar, searchScope } = storeToRefs(layoutStore)
+const { currentFile, tabs } = storeToRefs(editorStore)
 const { roots, availableRoots } = storeToRefs(projectStore)
+const scope = computed(() => searchScope.value)
 let searchSequence = 0
 const {
   searchExclusions,
@@ -195,21 +229,28 @@ const {
 const searchMatches = computed(() => currentFile.value?.searchMatches)
 
 const searchResultInfo = computed(() => {
-  const fileCount = searchResult.value.length
+  const documentCount = searchResult.value.length
   const matchCount = searchResult.value.reduce((acc, item) => {
     return acc + item.matches.length
   }, 0)
 
-  return t('search.searchResultInfo', { matchCount, fileCount })
+  if (scope.value === 'openDocuments') {
+    return t('navigation.searchOpenResultInfo', { matchCount, documentCount })
+  }
+  return t('search.searchResultInfo', { matchCount, fileCount: documentCount })
 })
 
 const showNoFolderOpenedMessage = computed(() => {
-  return !availableRoots.value.length
+  return scope.value === 'folder' && !availableRoots.value.length
 })
 
 const showNoResultFoundMessage = computed(() => {
   return (
-    !showNoFolderOpenedMessage.value && !searchErrorString.value && searchResult.value.length === 0 && searcherRunning.value === false && keyword.value.length > 0
+    (scope.value === 'openDocuments' || !showNoFolderOpenedMessage.value) &&
+    !searchErrorString.value &&
+    searchResult.value.length === 0 &&
+    searcherRunning.value === false &&
+    keyword.value.length > 0
   )
 })
 
@@ -224,6 +265,62 @@ const handleSearchKeyup = (event: KeyboardEvent): void => {
   if (event.key !== 'Escape') search()
 }
 
+const runOpenDocumentSearch = (sequence: number): void => {
+  editorStore.flushActiveEditor()
+  const inputs = tabs.value.map((tab) => ({
+    id: tab.id,
+    path: tab.pathname,
+    name: tab.filename || (tab.pathname
+      ? window.path.basename(tab.pathname)
+      : t('navigation.untitled')),
+    text: tab.markdown ?? ''
+  }))
+  const subtitles = new Map(
+    tabs.value.map((tab) => [tab.id, tab.isSaved ? '' : t('statusBar.unsaved')])
+  )
+  searcherRunning.value = true
+  startShowSearchCancelAreaTimer()
+  const handle = searchOpenDocuments(inputs, keyword.value, {
+    caseSensitive: isCaseSensitive.value,
+    wholeWord: isWholeWord.value,
+    useRegex: isRegexp.value
+  })
+  searcherCancelCallback = handle.cancel
+  handle.promise
+    .then((outcome) => {
+      if (sequence !== searchSequence) return
+      searcherRunning.value = false
+      searcherCancelCallback = null
+      stopShowSearchCancelAreaTimer()
+      if (outcome.error) {
+        searchResult.value = []
+        searchErrorString.value = t(
+          outcome.error === 'invalidRegex' ? 'search.invalidRegex' : 'search.regexMatchEmpty',
+          { pattern: keyword.value }
+        )
+        return
+      }
+      searchResult.value = outcome.documents.map((document) => ({
+        ...document,
+        subtitle: subtitles.get(document.documentId) ?? ''
+      }))
+      if (outcome.cancelled) searchErrorString.value = t('navigation.searchCancelled')
+      else if (outcome.limited) {
+        searchErrorString.value = t('navigation.searchOpenLimited', {
+          count: OPEN_SEARCH_TOTAL_LIMIT
+        })
+      }
+    })
+    .catch((err: unknown) => {
+      if (sequence !== searchSequence) return
+      searcherRunning.value = false
+      searcherCancelCallback = null
+      stopShowSearchCancelAreaTimer()
+      const error = err as { message?: string } | null
+      searchErrorString.value = error?.message ? String(error.message) : String(err)
+    })
+}
+
 const search = (): void => {
   const sequence = ++searchSequence
   searcherCancelCallback?.()
@@ -234,7 +331,16 @@ const search = (): void => {
   searchErrorString.value = ''
   searcherCancelCallback = null
 
-  if (!keyword.value || !directories.length) {
+  if (!keyword.value) {
+    searchResult.value = []
+    searcherRunning.value = false
+    return
+  }
+  if (scope.value === 'openDocuments') {
+    runOpenDocumentSearch(sequence)
+    return
+  }
+  if (!directories.length) {
     searchResult.value = []
     searcherRunning.value = false
     return
@@ -298,11 +404,12 @@ const search = (): void => {
 }
 
 const handleFindInFolder = (executeSearch: boolean | unknown = true): void => {
+  layoutStore.SET_SEARCH_SCOPE('folder')
   nextTick(() => {
     if (searchEl.value) {
       searchEl.value.focus()
       // `searchMatches.value` may carry a `selectedText` populated elsewhere
-      // (legacy contract from CodeMirror / find-in-page). Narrow defensively.
+      // (legacy contract from CodeMirror / in-document find). Narrow defensively.
       const selectedText = (searchMatches.value as { selectedText?: string } | undefined)
         ?.selectedText
       if (selectedText) {
@@ -313,6 +420,25 @@ const handleFindInFolder = (executeSearch: boolean | unknown = true): void => {
       }
     }
   })
+}
+
+const handleOpenDocumentSearch = (): void => {
+  const alreadyOpen = searchScope.value === 'openDocuments'
+  const selectedText = (searchMatches.value as { selectedText?: string } | undefined)
+    ?.selectedText
+  if (selectedText) keyword.value = selectedText
+  layoutStore.SET_SEARCH_SCOPE('openDocuments')
+  nextTick(() => {
+    searchEl.value?.focus()
+    searchEl.value?.select()
+    if (alreadyOpen && keyword.value) search()
+  })
+}
+
+const switchScope = (value: 'folder' | 'openDocuments'): void => {
+  if (searchScope.value === value) return
+  layoutStore.SET_SEARCH_SCOPE(value)
+  nextTick(() => searchEl.value?.focus())
 }
 
 const openFolder = (): void => {
@@ -340,6 +466,10 @@ const startShowSearchCancelAreaTimer = (): void => {
     clearTimeout(searchCancelTimer)
     searchCancelTimer = null
   }
+  if (scope.value === 'openDocuments') {
+    showSearchCancelArea.value = true
+    return
+  }
   searchCancelTimer = setTimeout(() => {
     showSearchCancelArea.value = true
   }, 500)
@@ -357,23 +487,35 @@ const cancelSearcher = (): void => {
   searcherCancelCallback?.()
 }
 
-watch(() => roots.value.map(root => `${root.key}:${root.status}`).join('|'), () => search())
+watch(() => roots.value.map(root => `${root.key}:${root.status}`).join('|'), () => {
+  if (scope.value === 'folder') search()
+})
+
+watch(searchScope, (value) => {
+  if (value && keyword.value) search()
+})
 
 watch(showSideBar, (value, oldValue) => {
   if (value && !oldValue) {
-    handleFindInFolder(false)
+    if (scope.value === 'openDocuments') handleOpenDocumentSearch()
+    else handleFindInFolder(false)
   } else {
     bus.emit('search-blur')
   }
 })
 
 onMounted(() => {
-  handleFindInFolder()
+  if (scope.value === 'openDocuments') handleOpenDocumentSearch()
+  else handleFindInFolder()
   bus.on('findInFolder', handleFindInFolder)
+  bus.on('open-document-search', handleOpenDocumentSearch)
+  bus.on('findInOpenDocuments', handleOpenDocumentSearch)
 })
 onUnmounted(() => {
   searchSequence++
   bus.off('findInFolder', handleFindInFolder)
+  bus.off('open-document-search', handleOpenDocumentSearch)
+  bus.off('findInOpenDocuments', handleOpenDocumentSearch)
   cancelSearcher()
   stopShowSearchCancelAreaTimer()
 })
@@ -392,6 +534,36 @@ onUnmounted(() => {
   margin: 4px 8px 10px;
   flex-shrink: 0;
   -webkit-app-region: no-drag;
+}
+.scope-switch {
+  display: flex;
+  gap: 2px;
+  margin: 0 8px 8px;
+  padding: 2px;
+  border: 1px solid var(--floatBorderColor);
+  border-radius: 6px;
+  background: var(--editorColor04);
+}
+.scope-button {
+  flex: 1;
+  min-height: 24px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--sideBarColor);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.scope-button:hover {
+  background: var(--sideBarItemHoverBgColor);
+}
+.scope-button.active {
+  background: var(--sideBarItemHoverBgColor);
+  color: var(--mc-ui-accent, var(--themeColor));
+  font-weight: 600;
+}
+.scope-button:focus-visible {
+  outline: 2px solid var(--mc-ui-accent, var(--themeColor));
+  outline-offset: 1px;
 }
 .back-button {
   display: flex;

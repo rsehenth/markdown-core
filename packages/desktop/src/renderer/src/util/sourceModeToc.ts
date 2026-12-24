@@ -1,4 +1,7 @@
 import type CodeMirror from 'codemirror'
+import { getMarkdownHeadingLines } from './markdownSections'
+
+export { getMarkdownHeadingLines }
 
 type ISourceEditor = Pick<CodeMirror.Editor, 'setCursor' | 'heightAtLine'>
 
@@ -39,36 +42,4 @@ export function scrollSourceEditorToLine(
  */
 export function findMarkdownHeadingLine(markdown: string, headingIndex: number): number {
   return getMarkdownHeadingLines(markdown)[headingIndex] ?? -1
-}
-
-export function getMarkdownHeadingLines(markdown: string): number[] {
-  const result: number[] = []
-  const lines = markdown.split('\n')
-  let fence: string | null = null
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-
-    const fenceMatch = line.match(/^ {0,3}(`{3,}|~{3,})/)
-    if (fenceMatch) {
-      const marker = fenceMatch[1][0]
-      if (fence === null) fence = marker
-      else if (marker === fence) fence = null
-      continue
-    }
-    if (fence !== null) continue
-
-    if (/^ {0,3}#{1,6}(?:\s|$)/.test(line)) {
-      result.push(i)
-      continue
-    }
-
-    const next = lines[i + 1]
-    if (line.trim() !== '' && next !== undefined && /^ {0,3}(?:=+|-+)\s*$/.test(next)) {
-      result.push(i)
-      i++ // consume the underline line
-    }
-  }
-
-  return result
 }

@@ -302,7 +302,8 @@
       "lastModified": "Modificado",
       "unavailable": "—",
       "open": "Abrir estatísticas do documento"
-    }
+    },
+    "unsavedDocument": "Não salvo em disco"
   },
   "commandPalette": {
     "placeholder": "Digite um comando para executar",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "Idioma da interface"
       },
-      "openingMode": "Modo de abertura"
+      "openingMode": "Modo de abertura",
+      "restoreReadingPosition": "Reabrir documentos onde a leitura parou"
     },
     "editor": {
       "title": "Editor",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "Digite um número seguido de px, ch ou %, por exemplo 800px.",
         "codeFontFamily": "Fonte do código",
         "codeFontFamilyNotes": "Aplica-se ao código em linha e aos blocos de código.",
-        "semanticHighlighting": "Destacar palavras de status, como PASS, AVISO e ERRO, no modo de leitura"
+        "semanticHighlighting": "Destacar palavras de status, como PASS, AVISO e ERRO, no modo de leitura",
+        "documentLayout": "Layout do documento",
+        "documentLayoutNotes": "Altera apenas a apresentação dos documentos, nunca o conteúdo."
       },
       "codeBlock": {
         "title": "Bloco de Código",
@@ -580,7 +584,10 @@
         "autoCheck": "Vincular tarefas principais e subtarefas",
         "autoNormalizeLineEndings": "Normalizar automaticamente finais de linha para LF ao abrir",
         "wrapCodeBlocks": "Quebrar blocos de código",
-        "sourceCodeLineNumbers": "Mostrar números de linha no modo código fonte"
+        "sourceCodeLineNumbers": "Mostrar números de linha no modo código fonte",
+        "sourceCodeLineWrapping": "Quebrar linhas longas no código-fonte e em arquivos de texto",
+        "lineGuides": "Guias de linha",
+        "highlightActiveLine": "Destacar a linha ativa"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "reloadImages": "Recarregar Imagens",
       "textDirection": "Direção do Texto",
       "actualSize": "Tamanho real",
-      "devToggleDeveloperTools": "Alternar ferramentas de desenvolvedor"
+      "devToggleDeveloperTools": "Alternar ferramentas de desenvolvedor",
+      "readingFocus": "Exibir: foco de leitura"
     },
     "tabs": {
       "cycleForward": "Ciclar para Frente",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "Fechar {name}",
-      "preview": "{name}, aba de visualização"
+      "preview": "{name}, aba de visualização",
+      "list": "Documentos abertos"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Texto simples",
     "formatLog": "Log",
-    "formatConfig": "Configuração"
+    "formatConfig": "Configuração",
+    "viewOptions": "Opções de visualização",
+    "viewOptionsSource": "Código-fonte e arquivos de texto",
+    "viewLineNumbers": "Numeração de linhas",
+    "viewWrap": "Quebra de linha",
+    "viewActiveLine": "Destaque da linha ativa"
   },
   "welcome": {
     "title": "Boas-vindas ao Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "Novidades da versão {version}",
-      "guide": "Este guia agora abre após cada instalação, reinstalação e atualização, para você revisar as configurações atuais. Suas preferências e associações de arquivos são mantidas.",
-      "existingProfiles": "Correção: perfis criados por uma versão anterior nunca viam este guia."
+      "edition": "Editor Experience Edition",
+      "workspace": "Alterne entre documentos com abas mais claras e caminhos completos. Organize o espaço com layouts de leitura, guias de linha e o painel de formatação.",
+      "reading": "Escolha um preset de leitura ou entre no modo Leitura em foco. Adicione um marcador, volte à posição de leitura ou busque nos documentos abertos, incluindo alterações não salvas.",
+      "logs": "Abra a Análise de logs para filtrar por nível, ir às linhas encontradas ou exportar os resultados. O documento original permanece intacto."
     }
+  },
+  "documentLayout": {
+    "document": "Documento",
+    "wide": "Amplo",
+    "technical": "Editor técnico",
+    "focus": "Foco"
+  },
+  "formatPanel": {
+    "title": "Painel de formatação",
+    "hide": "Recolher painel de formatação",
+    "unavailableHere": "{name}: indisponível na posição do cursor",
+    "text": "Texto",
+    "paragraph": "Parágrafo",
+    "insert": "Inserir",
+    "appearance": "Aparência",
+    "blocked": {
+      "readOnly": "Modo Leitura: edição desativada. Os ajustes de aparência continuam disponíveis.",
+      "source": "Os botões de formatação funcionam no modo Edição, não no modo Código-fonte.",
+      "plainText": "Arquivo de texto: a formatação Markdown não está disponível."
+    },
+    "alignment": "O Markdown não tem alinhamento de parágrafo. Para alinhar uma coluna, use a barra da tabela.",
+    "alignLeft": "Alinhar à esquerda",
+    "alignCenter": "Centralizar",
+    "alignRight": "Alinhar à direita",
+    "widthOverridden": "Os layouts Amplo e Técnico usam a largura total."
+  },
+  "readingPreset": {
+    "title": "Preset de leitura",
+    "comfortable": "Confortável",
+    "compact": "Compacto",
+    "extended": "Leitura prolongada",
+    "technical": "Técnico",
+    "custom": "Personalizado",
+    "paragraphSpacing": "Espaço entre parágrafos (em)",
+    "pageMargin": "Margem lateral (px)"
+  },
+  "focusReading": {
+    "title": "Foco de leitura",
+    "enter": "Entrar no foco de leitura",
+    "exit": "Sair do foco",
+    "progress": "Progresso da leitura",
+    "textSize": "Tamanho do texto",
+    "smaller": "Diminuir texto",
+    "larger": "Aumentar texto",
+    "highlight": "Destacar parágrafo"
+  },
+  "navigation": {
+    "title": "Navegação",
+    "menu": "Navegação",
+    "history": "Histórico de navegação",
+    "back": "Voltar",
+    "forward": "Avançar",
+    "bookmarks": "Marcadores",
+    "addBookmark": "Adicionar marcador",
+    "noBookmarks": "Nenhum marcador neste documento",
+    "renameBookmark": "Renomear marcador",
+    "removeBookmark": "Remover marcador",
+    "bookmarkLine": "Linha {line}",
+    "bookmarkDefault": "Marcador {index}",
+    "bookmarkFailed": "Não foi possível adicionar um marcador aqui",
+    "goToLine": "Ir para a linha",
+    "goToLinePlaceholder": "Número da linha",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "Informe uma linha entre 1 e {count}",
+    "goToLineUnavailable": "Ir para a linha está disponível no modo Código-fonte e em arquivos de texto",
+    "go": "Ir",
+    "searchOpenDocuments": "Pesquisar nos documentos abertos",
+    "searchScope": "Escopo da pesquisa",
+    "searchScopeFolder": "Pastas",
+    "searchScopeOpen": "Documentos abertos",
+    "searchOpenPlaceholder": "Pesquisar nos documentos abertos",
+    "searchOpenResultInfo": "{matchCount} ocorrências em {documentCount} documentos",
+    "searchCancelled": "Pesquisa cancelada",
+    "searchOpenLimited": "Pesquisa limitada às primeiras {count} ocorrências",
+    "untitled": "Sem título",
+    "copySection": "Copiar seção como Markdown",
+    "copySectionSuccess": "Seção copiada como Markdown",
+    "copySectionFailed": "Não foi possível copiar a seção",
+    "expandSection": "Expandir seção",
+    "collapseSection": "Recolher seção"
+  },
+  "logAnalysis": {
+    "title": "Análise de log",
+    "exit": "Sair da análise de log",
+    "analyzing": "Analisando… {percent}%",
+    "totalLines": "{total} linhas",
+    "shownLines": "{shown} de {total} linhas",
+    "levels": "Filtrar por nível",
+    "noLevels": "Nenhum nível de log reconhecido",
+    "noResults": "Nenhuma linha corresponde aos filtros",
+    "search": "Pesquisar nas linhas",
+    "previous": "Ocorrência anterior",
+    "next": "Próxima ocorrência",
+    "originalLine": "Ir para a linha original",
+    "originalLineHint": "Mostrar esta linha com tudo ao redor",
+    "clearFilters": "Limpar filtros",
+    "showFilters": "Mostrar filtros",
+    "hideFilters": "Ocultar filtros",
+    "copyExport": "Copiar e exportar",
+    "copyDocument": "Copiar documento completo",
+    "copyResults": "Copiar resultados filtrados",
+    "exportResults": "Exportar resultados filtrados…",
+    "exported": "Exportado",
+    "exportFailed": "Falha ao exportar"
   }
 }

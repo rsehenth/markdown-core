@@ -302,7 +302,8 @@
       "lastModified": "修改时间",
       "unavailable": "—",
       "open": "打开文档统计"
-    }
+    },
+    "unsavedDocument": "尚未保存到磁盘"
   },
   "commandPalette": {
     "placeholder": "输入要执行的命令",
@@ -519,7 +520,8 @@
         "polish": "Polski",
         "label": "界面语言"
       },
-      "openingMode": "打开模式"
+      "openingMode": "打开模式",
+      "restoreReadingPosition": "在上次阅读位置重新打开文档"
     },
     "editor": {
       "title": "编辑器",
@@ -533,7 +535,9 @@
         "maxWidthInvalid": "请输入数字并带上单位 px、ch 或 %，例如 800px。",
         "codeFontFamily": "代码字体",
         "codeFontFamilyNotes": "适用于行内代码和代码块。",
-        "semanticHighlighting": "在阅读模式下突出显示 PASS、WARN、ERROR 等状态词"
+        "semanticHighlighting": "在阅读模式下突出显示 PASS、WARN、ERROR 等状态词",
+        "documentLayout": "文档布局",
+        "documentLayoutNotes": "仅改变文档的显示方式，不改变其内容。"
       },
       "codeBlock": {
         "title": "代码块",
@@ -580,7 +584,10 @@
         "autoCheck": "联动勾选父子任务",
         "autoNormalizeLineEndings": "打开时自动将行尾规范化为 LF",
         "wrapCodeBlocks": "换行代码块",
-        "sourceCodeLineNumbers": "在源码模式中显示行号"
+        "sourceCodeLineNumbers": "在源码模式中显示行号",
+        "sourceCodeLineWrapping": "在源代码和文本文件中自动换行",
+        "lineGuides": "行参考线",
+        "highlightActiveLine": "高亮当前行"
       }
     },
     "image": {
@@ -1058,7 +1065,8 @@
       "devToggleDeveloperTools": "切换开发者工具",
       "devReload": "开发者重载",
       "reloadImages": "重新加载图片",
-      "textDirection": "文本方向"
+      "textDirection": "文本方向",
+      "readingFocus": "视图：专注阅读"
     },
     "tabs": {
       "cycleForward": "向前循环",
@@ -1189,7 +1197,8 @@
     },
     "tabs": {
       "close": "关闭 {name}",
-      "preview": "{name}，预览标签页"
+      "preview": "{name}，预览标签页",
+      "list": "已打开的文档"
     }
   },
   "readingMode": {
@@ -1238,7 +1247,12 @@
     "formatMarkdown": "Markdown",
     "formatPlainText": "Plain Text",
     "formatLog": "Log",
-    "formatConfig": "Configuration"
+    "formatConfig": "Configuration",
+    "viewOptions": "视图选项",
+    "viewOptionsSource": "源代码和文本文件",
+    "viewLineNumbers": "行号",
+    "viewWrap": "自动换行",
+    "viewActiveLine": "当前行高亮"
   },
   "welcome": {
     "title": "Welcome to Markdown Core",
@@ -1315,8 +1329,114 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "guide": "This guide now opens after every installation, reinstallation and update, so you can review your current settings. Your preferences and file associations are kept.",
-      "existingProfiles": "Fixed: profiles created by an earlier build never saw this guide."
+      "edition": "Editor Experience Edition",
+      "workspace": "使用更清晰的标签页和完整路径在文档间切换。通过阅读布局、行辅助线和格式面板调整工作区。",
+      "reading": "选择阅读预设或进入专注阅读。添加书签、返回阅读位置，或者搜索已打开的文档（包括未保存的更改）。",
+      "logs": "打开日志分析，按级别筛选、跳转到匹配行或导出结果。原始文档保持不变。"
     }
+  },
+  "documentLayout": {
+    "document": "文档",
+    "wide": "宽版",
+    "technical": "技术编辑器",
+    "focus": "专注"
+  },
+  "formatPanel": {
+    "title": "格式面板",
+    "hide": "隐藏格式面板",
+    "unavailableHere": "{name}：光标位置不可用",
+    "text": "文本",
+    "paragraph": "段落",
+    "insert": "插入",
+    "appearance": "外观",
+    "blocked": {
+      "readOnly": "阅读模式下无法编辑。外观设置仍然可用。",
+      "source": "格式按钮仅在编辑模式下可用，源代码模式下不可用。",
+      "plainText": "纯文本文件无法使用 Markdown 格式。"
+    },
+    "alignment": "Markdown 不支持段落对齐。要对齐表格列，请使用表格工具栏。",
+    "alignLeft": "左对齐",
+    "alignCenter": "居中对齐",
+    "alignRight": "右对齐",
+    "widthOverridden": "宽屏和技术布局使用全部宽度。"
+  },
+  "readingPreset": {
+    "title": "阅读预设",
+    "comfortable": "舒适",
+    "compact": "紧凑",
+    "extended": "长时间阅读",
+    "technical": "技术",
+    "custom": "自定义",
+    "paragraphSpacing": "段落间距 (em)",
+    "pageMargin": "页边距 (px)"
+  },
+  "focusReading": {
+    "title": "专注阅读",
+    "enter": "进入专注阅读",
+    "exit": "退出专注",
+    "progress": "阅读进度",
+    "textSize": "文字大小",
+    "smaller": "缩小文字",
+    "larger": "放大文字",
+    "highlight": "突出显示段落"
+  },
+  "navigation": {
+    "title": "导航",
+    "menu": "导航",
+    "history": "浏览历史",
+    "back": "后退",
+    "forward": "前进",
+    "bookmarks": "书签",
+    "addBookmark": "添加书签",
+    "noBookmarks": "本文档没有书签",
+    "renameBookmark": "重命名书签",
+    "removeBookmark": "移除书签",
+    "bookmarkLine": "第 {line} 行",
+    "bookmarkDefault": "书签 {index}",
+    "bookmarkFailed": "无法在此处添加书签",
+    "goToLine": "转到行",
+    "goToLinePlaceholder": "行号",
+    "goToLineRange": "1–{count}",
+    "goToLineError": "请输入 1 到 {count} 之间的行号",
+    "goToLineUnavailable": "“转到行”在源代码模式和文本文件中可用",
+    "go": "转到",
+    "searchOpenDocuments": "搜索打开的文档",
+    "searchScope": "搜索范围",
+    "searchScopeFolder": "文件夹",
+    "searchScopeOpen": "打开的文档",
+    "searchOpenPlaceholder": "搜索打开的文档",
+    "searchOpenResultInfo": "在 {documentCount} 个文档中有 {matchCount} 处匹配",
+    "searchCancelled": "搜索已取消",
+    "searchOpenLimited": "搜索限制为前 {count} 处匹配",
+    "untitled": "未命名",
+    "copySection": "将章节复制为 Markdown",
+    "copySectionSuccess": "章节已复制为 Markdown",
+    "copySectionFailed": "无法复制章节",
+    "expandSection": "展开章节",
+    "collapseSection": "折叠章节"
+  },
+  "logAnalysis": {
+    "title": "日志分析",
+    "exit": "退出日志分析",
+    "analyzing": "正在分析… {percent}%",
+    "totalLines": "共 {total} 行",
+    "shownLines": "{total} 行中的 {shown} 行",
+    "levels": "按级别筛选",
+    "noLevels": "未识别到日志级别",
+    "noResults": "没有符合筛选条件的行",
+    "search": "搜索行",
+    "previous": "上一处",
+    "next": "下一处",
+    "originalLine": "转到原始行",
+    "originalLineHint": "显示此行及其上下文",
+    "clearFilters": "清除筛选",
+    "showFilters": "显示筛选器",
+    "hideFilters": "隐藏筛选器",
+    "copyExport": "复制和导出",
+    "copyDocument": "复制整个文档",
+    "copyResults": "复制筛选结果",
+    "exportResults": "导出筛选结果…",
+    "exported": "已导出",
+    "exportFailed": "导出失败"
   }
 }

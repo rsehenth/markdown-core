@@ -87,3 +87,14 @@ The updater source from the public `v1.0.0` and `v1.1.0` tags ran under Node.js 
 - The 1.1.0 updater, given Linux x64 AppImage and DEB targets on Windows, offered the matching 1.2.0 package and verified its digest.
 
 These checks cover offer discovery, signature and digest verification. The published binaries were not launched, and no update was downloaded, installed or delivered through the public channel. After signing, `SHA256SUMS.txt` in the handoff was extended from the five packages to also list the two manifests and the two signatures.
+
+## Publication
+
+The owner authorized the push, tag and draft, and then publication, on December 24, 2026. Markdown Core 1.2.0 was published as the Latest release at 19:08:38 UTC: [release notes and downloads](https://github.com/rsehenth/markdown-core/releases/tag/v1.2.0).
+
+- `main` advanced by fast-forward from `9b155507` to `bec96e67`, and the [license check](https://github.com/rsehenth/markdown-core/actions/runs/51649570443) passed. The annotated tag `v1.2.0` points to `bec96e67`. The packages were built from `95c2d882`; only documentation and README screenshots differ.
+- The release has nine attachments: five packages, two manifests and two signatures. All nine were downloaded from their public URLs without authentication and matched the approved SHA-256 values. Both manifest signatures verified against the approved public key.
+- Through the public channel, the 1.0.0 and 1.1.0 updater source offered the 1.2.0 Windows NSIS, portable and ZIP packages. The 1.1.0 updater, given Linux AppImage and DEB targets on Windows, offered the matching package. The 1.2.0 updater reported that 1.2.0 is current.
+- The 1.1.0 release remains available with its nine attachments.
+
+These checks ran the updater source under Node.js. No published binary was launched, and no update was downloaded by the application or installed. A real upgrade on a disposable profile remains unverified, as do the other limitations recorded above.

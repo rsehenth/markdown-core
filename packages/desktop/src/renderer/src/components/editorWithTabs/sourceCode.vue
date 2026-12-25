@@ -3,7 +3,7 @@
     ref="sourceCodeContainer"
     class="source-code"
     :style="{ lineHeight }"
-    @scroll.passive="handleScroll"
+    @wheel.passive="scrollFromMargin"
   />
 </template>
 
@@ -24,6 +24,7 @@ import {
   getMarkdownHeadingLines,
   scrollSourceEditorToLine
 } from '@/util/sourceModeToc'
+import { settleSourceScroll } from '@/util/readingAnchor'
 import { storeToRefs } from 'pinia'
 import type CodeMirror from 'codemirror'
 import codeMirror, { setCursorAtFirstLine, setTextDirection } from '../../codeMirror'
@@ -97,9 +98,22 @@ watch(
   }
 )
 
+/** Runs a change that re-measures lines and keeps the first visible line where it was. */
+const keepTopLine = (cm: CodeMirror.Editor, change: () => void): void => {
+  const scroller = cm.getScrollerElement()
+  const line = cm.lineAtHeight(scroller.scrollTop, 'local')
+  const offset = scroller.scrollTop - cm.heightAtLine(line, 'local')
+  change()
+  settleSourceScroll(cm, () => cm.heightAtLine(line, 'local') + offset)
+}
+const remeasure = (): void => {
+  const cm = editor.value
+  if (cm) keepTopLine(cm, () => cm.refresh())
+}
+
 watch(documentLayout, () => {
   // CodeMirror caches its geometry; re-measure after the new CSS applies.
-  nextTick(() => editor.value?.refresh())
+  nextTick(remeasure)
 })
 
 watch(sourceCodeLineNumbers, (value) => {
@@ -107,7 +121,8 @@ watch(sourceCodeLineNumbers, (value) => {
 })
 
 watch(sourceCodeLineWrapping, (value) => {
-  editor.value?.setOption('lineWrapping', value)
+  const cm = editor.value
+  if (cm) keepTopLine(cm, () => cm.setOption('lineWrapping', value))
 })
 
 const { immersive, immersiveHighlight } = storeToRefs(useLayoutStore())
@@ -122,7 +137,7 @@ watch(activeLine, (value) => {
 watch([codeFontFamily, codeFontSize, lineHeight], async () => {
   await nextTick()
   await document.fonts.ready
-  editor.value?.refresh()
+  remeasure()
 })
 
 // A fresh instance reads these at mount; the watch is for a preference changed
@@ -247,40 +262,16 @@ const handleFileChange = (payload: unknown) => {
   if (reason === 'source-handoff') return
   if (!editor.value) return
 
-  // On same-tab reload (external file change), preserve scroll across
-  // setValue. Snapshot every plausible scroll element (the outer
-  // .source-code div, CodeMirror's own scroller, and the nearest scrollable
-  // ancestor) and restore each, since which one is actually active depends
-  // on CodeMirror's height:auto + outer overflow:auto interplay. Re-apply
-  // on nextTick and the next animation frame to outlast layout side-effects
+  // On same-tab reload (external file change), preserve scroll across setValue.
+  // Re-apply on nextTick and the next animation frame to outlast layout side-effects
   // from sibling handlers: muya editor.vue also listens for file-changed.
   // A cross-tab switch must instead commit the outgoing tab's state; the
   // fresh markdown from disk would otherwise overwrite uncommitted edits.
   const isSameTabReload = tabId.value && tabId.value === id
-  const scrollTargets: Array<{ el: HTMLElement; top: number }> = []
-  if (isSameTabReload) {
-    const seen = new Set<HTMLElement>()
-    const consider = (el: HTMLElement | null | undefined) => {
-      if (el && !seen.has(el)) {
-        seen.add(el)
-        scrollTargets.push({ el, top: el.scrollTop })
-      }
-    }
-    consider(sourceCodeContainer.value)
-    consider(editor.value.getScrollerElement?.() as HTMLElement | null | undefined)
-    let node: HTMLElement | null = sourceCodeContainer.value?.parentElement ?? null
-    while (node && node !== document.body) {
-      const overflowY = window.getComputedStyle(node).overflowY
-      if (
-        (overflowY === 'auto' || overflowY === 'scroll') &&
-        node.scrollHeight > node.clientHeight
-      ) {
-        consider(node)
-        break
-      }
-      node = node.parentElement
-    }
-  } else {
+  const cm = editor.value
+  const topLine = cm.lineAtHeight(cm.getScrollerElement().scrollTop, 'local')
+  const offset = cm.getScrollerElement().scrollTop - cm.heightAtLine(topLine, 'local')
+  if (!isSameTabReload) {
     prepareTabSwitch()
     tabId.value = id
   }
@@ -297,10 +288,9 @@ const handleFileChange = (payload: unknown) => {
     const { anchor, focus } = muyaIndexCursor
 
     editor.value.setSelection(anchor, focus, { scroll: true })
-  } else if (scrollTargets.length) {
-    const restoreScroll = () => {
-      for (const { el, top } of scrollTargets) el.scrollTop = top
-    }
+  } else if (isSameTabReload) {
+    const restoreScroll = () =>
+      settleSourceScroll(cm, () => cm.heightAtLine(topLine, 'local') + offset)
     restoreScroll()
     nextTick(restoreScroll)
     requestAnimationFrame(restoreScroll)
@@ -485,9 +475,8 @@ const setActiveHeadingAtLine = (line: number): void => {
 }
 
 const updateActiveHeadingFromScroll = (): void => {
-  const container = sourceCodeContainer.value
-  if (!container || !editor.value) return
-  const top = container.getBoundingClientRect().top + 80
+  if (!editor.value) return
+  const top = editor.value.getWrapperElement().getBoundingClientRect().top + 80
   const line = editor.value.lineAtHeight(top, 'window')
   setActiveHeadingAtLine(line)
 }
@@ -495,6 +484,13 @@ const updateActiveHeadingFromScroll = (): void => {
 const handleScroll = (): void => {
   updateActiveHeadingFromScroll()
   documentViewChanged()
+}
+
+// The margins beside a width-limited column are outside CodeMirror's own scroller.
+const scrollFromMargin = (event: WheelEvent): void => {
+  const scroller = editor.value?.getScrollerElement()
+  if (scroller && !event.ctrlKey && !scroller.contains(event.target as Node))
+    scroller.scrollTop += event.deltaY
 }
 
 const listenChange = (cm: CodeMirror.Editor) => {
@@ -514,9 +510,7 @@ const handleScrollToHeader = (slug: unknown) => {
   if (index < 0) return
   const line = findMarkdownHeadingLine(editor.value.getValue(), index)
   if (line < 0) return
-  // `.source-code` is the scroll container (CodeMirror renders full-height with
-  // viewportMargin: Infinity, so its own scroller never scrolls).
-  scrollSourceEditorToLine(editor.value, line, sourceCodeContainer.value)
+  scrollSourceEditorToLine(editor.value, line)
 }
 
 onMounted(() => {
@@ -537,8 +531,7 @@ onMounted(() => {
     styleActiveLine: activeLine.value,
     readOnly: !!props.readOnly,
     extraKeys: getSourceExtraKeys(isWindows),
-    direction: textDirection,
-    viewportMargin: Infinity
+    direction: textDirection
   }
 
   const documentThemeId = resolveDocumentTheme(theme.value, preferencesStore.documentTheme)
@@ -587,15 +580,16 @@ onMounted(() => {
     const width = entry.contentRect.width
     if (width <= 0 || width === measuredWidth) return
     measuredWidth = width
-    codeMirrorInstance.refresh()
+    keepTopLine(codeMirrorInstance, () => codeMirrorInstance.refresh())
     updateActiveHeadingFromScroll()
   })
   resizeObserver.observe(codeMirrorInstance.getWrapperElement())
 
   releaseViewState = registerSourceViewState({
     documentId: () => tabId.value,
-    view: { editor: codeMirrorInstance, container }
+    view: { editor: codeMirrorInstance, container: codeMirrorInstance.getScrollerElement() }
   })
+  codeMirrorInstance.on('scroll', handleScroll)
   codeMirrorInstance.on('cursorActivity', documentViewChanged)
   listenChange(codeMirrorInstance)
   registerSourceView(async () => {
@@ -605,6 +599,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   releaseViewState?.()
+  editor.value?.off('scroll', handleScroll)
   editor.value?.off('cursorActivity', documentViewChanged)
   resizeObserver?.disconnect()
   registerSourceView(null)
@@ -647,13 +642,17 @@ onBeforeUnmount(() => {
 .source-code {
   height: 100%;
   box-sizing: border-box;
-  overflow: auto;
+  overflow: hidden;
 }
+/* CodeMirror scrolls itself, so only the visible lines exist in the DOM. Padding, not a
+   margin, limits the column: the scrollbar stays at the edge of the pane. */
 .source-code .CodeMirror {
-  height: auto;
-  margin: 50px auto;
-  max-width: var(--editorAreaWidth);
+  height: 100%;
+  padding-inline: max(0px, (100% - var(--editorAreaWidth)) / 2);
   background: transparent;
+}
+.source-code .CodeMirror-lines {
+  padding-block: 54px;
 }
 .source-code .CodeMirror-gutters {
   border-right: none;

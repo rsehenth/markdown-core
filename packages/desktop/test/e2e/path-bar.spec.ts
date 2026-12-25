@@ -105,6 +105,8 @@ test('the path bar follows the active tab below the status bar', async() => {
   await shot('5-untitled')
 
   // Focus layout keeps the bars; immersive reading focus hides both.
+  // The pointer still rests on the New button, whose tooltip would cover the tab.
+  await page.mouse.move(600, 400)
   await tab('Resumo.md').click()
   await preference({ documentLayout: 'focus' })
   await page.waitForTimeout(800)

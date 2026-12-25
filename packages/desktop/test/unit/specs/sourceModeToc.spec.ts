@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { settleSourceScroll } from '@/util/readingAnchor'
 import { findMarkdownHeadingLine, scrollSourceEditorToLine } from '@/util/sourceModeToc'
 
 // marktext #3580: in Source Code mode, clicking a TOC entry must scroll the
@@ -46,37 +47,68 @@ describe('findMarkdownHeadingLine', () => {
   })
 })
 
-// marktext #3580 follow-up: clicking a TOC entry in Source Code mode must put
-// the heading at the TOP of the viewport (not the bottom, as CodeMirror's
-// minimal `scrollIntoView` did) and animate the scroll. Because CodeMirror runs
-// with viewportMargin: Infinity (full-height render), the OUTER `.source-code`
-// container is the scrollable element — that is what gets scrolled.
+// marktext #3580 follow-up: clicking a TOC entry in Source Code mode must put the
+// heading at the TOP of the viewport (not the bottom, as CodeMirror's minimal
+// `scrollIntoView` did) and animate the scroll.
 type SourceEditor = Parameters<typeof scrollSourceEditorToLine>[0]
 
 describe('scrollSourceEditorToLine', () => {
-  const makeEditor = () => {
+  it('smooth-scrolls to the line and corrects an estimated height on landing, unless the user moves', () => {
+    const scroller = document.createElement('div')
+    const scrollTo = vi.fn(({ top }: { top: number }) => { scroller.scrollTop = top })
+    scroller.scrollTo = scrollTo as unknown as typeof scroller.scrollTo
     const setCursor = vi.fn()
-    const heightAtLine = vi.fn(() => 480)
-    const editor: SourceEditor = { setCursor, heightAtLine }
-    return { editor, setCursor, heightAtLine }
-  }
+    let height = 480
+    const editor = {
+      setCursor,
+      heightAtLine: vi.fn(() => height),
+      getScrollerElement: () => scroller,
+      scrollTo: (_x: null, y: number) => { scroller.scrollTop = y }
+    } as unknown as SourceEditor
 
-  it('smooth-scrolls the container so the line sits at the top', () => {
-    const { editor, setCursor, heightAtLine } = makeEditor()
-    const containerScrollTo = vi.fn()
-    const container = { scrollTo: containerScrollTo } as unknown as HTMLElement
+    scrollSourceEditorToLine(editor, 12)
 
-    scrollSourceEditorToLine(editor, 12, container)
-
-    expect(heightAtLine).toHaveBeenCalledWith(12, 'local')
-    expect(containerScrollTo).toHaveBeenCalledWith({ top: 480, behavior: 'smooth' })
     expect(setCursor).toHaveBeenCalledWith({ line: 12, ch: 0 }, undefined, { scroll: false })
+    expect(editor.heightAtLine).toHaveBeenCalledWith(12, 'local')
+    expect(scrollTo).toHaveBeenCalledWith({ top: 480, behavior: 'smooth' })
+
+    height = 620
+    scroller.dispatchEvent(new Event('scrollend'))
+    expect(scroller.scrollTop).toBe(620)
+
+    scrollSourceEditorToLine(editor, 12)
+    document.dispatchEvent(new Event('wheel'))
+    height = 700
+    scroller.dispatchEvent(new Event('scrollend'))
+    expect(scroller.scrollTop).toBe(620)
+  })
+})
+
+describe('settleSourceScroll', () => {
+  it('follows a target that moves while CodeMirror measures the lines it draws', () => {
+    const scroller = document.createElement('div')
+    // Estimated height of the lines above, then what drawing them reveals, step by step.
+    const heights = [900, 960, 972]
+    let drawn = 0
+    const editor = {
+      getScrollerElement: () => scroller,
+      scrollTo: (_x: null, y: number) => {
+        scroller.scrollTop = y
+        drawn = Math.min(drawn + 1, heights.length - 1)
+      }
+    } as unknown as Parameters<typeof settleSourceScroll>[0]
+    settleSourceScroll(editor, () => heights[drawn])
+    expect(scroller.scrollTop).toBe(972)
   })
 
-  it('still places the caret but does not throw when no container is given', () => {
-    const { editor, setCursor, heightAtLine } = makeEditor()
-    scrollSourceEditorToLine(editor, 5, null)
-    expect(setCursor).toHaveBeenCalledWith({ line: 5, ch: 0 }, undefined, { scroll: false })
-    expect(heightAtLine).not.toHaveBeenCalled()
+  it('stops when the target lies past the end of the document', () => {
+    const scroller = document.createElement('div')
+    const scrollTo = vi.fn(() => { scroller.scrollTop = 500 })
+    settleSourceScroll(
+      { getScrollerElement: () => scroller, scrollTo } as unknown as Parameters<typeof settleSourceScroll>[0],
+      () => 800
+    )
+    expect(scroller.scrollTop).toBe(500)
+    expect(scrollTo.mock.calls.length).toBeLessThan(10)
   })
 })

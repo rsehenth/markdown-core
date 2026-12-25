@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { parse, compileScript } from 'vue/compiler-sfc'
 import ts from 'typescript'
-import { ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import {
   findMarkdownHeadingLine,
   getMarkdownHeadingLines,
@@ -65,8 +65,8 @@ const loadComponent = (deps: Record<string, unknown>) => {
     '__deps',
     'exports',
     'module',
-    `const { _defineComponent, ref, shallowRef, watch, onMounted, onBeforeUnmount, nextTick,
-      useEditorStore, usePreferencesStore, storeToRefs, codeMirror,
+    `const { _defineComponent, computed, ref, shallowRef, watch, onMounted, onBeforeUnmount, nextTick,
+      useEditorStore, useLayoutStore, usePreferencesStore, storeToRefs, codeMirror,
       setCursorAtFirstLine, setTextDirection, getWordCount, adjustCursor, bus,
       oneDarkThemes, railscastsThemes, findMarkdownHeadingLine, getMarkdownHeadingLines, scrollSourceEditorToLine,
       registerSourceView, captureSourceHistory, restoreSourceHistory } = __deps
@@ -86,6 +86,7 @@ const makeDeps = (over: Record<string, unknown> = {}) => ({
   registerSourceView: () => {},
   captureSourceHistory: () => {},
   restoreSourceHistory: () => {},
+  computed,
   ref,
   shallowRef,
   watch: () => {},
@@ -93,6 +94,7 @@ const makeDeps = (over: Record<string, unknown> = {}) => ({
   onBeforeUnmount: () => {},
   nextTick: () => Promise.resolve(),
   useEditorStore: () => ({ LISTEN_FOR_CONTENT_CHANGE: () => {} }),
+  useLayoutStore: () => ({}),
   usePreferencesStore: () => ({}),
   storeToRefs: () => ({ theme: ref(''), sourceCode: ref(true), currentFile: ref(null) }),
   codeMirror: () => ({}),

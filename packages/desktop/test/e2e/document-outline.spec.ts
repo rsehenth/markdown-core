@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from 'playwright'
+import type CodeMirror from 'codemirror'
 import { launchWithMarkdown, clickMenuById, waitForEditor } from './helpers'
 
 const markdown = Array.from({ length: 45 }, (_, i) =>
@@ -174,9 +175,10 @@ test('source mode scroll also updates the outline', async() => {
   await clickMenuById(app, 'sourceCodeModeMenuItem')
   await expect(page.locator('.source-code')).toBeVisible()
   await page.locator('.source-code').evaluate(el => {
-    const heading = Array.from(el.querySelectorAll('.CodeMirror-line')).find(line => line.textContent === '# Section 30')
-    if (!heading) throw new Error('Missing source heading')
-    el.scrollTop += heading.getBoundingClientRect().top - el.getBoundingClientRect().top - 30
+    const cm = (el.querySelector('.CodeMirror') as Element & { CodeMirror: CodeMirror.Editor }).CodeMirror
+    const line = cm.getValue().split('\n').indexOf('# Section 30')
+    if (line < 0) throw new Error('Missing source heading')
+    cm.scrollTo(null, cm.heightAtLine(line, 'local') - 30)
   })
   await expect(page.locator('.side-bar-toc .is-current > .el-tree-node__content')).toContainText('Section 30')
 })

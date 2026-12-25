@@ -78,6 +78,8 @@ Root `package.json` orchestrates desktop scripts via `pnpm --filter markdown-cor
 - Modes are loaded on demand (`loadmode.ts`, `modes.ts`), with markdown + math multiplex/overlay (`markdownMathMode.ts`, `mltiplexMode.ts`, `overlayMode.ts`).
 - Line numbers controlled by `sourceCodeLineNumbers` (default `true`); theme `railscasts.css` plus one-dark/railscasts theme handling.
 - Auto-close brackets/tags, active-line, custom keybindings.
+- CodeMirror's own scroller (`.source-code .CodeMirror-scroll`) scrolls the source view, so only the visible lines exist in the DOM. Heights of lines never drawn are estimates, so a position that depends on a line must go through `settleSourceScroll` (`util/readingAnchor.ts`), which draws the lines around the target and asks again until it stops moving. Changes to wrapping, layout or fonts keep the first visible line in place (`keepTopLine` in `sourceCode.vue`). Do not restore `viewportMargin: Infinity`; it draws every line. See the [post-1.2.0 audit](tasks/AUDIT-POST-1.2.0.md).
+- Block `start` hooks of the Muya `marked` extensions must stay inside the current paragraph (`paragraphScope.ts`). `marked` passes them the rest of the document for every paragraph, so an unbounded search is quadratic.
 
 ## 7. Reading, editing and source-code modes
 

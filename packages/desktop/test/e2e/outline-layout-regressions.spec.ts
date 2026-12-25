@@ -57,21 +57,23 @@ for (const position of ['left', 'right']) {
 
 const headingMeasurement = () => page.evaluate(() => {
   const wrapper = document.querySelector('.source-code .CodeMirror') as HTMLElement & { CodeMirror: CodeMirror.Editor }
+  const expectedLine = wrapper.CodeMirror.getValue().split('\n').indexOf('# Section 8')
+  // Only lines near the viewport are drawn.
+  wrapper.CodeMirror.scrollIntoView({ line: expectedLine, ch: 0 })
   const target = Array.from(wrapper.querySelectorAll('.CodeMirror-line')).find(el => el.textContent === '# Section 8')
   if (!target) throw new Error('Missing source heading')
-  const expectedLine = wrapper.CodeMirror.getValue().split('\n').indexOf('# Section 8')
   const actualLine = wrapper.CodeMirror.lineAtHeight(target.getBoundingClientRect().top + 1, 'window')
   return { expectedLine, actualLine }
 })
 const expectAccurateHeading = async(): Promise<void> => {
   await expect.poll(headingMeasurement).toEqual({ expectedLine: 28, actualLine: 28 })
   await page.evaluate(() => {
-    const container = document.querySelector('.source-code') as HTMLElement
+    const container = document.querySelector('.source-code .CodeMirror-scroll') as HTMLElement
     const target = Array.from(container.querySelectorAll('.CodeMirror-line')).find(el => el.textContent === '# Section 8')
     if (!target) throw new Error('Missing source heading')
     container.scrollTop += target.getBoundingClientRect().top - container.getBoundingClientRect().top - 30
   })
-  await page.locator('.source-code').dispatchEvent('scroll')
+  await page.locator('.source-code .CodeMirror-scroll').dispatchEvent('scroll')
   await expect(page.locator('.side-bar-toc .is-current > .el-tree-node__content .el-tree-node__label')).toHaveText('Section 8')
 }
 

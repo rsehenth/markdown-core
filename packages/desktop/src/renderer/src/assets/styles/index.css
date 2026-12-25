@@ -125,7 +125,7 @@
 }
 
 .document-body .editor-component::-webkit-scrollbar:vertical,
-.document-body .source-code::-webkit-scrollbar:vertical {
+.document-body .source-code .CodeMirror-vscrollbar::-webkit-scrollbar:vertical {
   width: 8px;
 }
 

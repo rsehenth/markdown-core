@@ -222,8 +222,8 @@ onBeforeUnmount(() => {
   margin-inline: 0;
   padding-top: 8px;
 }
-.layout-technical :deep(.source-code .CodeMirror) {
-  margin: 0;
+.layout-technical :deep(.source-code .CodeMirror-lines) {
+  padding-block: 4px;
 }
 .container:has(.is-resizing) {
   cursor: col-resize;
@@ -250,7 +250,11 @@ onBeforeUnmount(() => {
 }
 
 /* Focus reading: never dim everything, and let a block clicked in Reading mode win. */
-.immersive .mu-focus-mode .mu-container:not(:has(> .mu-active, > .mc-reading-active)) > *,
+/* The variable keeps `:has()` off a `> *` subject, which made Chromium restyle the
+   whole document on every keystroke, even outside focus reading. */
+.immersive .mu-focus-mode .mu-container:not(:has(> .mu-active, > .mc-reading-active)) {
+  --mu-focus-dim: 1;
+}
 .immersive .mu-focus-mode .mu-container > .mc-reading-active {
   opacity: 1;
 }

@@ -9,26 +9,19 @@ import {
   captureSourcePosition,
   resolveRenderedAnchor,
   resolveSourceAnchor,
+  settleSourceScroll,
   sourceScrollTopForLine,
   type SourceAnchorEditor
 } from '@/util/readingAnchor'
 import { documentViewChanged, getRenderedEngine } from './documentViewState'
 
-const sourceContainer = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>('.source-code')
-
-const sourceEditor = (container: HTMLElement): CodeMirror.Editor | null => {
-  const wrapper = container.querySelector<HTMLElement>('.CodeMirror') as
+const activeSource = (): { container: HTMLElement; editor: CodeMirror.Editor } | null => {
+  const wrapper = document.querySelector<HTMLElement>('.source-code .CodeMirror') as
     | (HTMLElement & { CodeMirror?: CodeMirror.Editor })
     | null
-  return wrapper?.CodeMirror ?? null
-}
-
-const activeSource = (): { container: HTMLElement; editor: CodeMirror.Editor } | null => {
-  const container = sourceContainer()
-  if (!container || container.clientHeight <= 0) return null
-  const editor = sourceEditor(container)
-  if (!editor) return null
+  const editor = wrapper?.CodeMirror
+  const container = editor?.getScrollerElement()
+  if (!editor || !container || container.clientHeight <= 0) return null
   return { container, editor }
 }
 
@@ -153,13 +146,9 @@ const applyRange = (range: SourceSelection, documentId?: string, focusEditor = f
     const focus = clampPosition(source.editor, range.focus)
     source.editor.setSelection(anchor, focus, { scroll: false })
     if (focusEditor) source.editor.focus()
-    const top = sourceScrollTopForLine(
-      source.container,
-      sourceAnchorEditor(source.editor),
-      anchor.line,
-      80
-    )
-    if (top !== null) source.container.scrollTop = top
+    settleSourceScroll(source.editor, () =>
+      sourceScrollTopForLine(source.container, sourceAnchorEditor(source.editor), anchor.line, 80) ??
+        source.container.scrollTop)
     documentViewChanged()
     return true
   }
@@ -182,12 +171,10 @@ const applyRange = (range: SourceSelection, documentId?: string, focusEditor = f
 const applyAnchor = (anchor: ReadingAnchor, documentId?: string): boolean => {
   const source = activeSource()
   if (source) {
-    let top: number | null = null
-    if (anchor.kind === 'source') {
-      top = resolveSourceAnchor(source.container, sourceAnchorEditor(source.editor), anchor)
-    }
-    if (top === null) top = clampScroll(source.container, anchor.scrollTopPx)
-    source.container.scrollTop = top
+    settleSourceScroll(source.editor, () =>
+      (anchor.kind === 'source'
+        ? resolveSourceAnchor(source.container, sourceAnchorEditor(source.editor), anchor)
+        : null) ?? clampScroll(source.container, anchor.scrollTopPx))
     documentViewChanged()
     return true
   }

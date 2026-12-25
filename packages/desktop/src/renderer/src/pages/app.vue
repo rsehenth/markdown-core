@@ -52,7 +52,6 @@ import {
   computed,
   defineAsyncComponent,
   watch,
-  nextTick,
   onMounted,
   onUnmounted,
   ref
@@ -237,6 +236,20 @@ onMounted(async () => {
     preferencesStore.SET_USER_PREFERENCE(window.marktext.initialState)
   }
 
+  // `initialState` from bootstrap carries nullable URL params (string|null);
+  // `addStyles` requires non-null `theme` / `codeFontFamily` strings.
+  // Coalesce against DEFAULT_STYLE for every nullable field.
+  // This must precede the session: styling a document that is already drawn lays it all
+  // out twice, and the source view measures its lines in the wrong font.
+  const init = window.marktext?.initialState
+  const style: AddStylesOptions = {
+    theme: init?.theme ?? DEFAULT_STYLE.theme,
+    codeFontFamily: init?.codeFontFamily ?? DEFAULT_STYLE.codeFontFamily,
+    codeFontSize: init?.codeFontSize ?? DEFAULT_STYLE.codeFontSize,
+    hideScrollbar: init?.hideScrollbar ?? DEFAULT_STYLE.hideScrollbar
+  }
+  addStyles(style)
+
   mainStore.LISTEN_WIN_STATUS()
   await commandCenterStore.LISTEN_COMMAND_CENTER_BUS()
   layoutStore.LISTEN_FOR_LAYOUT()
@@ -279,20 +292,6 @@ onMounted(async () => {
   void openWelcome(false)
 
   setupDragDropHandler()
-
-  nextTick(() => {
-    // `initialState` from bootstrap carries nullable URL params (string|null);
-    // `addStyles` requires non-null `theme` / `codeFontFamily` strings.
-    // Coalesce against DEFAULT_STYLE for every nullable field.
-    const init = window.marktext?.initialState
-    const style: AddStylesOptions = {
-      theme: init?.theme ?? DEFAULT_STYLE.theme,
-      codeFontFamily: init?.codeFontFamily ?? DEFAULT_STYLE.codeFontFamily,
-      codeFontSize: init?.codeFontSize ?? DEFAULT_STYLE.codeFontSize,
-      hideScrollbar: init?.hideScrollbar ?? DEFAULT_STYLE.hideScrollbar
-    }
-    addStyles(style)
-  })
 })
 </script>
 

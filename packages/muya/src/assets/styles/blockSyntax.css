@@ -716,7 +716,7 @@ ol.mu-order-list ol.mu-order-list ul.mu-bullet-list {
    They target disjoint elements and set different properties, so order has
    no visual effect. */
 .mu-focus-mode .mu-container > * {
-    opacity: 0.25;
+    opacity: var(--mu-focus-dim, 0.25);
 
     transition: opacity 0.2s ease-in-out;
 }

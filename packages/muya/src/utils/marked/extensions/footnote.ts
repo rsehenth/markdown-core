@@ -1,4 +1,5 @@
 import type { Lexer, MarkedExtension, Tokens } from 'marked';
+import { paragraphScope } from './paragraphScope';
 
 // Marked binds lexer/parser on hook contexts, but public types omit these internal members.
 interface IFootnoteTokenizerThis {
@@ -57,7 +58,7 @@ export default function footnoteExtension(): MarkedExtension {
                     if (inFootnoteBody)
                         return;
                     // Marked passes src.slice(1); only a real newline before the identifier ends a paragraph.
-                    const m = /\n\[\^[^^[\]\s]+(?<!\\)\]:/.exec(src);
+                    const m = /\n\[\^[^^[\]\s]+(?<!\\)\]:/.exec(paragraphScope(src));
                     return m ? m.index + 1 : undefined;
                 },
                 tokenizer(src: string): IFootnoteToken | undefined {

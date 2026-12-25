@@ -1,4 +1,5 @@
 import type { Lexer, MarkedExtension, Tokens } from 'marked';
+import { paragraphScope } from './paragraphScope';
 
 // GitLab's `BlockquoteFenceFilter` shape: `^>>>\ *\n…\n>>>\ *$`.
 const RULE = /^>>>[ \t]*\n([\s\S]*?)\n>>>[ \t]*(?=\n|$)/;
@@ -25,7 +26,7 @@ export default function multilineBlockquoteExtension(enabled: boolean): MarkedEx
                 level: 'block',
                 start(src: string) {
                     // Marked calls this with `src.slice(1)`.
-                    const m = /\n>>>[ \t]*(?:\n|$)/.exec(src);
+                    const m = /\n>>>[ \t]*(?:\n|$)/.exec(paragraphScope(src));
                     return m ? m.index + 1 : undefined;
                 },
                 tokenizer(src: string): Tokens.Generic | undefined {

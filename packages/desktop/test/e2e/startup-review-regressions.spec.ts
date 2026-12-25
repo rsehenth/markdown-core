@@ -97,27 +97,84 @@ test('editing without a final newline still captures the current rendered view',
   expect(readState().session.windows[0].documents[0].view?.muyaSelection).not.toBeNull()
 })
 
-test('source scrolling is checkpointed and restored from the visible outer container', async() => {
+test('source scrolling is checkpointed and restored', async() => {
   const markdown = Array.from(
     { length: 200 },
     (_, index) => `Line ${index} for source scrolling`
   ).join('\n')
   const { app, page } = await launch(markdown)
   await enterSourceMode(page, app)
-  const outer = page.locator('.source-code')
-  await outer.evaluate((element) => {
+  const scroller = page.locator('.source-code .CodeMirror-scroll')
+  await scroller.evaluate((element) => {
     element.scrollTop = 480
   })
-  await outer.dispatchEvent('scroll')
-  await expect.poll(() => outer.evaluate((element) => element.scrollTop)).toBe(480)
+  await scroller.dispatchEvent('scroll')
+  await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(480)
   await expect
     .poll(() => readState().session.windows[0].documents[0].view?.sourceScrollTopPx)
     .toBe(480)
   const restored = await restart(app)
   await expect(restored.page.locator('.source-code')).toBeVisible()
   await expect
-    .poll(() => restored.page.locator('.source-code').evaluate((element) => element.scrollTop))
+    .poll(() => restored.page.locator('.source-code .CodeMirror-scroll').evaluate((element) => element.scrollTop))
     .toBe(480)
+})
+
+test('long wrapped lines keep the source position across tabs, reloads and restart', async() => {
+  // CodeMirror only estimates the height of wrapped lines it has not drawn yet.
+  const text = (name: string) =>
+    Array.from({ length: 2400 }, (_, i) =>
+      i % 2 ? '' : `${name}${i} ` + 'word '.repeat(1 + ((i * 37) % 160))
+    ).join('\n') + '\n'
+  const { app, page, pathname } = await launch(text('one'))
+  const other = join(directory, 'other.md')
+  writeFileSync(other, text('two'))
+  await enterSourceMode(page, app)
+  const topLine = (target = page) =>
+    target.evaluate(() => {
+      const cm = (document.querySelector('.source-code .CodeMirror') as
+        (Element & { CodeMirror?: CodeMirror.Editor }) | null)?.CodeMirror
+      return cm ? cm.lineAtHeight(cm.getScrollerElement().getBoundingClientRect().top + 1, 'window') : -1
+    })
+  await page.evaluate(async() => {
+    const cm = (document.querySelector('.source-code .CodeMirror') as
+      Element & { CodeMirror: CodeMirror.Editor }).CodeMirror
+    const scroller = cm.getScrollerElement()
+    for (let step = 0; step < 8; step++) {
+      scroller.scrollTop += cm.heightAtLine(1210, 'window') - scroller.getBoundingClientRect().top + 5
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+  })
+  await expect.poll(() => topLine()).toBe(1210)
+
+  await app.evaluate(({ app }, file) => {
+    const argv = ['marktext', file]
+    app.emit('second-instance', {}, argv, '/', { argv })
+  }, other)
+  const tab = (name: string) => page.locator('.tabs-container li', { hasText: name })
+  await expect(tab('other.md')).toHaveClass(/active/)
+  for (let visit = 0; visit < 2; visit++) {
+    await tab('original.md').click()
+    await expect.poll(() => topLine()).toBe(1210)
+    await tab('other.md').click()
+    await expect.poll(() => topLine()).toBe(0)
+  }
+  await tab('original.md').click()
+  await expect.poll(() => topLine()).toBe(1210)
+
+  writeFileSync(pathname, text('one') + 'changed outside\n')
+  await expect
+    .poll(() => page.evaluate(() => (document.querySelector('.source-code .CodeMirror') as
+      Element & { CodeMirror: CodeMirror.Editor }).CodeMirror.getValue().includes('changed outside')), { timeout: 10000 })
+    .toBe(true)
+  await expect.poll(() => topLine()).toBe(1210)
+
+  await expect
+    .poll(() => readState().session.windows[0].documents[0].view?.sourceAnchor?.line, { timeout: 10000 })
+    .toBe(1210)
+  const second = await restart(app)
+  await second.page.waitForSelector('.source-code .CodeMirror')
+  await expect.poll(() => topLine(second.page)).toBe(1210)
 })
 
 test('an explicit TOC position preference moves the live outline and survives restart', async() => {
@@ -155,15 +212,15 @@ test('switching editing modes retains each mode reading position across restart'
     const cm = (element as unknown as Element & { CodeMirror: CodeMirror.Editor }).CodeMirror
     cm.setSelection({ line: 50, ch: 1 }, { line: 52, ch: 3 }, { scroll: false })
   })
-  await page.locator('.source-code').evaluate((element) => { element.scrollTop = 480 })
-  await page.locator('.source-code').dispatchEvent('scroll')
+  await page.locator('.source-code .CodeMirror-scroll').evaluate((element) => { element.scrollTop = 480 })
+  await page.locator('.source-code .CodeMirror-scroll').dispatchEvent('scroll')
   await expect.poll(() => readState().session.windows[0].documents[0].view?.sourceScrollTopPx).toBe(480)
   await exitSourceMode(page, app)
   await expect.poll(() => rendered.evaluate((element) => element.scrollTop)).toBe(1200)
   await enterSourceMode(page, app)
-  await expect.poll(() => page.locator('.source-code').evaluate((element) => element.scrollTop)).toBe(480)
+  await expect.poll(() => page.locator('.source-code .CodeMirror-scroll').evaluate((element) => element.scrollTop)).toBe(480)
   const restored = await restart(app)
-  await expect.poll(() => restored.page.locator('.source-code').evaluate((element) => element.scrollTop)).toBe(480)
+  await expect.poll(() => restored.page.locator('.source-code .CodeMirror-scroll').evaluate((element) => element.scrollTop)).toBe(480)
   await exitSourceMode(restored.page, restored.app)
   await expect.poll(() => restored.page.getByRole('textbox', { name: 'Document', exact: true }).evaluate((element) => element.scrollTop)).toBe(1200)
 })

@@ -1,35 +1,35 @@
 import type CodeMirror from 'codemirror'
 import { getMarkdownHeadingLines } from './markdownSections'
+import { settleSourceScroll } from './readingAnchor'
 
 export { getMarkdownHeadingLines }
 
-type ISourceEditor = Pick<CodeMirror.Editor, 'setCursor' | 'heightAtLine'>
+type ISourceEditor = Pick<CodeMirror.Editor, 'setCursor' | 'heightAtLine' | 'getScrollerElement' | 'scrollTo'>
 
 /**
- * Scroll the Source Code editor so `line` sits at the TOP of the viewport,
- * animated.
- *
- * The editor runs CodeMirror with `viewportMargin: Infinity`, so CodeMirror
- * renders the whole document at full height and its own `.CodeMirror-scroll`
- * never scrolls — the OUTER `.source-code` container (`scrollContainer`) is the
- * scrollable element. So neither `cm.scrollTo` nor `cm.scrollIntoView` moves
- * anything; we scroll the container directly to the line's local Y, which puts
- * the line at the top (CodeMirror's `scrollIntoView` only scrolled minimally,
- * leaving the heading at the bottom edge with no animation). `setCursor` gets
- * `scroll: false` so its native caret-into-view scroll doesn't fight the
- * animation.
+ * Scroll the Source Code editor so `line` sits at the TOP of the viewport, animated.
+ * CodeMirror's `scrollIntoView` only moves the minimum, leaving a heading at the bottom
+ * edge, so the scroller is moved to the line's own Y. `setCursor` gets `scroll: false`
+ * so its caret-into-view scroll does not fight the animation.
  */
-export function scrollSourceEditorToLine(
-  editor: ISourceEditor,
-  line: number,
-  scrollContainer: HTMLElement | null | undefined
-): void {
+export function scrollSourceEditorToLine(editor: ISourceEditor, line: number): void {
   // `ch` is a positional filler: CodeMirror ignores it when `pos` is an object.
   editor.setCursor({ line, ch: 0 }, undefined, { scroll: false })
 
-  if (!scrollContainer) return
-  const top = editor.heightAtLine(line, 'local')
-  scrollContainer.scrollTo({ top, behavior: 'smooth' })
+  const scroller = editor.getScrollerElement()
+  const target = (): number => editor.heightAtLine(line, 'local')
+  // Wrapped lines not drawn yet have estimated heights, so correct the landing once they
+  // are measured, unless the user has moved on.
+  const settled = new AbortController()
+  const { signal } = settled
+  scroller.addEventListener('scrollend', () => {
+    settled.abort()
+    settleSourceScroll(editor, target)
+  }, { signal })
+  for (const input of ['wheel', 'pointerdown', 'keydown'])
+    document.addEventListener(input, () => settled.abort(), { signal, capture: true, passive: true })
+
+  scroller.scrollTo({ top: target(), behavior: 'smooth' })
 }
 
 /**

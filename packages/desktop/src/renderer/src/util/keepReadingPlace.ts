@@ -1,13 +1,15 @@
 import { nextTick } from 'vue'
 
-/** Applies a change that re-flows the document and keeps the top block where it was. */
+/**
+ * Applies a change that re-flows the document and keeps the top block where it was.
+ * The source view keeps its own top line whenever it measures again.
+ */
 export const keepReadingPlace = (change: () => void): void => {
-  const scroller =
-    document.querySelector<HTMLElement>('.source-code') ??
-    document.querySelector<HTMLElement>('.editor-component')
+  if (document.querySelector('.source-code')) return change()
+  const scroller = document.querySelector<HTMLElement>('.editor-component')
   const top = (): number => scroller!.getBoundingClientRect().top
   const block = scroller?.scrollTop
-    ? [...scroller.querySelectorAll('.mu-container > *, .CodeMirror-code > *')].find(
+    ? [...scroller.querySelectorAll('.mu-container > *')].find(
       (element) => element.getBoundingClientRect().bottom > top()
     )
     : undefined

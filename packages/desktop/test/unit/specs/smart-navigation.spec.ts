@@ -135,20 +135,15 @@ describe('reading anchors', () => {
 
   it('captures and resolves a logical source line with signed offset', () => {
     const container = document.createElement('div')
-    const wrapper = document.createElement('div')
-    container.append(wrapper)
     document.body.append(container)
     Object.defineProperty(container, 'clientHeight', { configurable: true, value: 400 })
     Object.defineProperty(container, 'scrollHeight', { configurable: true, value: 2000 })
-    setRect(container, 100, 400)
     container.scrollTop = 80
-    // The wrapper starts 20px below the viewport top, as a 50px margin can in the real editor.
-    setRect(wrapper, 120, 2000)
+    // The first line starts below the top padding, so its offset can be negative.
     const editor = {
-      getWrapperElement: () => wrapper,
       lineCount: () => 100,
-      heightAtLine: (line: number) => line * 20,
-      lineAtHeight: (height: number) => Math.max(0, Math.floor((height - 120) / 20)),
+      heightAtLine: (line: number) => 100 + line * 20,
+      lineAtHeight: (height: number) => Math.max(0, Math.floor((height - 100) / 20)),
       defaultTextHeight: () => 20
     }
     const info = captureSourcePosition(container, editor)

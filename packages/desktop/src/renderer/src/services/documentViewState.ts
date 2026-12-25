@@ -9,18 +9,18 @@ import {
   captureRenderedPosition,
   captureSourcePosition,
   resolveRenderedAnchor,
-  resolveSourceAnchor
+  resolveSourceAnchor,
+  settleSourceScroll
 } from '@/util/readingAnchor'
 
 interface SourceView {
-  editor: Pick<CodeMirror.Editor, 'getValue' | 'getCursor' | 'setSelection' | 'lineCount' | 'getLine'>
+  editor: Pick<CodeMirror.Editor, 'getValue' | 'getCursor' | 'setSelection' | 'lineCount' | 'getLine' | 'scrollTo' | 'getScrollerElement'>
     & {
-      getWrapperElement(): HTMLElement
       heightAtLine(line: number, mode?: 'window' | 'local' | 'page'): number
       lineAtHeight(height: number, mode?: 'window' | 'local' | 'page'): number
       defaultTextHeight?(): number
     }
-  // CodeMirror renders full-height; its containing source pane owns scrolling.
+  // CodeMirror's own scroller.
   container: HTMLElement
 }
 interface RenderedView {
@@ -103,12 +103,10 @@ export class DocumentViewAdapter {
       const anchor = position(source.editor, selection?.anchor ?? { line: 0, ch: 0 })
       const focus = position(source.editor, selection?.focus ?? { line: 0, ch: 0 })
       if (!ports.preserveCaret) source.editor.setSelection(anchor, focus, { scroll: false })
-      let top = enabled ? nonnegative(state?.sourceScrollTopPx ?? 0) : 0
-      if (enabled && state?.sourceAnchor && isSourceReadingAnchor(state.sourceAnchor)) {
-        const resolved = resolveSourceAnchor(source.container, source.editor, state.sourceAnchor)
-        if (resolved !== null) top = resolved
-      }
-      source.container.scrollTop = top
+      const top = enabled ? nonnegative(state?.sourceScrollTopPx ?? 0) : 0
+      const saved = enabled && isSourceReadingAnchor(state?.sourceAnchor) ? state.sourceAnchor : null
+      settleSourceScroll(source.editor, () =>
+        (saved && resolveSourceAnchor(source.container, source.editor, saved)) ?? top)
     }
     if (ports.rendered) {
       const { engine, container } = ports.rendered

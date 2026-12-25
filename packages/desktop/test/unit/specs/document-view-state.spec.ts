@@ -29,7 +29,12 @@ const rendered = (markdown: string) => {
   engines.push(engine)
   return { engine, container: engine.domNode }
 }
-const sourceView = (editor: CodeMirror.Editor) => ({ editor, container: document.createElement('div') })
+const sourceView = (editor: CodeMirror.Editor) => {
+  const container = editor.getScrollerElement()
+  // jsdom has no layout, and CodeMirror limits its scroll to the content height.
+  Object.defineProperty(container, 'scrollHeight', { configurable: true, value: 2000 })
+  return { editor, container }
+}
 const adapter = new DocumentViewAdapter(hash)
 describe('document view adapters with reconstructed editors', () => {
   it('hashes UTF-8 Markdown with the shared browser hashing utility', async() => {
@@ -96,7 +101,7 @@ describe('document view adapters with reconstructed editors', () => {
     }
   })
 
-  it('captures and restores the outer source scroller without depending on CodeMirror scrolling', async() => {
+  it('captures and restores the scroller of the source editor', async() => {
     const first = sourceView(CodeMirror(document.body, { value: 'source' }))
     first.container.scrollTop = 480
     const state = await adapter.capture('source', { source: first })
@@ -104,7 +109,7 @@ describe('document view adapters with reconstructed editors', () => {
     const second = sourceView(CodeMirror(document.body, { value: 'source' }))
     await adapter.restore('source', state, { source: second })
     expect(second.container.scrollTop).toBe(480)
-    expect(second.editor.getScrollInfo().top).toBe(0)
+    expect(second.editor.getScrollInfo().top).toBe(480)
     await adapter.restore('source', state, { source: second }, false)
     expect(second.container.scrollTop).toBe(0)
   })

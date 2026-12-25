@@ -340,7 +340,7 @@ test('a 10,000-line log stays virtualized', async() => {
   // The same file in the existing text view, for comparison.
   await action(page, 'log-close').click()
   await expect(view(page)).toHaveCount(0)
-  const sourceFrames = await worstFrame('.source-code')
+  const sourceFrames = await worstFrame('.source-code .CodeMirror-scroll')
 
   console.log('PERF', JSON.stringify({
     activate: median(samples.activate!),

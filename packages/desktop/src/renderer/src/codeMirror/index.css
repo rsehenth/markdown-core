@@ -2,6 +2,10 @@
   background: transparent;
   height: auto;
 }
+/* CodeMirror already compensates when drawn lines replace estimated ones. */
+.CodeMirror-scroll {
+  overflow-anchor: none;
+}
 .CodeMirror-line::selection,
 .CodeMirror-line > span::selection,
 .CodeMirror-line > span > span::selection {

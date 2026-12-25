@@ -182,9 +182,9 @@ let frame = 0
 const measure = (): void => {
   frame = 0
   const scroller =
-    document.querySelector<HTMLElement>('.source-code') ??
+    document.querySelector<HTMLElement>('.source-code .CodeMirror-scroll') ??
     document.querySelector<HTMLElement>('.editor-component')
-  const last = scroller?.querySelector('.mu-container > :last-child, .CodeMirror-code > :last-child')
+  const last = scroller?.querySelector('.mu-container > :last-child, .CodeMirror-sizer')
   if (!scroller || !last) return
   const end =
     last.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top + scroller.scrollTop

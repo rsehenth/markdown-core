@@ -1,3 +1,4 @@
+import type CodeMirror from 'codemirror'
 import type {
   RenderedAnchorHeading,
   RenderedReadingAnchor,
@@ -279,30 +280,15 @@ export const resolveRenderedAnchor = (
 }
 
 export interface SourceAnchorEditor {
-  getWrapperElement(): HTMLElement
   lineCount(): number
   lineAtHeight(height: number, mode?: 'window' | 'local' | 'page'): number
   heightAtLine(line: number, mode?: 'window' | 'local' | 'page'): number
   defaultTextHeight?: () => number
 }
 
-const sourceGeometry = (
-  container: HTMLElement,
-  editor: SourceAnchorEditor
-): { wrapperTop: number; containerTop: number; offsetTop: number } | null => {
-  if (!container.isConnected || container.clientHeight <= 0) return null
-  const wrapper = editor.getWrapperElement()
-  if (!wrapper?.isConnected) return null
-  const containerRect = container.getBoundingClientRect()
-  const wrapperRect = wrapper.getBoundingClientRect()
-  if (containerRect.height <= 0 || wrapperRect.height <= 0) return null
-  return {
-    wrapperTop: wrapperRect.top,
-    containerTop: containerRect.top,
-    // Content-space top of the CodeMirror wrapper inside the scroll container.
-    offsetTop: nonnegative(wrapperRect.top - containerRect.top + container.scrollTop)
-  }
-}
+/** CodeMirror's own scroller is the container, so `local` heights are scroll offsets. */
+const isShown = (container: HTMLElement): boolean =>
+  container.isConnected && container.clientHeight > 0
 
 const lineHeightAt = (editor: SourceAnchorEditor, line: number, lineCount: number): number => {
   const lineTop = nonnegative(editor.heightAtLine(line, 'local'))
@@ -314,6 +300,25 @@ const lineHeightAt = (editor: SourceAnchorEditor, line: number, lineCount: numbe
   return typeof fallback === 'number' && fallback > 0 ? fallback : 0
 }
 
+/**
+ * Scrolls the source view to a position that depends on line heights. CodeMirror only
+ * estimates the height of lines it has not drawn, so each step draws the lines around the
+ * target and asks again until the target stops moving.
+ */
+export const settleSourceScroll = (
+  editor: Pick<CodeMirror.Editor, 'scrollTo' | 'getScrollerElement'>,
+  target: () => number
+): void => {
+  const scroller = editor.getScrollerElement()
+  let top = target()
+  for (let step = 0; step < 8; step++) {
+    editor.scrollTo(null, top)
+    const next = target()
+    if (Math.abs(next - top) < 1 && Math.abs(scroller.scrollTop - top) < 1) return
+    top = next
+  }
+}
+
 export interface SourcePositionInfo {
   anchor: SourceReadingAnchor
   line: number
@@ -323,15 +328,13 @@ export const captureSourcePosition = (
   container: HTMLElement,
   editor: SourceAnchorEditor
 ): SourcePositionInfo | null => {
-  const geometry = sourceGeometry(container, editor)
-  if (!geometry) return null
+  if (!isShown(container)) return null
   const lineCount = editor.lineCount()
   if (lineCount <= 0) return null
-  const line = clamp(editor.lineAtHeight(geometry.containerTop + 1, 'window'), 0, lineCount - 1)
+  const line = clamp(editor.lineAtHeight(container.scrollTop + 1, 'local'), 0, lineCount - 1)
   const lineTop = nonnegative(editor.heightAtLine(line, 'local'))
   const height = lineHeightAt(editor, line, lineCount)
-  const localTop = geometry.containerTop - geometry.wrapperTop
-  const relativeOffset = height > 0 ? relativeValue((localTop - lineTop) / height) : 0
+  const relativeOffset = height > 0 ? relativeValue((container.scrollTop - lineTop) / height) : 0
   const anchor: SourceReadingAnchor = {
     kind: 'source',
     line,
@@ -346,15 +349,14 @@ export const resolveSourceAnchor = (
   editor: SourceAnchorEditor,
   anchor: SourceReadingAnchor
 ): number | null => {
-  const geometry = sourceGeometry(container, editor)
-  if (!geometry) return null
+  if (!isShown(container)) return null
   const lineCount = editor.lineCount()
   if (lineCount <= 0) return null
   const line = clamp(anchor.line, 0, lineCount - 1)
   const lineTop = nonnegative(editor.heightAtLine(line, 'local'))
   const height = lineHeightAt(editor, line, lineCount)
   const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight)
-  const target = geometry.offsetTop + lineTop + relativeValue(anchor.relativeOffset) * height
+  const target = lineTop + relativeValue(anchor.relativeOffset) * height
   return clamp(target, 0, maxScroll)
 }
 
@@ -365,12 +367,11 @@ export const sourceScrollTopForLine = (
   line: number,
   marginPx = 24
 ): number | null => {
-  const geometry = sourceGeometry(container, editor)
-  if (!geometry) return null
+  if (!isShown(container)) return null
   const lineCount = editor.lineCount()
   if (lineCount <= 0) return null
   const clamped = clamp(line, 0, lineCount - 1)
   const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight)
-  const target = geometry.offsetTop + nonnegative(editor.heightAtLine(clamped, 'local')) - marginPx
+  const target = nonnegative(editor.heightAtLine(clamped, 'local')) - marginPx
   return clamp(target, 0, maxScroll)
 }

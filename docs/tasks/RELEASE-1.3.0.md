@@ -55,6 +55,19 @@ All five packages were built from `2ce76da4ea8461460950c063201084e9aeb302f1` in 
 | `markdown-core-update.json`                |       1,402 | `7ef21cf645f312d0598c4e5e84f1fbbefdbca5cf1a0254d61532c8688fc17585` |
 | `markdown-core-update-linux.json`          |       1,233 | `bf3de579e307e0650b17618348d98a979e797aba724d5d612d47d091fc6e11f3` |
 
+## Production signing
+
+The owner ran the approved signing procedure locally on December 25, 2026. The private key stayed in the owner's custody and was not read or copied. After signing:
+
+- The release CLI verified both 64-byte detached signatures with the approved public key. The five packages and both manifests still matched the table above.
+- Without network access, the published 1.0.0, 1.1.0 and 1.2.0 updater source offered the matching signed 1.3.0 Windows packages. The 1.1.0 and 1.2.0 source also offered the Linux packages. Each package matched its size and SHA-256.
+- Each of these updaters rejected an altered manifest and an altered signature. The 1.3.0 updater reported that 1.3.0 is current.
+
+| Signature                             | SHA-256                                                            |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `markdown-core-update.json.sig`       | `454e647e75c076f12ba2caa71e5e0dbdba3141036792245aae2b115cf279282b` |
+| `markdown-core-update-linux.json.sig` | `f12f2a9a1eab5be143b0c975ba13ef948744148fc3c309a43000e86b13c31269` |
+
 ## Not observed on the build machine
 
 - **An installation performed by the updater.** The install button was never pressed.

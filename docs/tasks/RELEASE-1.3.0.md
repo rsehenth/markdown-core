@@ -34,6 +34,27 @@ Windows 11 x64, Node.js 24.24.0 and pnpm 10.33.4, with disposable profiles.
 - Playwright: 12 scenarios in 5 files, listed first, on the Welcome Board, update notice, path bar, heading insertion and source navigation, with the clipboard fenced where relevant. Eleven passed. The first start with a file failed once because its document was marked as unsaved.
 - That failure came from the physical keyboard. Test windows take the focus, and a recorded occurrence shows a real Backspace, which no test sends, reaching the editor just before the welcome guide opened. The file on disk did not change. The scenario passed 21 consecutive runs without the recorder.
 
+- Two further scenarios, on Log Analysis and reading presets, passed while the README screenshots were recreated with fictitious documents.
+
+## Packages
+
+All five packages were built from `2ce76da4ea8461460950c063201084e9aeb302f1` in clean checkouts, on Windows and on Ubuntu under WSL, with the frozen lockfile. Later commits change only documentation and README screenshots.
+
+- The three Windows packages share 113 identical files; the setup and portable packages add only the elevation helper. AppImage and DEB contain the same executable and resources, and neither desktop entry disables the sandbox.
+- Both ASAR archives passed SHA-256 verification for 18,945 packed members. Version 1.3.0, the approved public key, the content security policy, five Electron fuses and the new document icon were confirmed. The Windows executables have no Authenticode signature.
+- The manifest code of 1.0.0, 1.1.0 and 1.2.0 accepted the Windows manifest and reproduced it byte for byte. The 1.1.0 and 1.2.0 code read the Linux manifest identically.
+- The extracted ZIP opened with a new profile and kept an existing, edited `Welcome.md`. The portable package opened a fictitious document and did not change it. The Linux packages were not launched.
+
+| Artifact                                   |       Bytes | SHA-256                                                            |
+| ------------------------------------------ | ----------: | ------------------------------------------------------------------ |
+| `markdown-core-win-x64-1.3.0-setup.exe`    | 154,009,985 | `aa777728caca91e95e3f5c02027c9bd7b49a8aae933d0bc6cc7d357a52c8711d` |
+| `markdown-core-win-x64-1.3.0-portable.exe` | 134,844,709 | `22931ea2ff4341796acf6e6d74a9454a018fe1858cfbd619be5d0347ca7858cc` |
+| `markdown-core-win-x64-1.3.0.zip`          | 193,741,343 | `869d7872fe46f45379f9e450332a0eee1b75b4ec4e1c46954e8326dcf17c103f` |
+| `markdown-core-linux-x64-1.3.0.AppImage`   | 164,510,780 | `6efe27e42b4332e34a0d6965fff6ad616261cf21e5fc25977125e283ab7a1915` |
+| `markdown-core-linux-x64-1.3.0.deb`        | 138,531,148 | `9885c4e827419e3dce30a12b3fed5ee1f5f7f49ab9b52055d4a506484c86dd18` |
+| `markdown-core-update.json`                |       1,402 | `7ef21cf645f312d0598c4e5e84f1fbbefdbca5cf1a0254d61532c8688fc17585` |
+| `markdown-core-update-linux.json`          |       1,233 | `bf3de579e307e0650b17618348d98a979e797aba724d5d612d47d091fc6e11f3` |
+
 ## Not observed on the build machine
 
 - **An installation performed by the updater.** The install button was never pressed.

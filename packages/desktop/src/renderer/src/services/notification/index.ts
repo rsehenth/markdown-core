@@ -36,6 +36,7 @@ export interface NotifyOptions {
   message?: string
   type?: NotificationType
   showConfirm?: boolean
+  className?: string
   actions?: Array<{ label: string; onClick: () => void }>
 }
 
@@ -56,6 +57,7 @@ const notification: NotificationService = {
     message = '',
     type = 'primary',
     showConfirm = false,
+    className = '',
     actions = []
   }: NotifyOptions): Promise<void> {
     const notificationType = TYPE_CLASS[type] ? type : 'primary'
@@ -116,7 +118,8 @@ const notification: NotificationService = {
       customClass: [
         'mt-notification',
         TYPE_CLASS[notificationType],
-        showConfirm ? 'mt-confirm' : ''
+        showConfirm ? 'mt-confirm' : '',
+        className
       ],
       onClick: () => confirm(),
       // A confirmed notice resolves before its leave transition starts. Every

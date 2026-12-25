@@ -924,7 +924,11 @@
         "storage": "The updater could not access local update storage.",
         "install": "The update installer could not be started.",
         "handoff": "Impossible d’afficher le téléchargement vérifié."
-      }
+      },
+      "noticeTitle": "Mise à jour disponible",
+      "noticeMessage": "Markdown Core {version} est disponible.",
+      "noticeDetails": "Voir les détails",
+      "noticeDismiss": "Ignorer"
     },
     "privacy": {
       "description": "Manage optional network access and review the local security defaults applied to documents and windows.",

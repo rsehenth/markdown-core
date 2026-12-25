@@ -289,4 +289,15 @@ The owner homologated the three changes below on December 24, 2026. They are not
 - A "+" button beside the index title inserts an H1–H6 heading at the cursor, in editing and source code modes.
 - The full file path moved from the title bar to a slim bar below the status bar.
 
-Open limitations: an available update raises no notification (it appears only in Preferences → Updates, and automatic checks are off by default); the index is not rebuilt while typing in source code mode, so a heading inserted there appears after returning to editing mode.
+Open limitations: in the published 1.2.0, an available update raises no notification (it appears only in Preferences → Updates); the index is not rebuilt while typing in source code mode, so a heading inserted there appears after returning to editing mode.
+
+## Update notice — homologated, not released
+
+Homologated by the owner on December 24, 2026 and committed locally; not versioned or published.
+
+- When an automatic check (still optional and off by default) finds a version, one window shows a notice with **View details** and **Dismiss**. The notice waits while the welcome guide is open, so it never covers its buttons. A dismissed version is not announced again, including after a restart. A manual check reports its result in Preferences → Updates, with a distinct icon for update available, up to date and error.
+- Nothing is downloaded or installed without a click. The check, the public key and manifest verification are unchanged, and macOS stays disabled.
+
+Tested on Windows with disposable profiles: updater unit tests with mocked network and signing key (notice once, dismissal across restart, no notice for manual, up-to-date and offline checks); Electron UI tests with simulated states (keyboard use, both themes, the three results); and unpacked ZIP-type builds against the public 1.2.0 release, one reporting 1.1.0 (notice about one minute after launch, verified manifest, no download, no repeat after restart) and one reporting 1.2.0 (manual check reports up to date).
+
+Not tested: download and installation, installed (NSIS) and portable launchers against the public release, a real network outage in a packaged build, Linux, macOS, screen readers and native review of the new translations. The full suites were not run.

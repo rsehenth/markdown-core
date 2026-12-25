@@ -924,7 +924,11 @@
         "storage": "The updater could not access local update storage.",
         "install": "The update installer could not be started.",
         "handoff": "無法顯示已驗證的下載檔案。"
-      }
+      },
+      "noticeTitle": "有可用的更新",
+      "noticeMessage": "Markdown Core {version} 現已推出。",
+      "noticeDetails": "檢視詳細資訊",
+      "noticeDismiss": "忽略"
     },
     "privacy": {
       "description": "Manage optional network access and review the local security defaults applied to documents and windows.",

@@ -3,7 +3,7 @@ import { lstat, mkdir, mkdtemp, readFile, readdir, rmdir, unlink } from 'node:fs
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import { verifyArtifact } from '../../common/updates/manifest'
+import { stableVersion, verifyArtifact } from '../../common/updates/manifest'
 import { UpdateFailure, type GitHubUpdates, type Offer } from './github'
 
 const transferTimeout = 10 * 60_000
@@ -35,6 +35,17 @@ export async function readLastChecked(file: string): Promise<number | null> {
     if (!info.isFile() || info.size > 16) return null
     const value = Number(await readFile(file, 'utf8'))
     return Number.isSafeInteger(value) && value > 0 && value <= Date.now() ? value : null
+  } catch {
+    return null
+  }
+}
+
+export async function readDismissed(file: string): Promise<string | null> {
+  try {
+    const info = await lstat(file)
+    if (!info.isFile() || info.size > 32) return null
+    const value = await readFile(file, 'utf8')
+    return stableVersion.test(value) ? value : null
   } catch {
     return null
   }

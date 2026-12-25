@@ -49,6 +49,16 @@
   overflow-wrap: break-word;
 }
 
+/* Text actions sit under the message instead of squeezing it. */
+.mt-notification__body:has(.mt-notification__action) {
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.mt-notification__body:has(.mt-notification__action) .mt-notification__text {
+  flex-basis: 100%;
+}
+
 .el-notification.mt-notification .mt-notification__confirm {
   flex: 0 0 24px;
   width: 24px;
@@ -91,10 +101,15 @@
   color: var(--notificationErrorColor);
 }
 
+/* A notice already on screen steps aside while the welcome guide is reopened over it. */
+body:has(.welcome-dialog) .mt-update-notice {
+  display: none;
+}
+
 .mt-notification__action {
   display: block;
   margin-top: 8px;
-  color: var(--mc-ui-accent, var(--themeColor));
+  color: inherit;
   text-decoration: underline;
   font: inherit;
   text-align: left;

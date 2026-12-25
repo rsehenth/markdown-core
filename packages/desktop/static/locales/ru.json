@@ -924,7 +924,11 @@
         "storage": "The updater could not access local update storage.",
         "install": "The update installer could not be started.",
         "handoff": "Не удалось показать проверенный файл."
-      }
+      },
+      "noticeTitle": "Доступно обновление",
+      "noticeMessage": "Доступна версия Markdown Core {version}.",
+      "noticeDetails": "Подробнее",
+      "noticeDismiss": "Скрыть"
     },
     "privacy": {
       "description": "Manage optional network access and review the local security defaults applied to documents and windows.",

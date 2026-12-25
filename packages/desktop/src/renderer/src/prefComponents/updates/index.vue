@@ -85,9 +85,16 @@
     <p
       v-if="statusMessage"
       class="update-status"
+      :class="outcome && 'is-' + outcome"
       role="status"
     >
-      {{ statusMessage }}
+      <el-icon
+        v-if="outcome"
+        aria-hidden="true"
+      >
+        <component :is="outcomeIcons[outcome]" />
+      </el-icon>
+      <span>{{ statusMessage }}</span>
     </p>
     <progress
       v-if="snapshot?.phase === 'downloading'"
@@ -122,6 +129,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { CircleCheckFilled, CircleCloseFilled, InfoFilled } from '@element-plus/icons-vue'
 import type { UpdateSnapshot } from '@shared/types/updates'
 import { usePreferencesStore } from '@/store/preferences'
 import { preferenceLabel } from '../registry'
@@ -179,6 +187,14 @@ const statusMessage = computed(() => {
   if (snapshot.value.phase === 'ready' && !verifiedDownload.value)
     return t('preferences.updates.errors.integrity')
   return t('preferences.updates.states.' + snapshot.value.phase)
+})
+
+// The three results of a check read differently at a glance: icon and colour, besides the text.
+const outcomeIcons = { error: CircleCloseFilled, current: CircleCheckFilled, available: InfoFilled }
+const outcome = computed(() => {
+  if (ipcError.value || snapshot.value?.error) return 'error'
+  const phase = snapshot.value?.phase
+  return phase === 'current' || phase === 'available' ? phase : null
 })
 
 const setAutomatic = (value: boolean) => preferences.SET_SINGLE_PREFERENCE({ type: 'automaticUpdateChecks', value })
@@ -259,6 +275,25 @@ onUnmounted(() => unsubscribe?.())
   margin-top: 12px;
   font-size: 13px;
   line-height: 1.55;
+}
+.update-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.update-status .el-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 16px;
+}
+.is-current .el-icon {
+  color: var(--el-color-success);
+}
+.is-available .el-icon {
+  color: var(--mc-accent-strong, var(--themeColor));
+}
+.is-error .el-icon {
+  color: var(--el-color-danger);
 }
 .update-progress {
   width: 100%;

@@ -10,7 +10,7 @@ import { handleRendererMessage, onRendererMessage } from '../ipc/trusted'
 import { emitInternalChannel, onInternalChannel } from '../utils/internalIpc'
 import { supportsUpdates, trust, updateTarget } from './config'
 import { GitHubUpdates, UpdateFailure, type Offer } from './github'
-import { downloadArtifact, pruneDownloads, readLastChecked, removeDownload } from './storage'
+import { downloadArtifact, pruneDownloads, readDismissed, readLastChecked, removeDownload } from './storage'
 import { launchNsisUpdate } from './windows'
 
 const day = 24 * 60 * 60_000
@@ -25,7 +25,16 @@ export function registerUpdates(accessor: Accessor): void {
   const isEnabled = supportsUpdates(target, installedVersion)
   const cache = path.join(accessor.paths.userDataPath, 'update-downloads')
   const history = path.join(accessor.paths.userDataPath, 'update-last-checked')
+  const dismissal = path.join(accessor.paths.userDataPath, 'update-dismissed')
   const client = new GitHubUpdates()
+  // A background find waiting for a window, and the version already announced or dismissed.
+  let notice: string | null = null
+  let announced: string | null = null
+  const save = (file: string, value: string): void => {
+    const temporary = file + '.' + randomUUID()
+    void writeFile(temporary, value, { flag: 'wx', mode: 0o600 })
+      .then(() => rename(temporary, file)).catch(() => unlink(temporary).catch(() => {}))
+  }
   let state: UpdateSnapshot = {
     installedVersion, platform: target?.platform ?? process.platform, arch: target?.arch ?? process.arch,
     kind, phase: isEnabled ? 'idle' : 'disabled', lastChecked: null,
@@ -43,7 +52,10 @@ export function registerUpdates(accessor: Accessor): void {
     publish({ phase: 'error', error: error instanceof UpdateFailure ? error.code : fallback })
 
   const initialHistory = isEnabled
-    ? readLastChecked(history).then((lastChecked) => { if (!state.lastChecked) publish({ lastChecked }) })
+    ? Promise.all([readLastChecked(history), readDismissed(dismissal)]).then(([lastChecked, dismissed]) => {
+      announced ??= dismissed
+      if (!state.lastChecked) publish({ lastChecked })
+    })
     : Promise.resolve()
   const allowAutomatic = () => accessor.preferences.getItem<boolean>('automaticUpdateChecks') === true
 
@@ -66,19 +78,20 @@ export function registerUpdates(accessor: Accessor): void {
     nextCheck = Date.now() + minimumCheckInterval
     const lastChecked = Date.now()
     offer = null
+    notice = null
     publish({
       phase: 'checking', kind, lastChecked, error: null, availableVersion: null, notes: '',
       manifestVerified: false, integrityVerified: false, percent: 0
     })
-    const temporary = history + '.' + randomUUID()
-    void writeFile(temporary, String(lastChecked), { flag: 'wx', mode: 0o600 })
-      .then(() => rename(temporary, history)).catch(() => unlink(temporary).catch(() => {}))
+    save(history, String(lastChecked))
     try {
       const result = await client.check(installedVersion, target, trust.manifestSpki, cancel.signal)
       if (cancel.signal.aborted) return
       if (typeof result === 'string') publish({ phase: result })
       else {
         offer = result
+        // A manual check shows its result in Preferences, so only a background one notifies.
+        if (isAutomatic && result.version !== announced) notice = result.version
         publish({
           phase: 'available', kind: result.artifact.kind, availableVersion: result.version,
           notes: result.notes, manifestVerified: true
@@ -202,6 +215,20 @@ export function registerUpdates(accessor: Accessor): void {
   handleRendererMessage('mt::updates::use-download', ({ sender }) => {
     const window = BrowserWindow.fromWebContents(sender)
     if (window) return useDownload(window)
+  })
+  handleRendererMessage('mt::updates::claim-notice', () => {
+    const version = notice
+    if (version) {
+      announced = version
+      notice = null
+    }
+    return version
+  })
+  handleRendererMessage('mt::updates::dismiss-notice', () => {
+    if (announced) save(dismissal, announced)
+  })
+  handleRendererMessage('mt::updates::show', () => {
+    emitInternalChannel('app-create-settings-window', 'updates')
   })
   onRendererMessage('mt::check-for-update', () => {
     emitInternalChannel('app-create-settings-window', 'updates')

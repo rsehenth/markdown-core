@@ -126,3 +126,92 @@ test('the Settings renderer exposes a verified update and dispatches the explici
     await app.close()
   }
 })
+
+test('a background find raises one dismissible notice that leads to the update details', async() => {
+  const { app, page } = await launchElectron([], { preferences: { language: 'pt', theme: 'graphite' } })
+  try {
+    await waitForEditor(page)
+    // Stands in for the main-process side, which only a packaged build enables.
+    await app.evaluate(({ ipcMain }) => {
+      const audit = { pending: null as string | null, dismissed: 0 }
+      Object.assign(globalThis, { noticeAudit: audit })
+      ipcMain.removeHandler('mt::updates::claim-notice')
+      ipcMain.handle('mt::updates::claim-notice', () => {
+        const version = audit.pending
+        audit.pending = null
+        return version
+      })
+      ipcMain.removeHandler('mt::updates::dismiss-notice')
+      ipcMain.handle('mt::updates::dismiss-notice', () => { audit.dismissed++ })
+    })
+    const found: UpdateSnapshot = {
+      installedVersion: '1.0.0', availableVersion: '9.9.9', platform: 'win32', arch: 'x64', kind: 'nsis',
+      phase: 'available', lastChecked: null, notes: 'Versão de teste.',
+      manifestVerified: true, integrityVerified: false, percent: 0, error: null
+    }
+    const announce = () => app.evaluate(({ BrowserWindow }, update) => {
+      (globalThis as unknown as { noticeAudit: { pending: string } }).noticeAudit.pending = '9.9.9'
+      for (const window of BrowserWindow.getAllWindows()) window.webContents.send('mt::updates::state', update)
+    }, found)
+    const dismissals = () => app.evaluate(() =>
+      (globalThis as unknown as { noticeAudit: { dismissed: number } }).noticeAudit.dismissed)
+    const notice = page.locator('.mt-notification')
+
+    await expect(notice).toHaveCount(0)
+    await announce()
+    await expect(notice).toHaveCount(1)
+    await expect(notice).toContainText('Atualização disponível')
+    await expect(notice).toContainText('O Markdown Core 9.9.9 está disponível.')
+    await expect(notice).toHaveAttribute('role', 'alert')
+    await capture(page, 'aviso-escuro.png')
+    await notice.getByRole('button', { name: 'Dispensar' }).press('Enter')
+    await expect(notice).toHaveCount(0)
+    await expect.poll(dismissals).toBe(1)
+
+    await page.evaluate(() => window.electron.ipcRenderer.send('mt::set-user-preference', { theme: 'light' }))
+    // A find made while the welcome guide is open waits for it, covering none of its buttons.
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('mt::show-welcome'))
+    const guide = page.locator('.welcome-dialog')
+    await expect(guide).toBeVisible()
+    await announce()
+    await expect(guide.locator('.welcome-footer')).toBeVisible()
+    await expect(notice).toHaveCount(0)
+    await capture(page, 'aviso-guia-aberto.png')
+    await page.keyboard.press('Escape')
+    await expect(guide).toHaveCount(0)
+    await expect(notice).toBeVisible()
+    expect(await dismissals()).toBe(1)
+    // Reopening the guide over a visible notice hides it until the guide is closed.
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('mt::show-welcome'))
+    await expect(guide).toBeVisible()
+    await expect(notice).toBeHidden()
+    await guide.locator('[data-action="welcome-skip"]').click()
+    await expect(guide).toHaveCount(0)
+    await expect(notice).toBeVisible()
+    await capture(page, 'aviso-claro.png')
+    const opened = app.waitForEvent('window')
+    await notice.getByRole('button', { name: 'Ver detalhes' }).press('Enter')
+    const settings = await opened
+    await expect(settings.getByRole('heading', { name: 'Atualizações' })).toBeVisible()
+    await expect(notice).toHaveCount(0)
+    await expect.poll(dismissals).toBe(2)
+
+    const status = settings.locator('.update-status')
+    const results: [Partial<UpdateSnapshot>, string, string][] = [
+      [{}, 'available', 'Uma versão com manifesto verificado está disponível.'],
+      [{ phase: 'current', availableVersion: null, notes: '', manifestVerified: false }, 'current', 'Você já está usando a versão mais recente.'],
+      [{ phase: 'error', error: 'network', availableVersion: null, notes: '', manifestVerified: false }, 'error', 'Não foi possível acessar o GitHub']
+    ]
+    for (const [patch, outcome, text] of results) {
+      await app.evaluate(({ BrowserWindow }, update) => {
+        for (const window of BrowserWindow.getAllWindows()) window.webContents.send('mt::updates::state', update)
+      }, { ...found, ...patch })
+      await expect(status).toHaveClass(new RegExp('is-' + outcome))
+      await expect(status).toContainText(text)
+      await expect(settings.getByRole('button', { name: /^(Baixar|Tentar baixar)/ })).toHaveCount(outcome === 'available' ? 1 : 0)
+      await capture(settings, `resultado-${outcome}.png`)
+    }
+  } finally {
+    await app.close()
+  }
+})

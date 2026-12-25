@@ -441,3 +441,64 @@ describe('verified handoff', () => {
     expect(await readdir(root)).toEqual([])
   })
 })
+
+describe('update notice', () => {
+  const invoke = async(action: string) => ports.handlers.get('mt::updates::' + action)?.({ sender: {} })
+
+  function start(root: string, request = fixture().request) {
+    ports.handlers.clear()
+    updateConfig.trust.manifestSpki = spki
+    vi.mocked(updateConfig.updateTarget).mockReturnValue(windows)
+    vi.stubGlobal('fetch', request)
+    registerUpdates({ paths: { userDataPath: root }, preferences: { getItem: () => true } } as unknown as Accessor)
+    return request
+  }
+  // Waits for the startup timer, then runs it and whatever it schedules within a day.
+  const automaticCheck = async(request: typeof fetch) => {
+    while (!vi.getTimerCount()) await new Promise((resolve) => setImmediate(resolve))
+    expect(request).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(24 * 60 * 60_000)
+    vi.useRealTimers()
+    await vi.waitFor(async() => expect(await invoke('get')).toMatchObject({ phase: 'available' }))
+  }
+
+  afterEach(() => { vi.useRealTimers() })
+
+  it('offers a background find to one window, once, and remembers its dismissal across restarts', async() => {
+    const root = await temp()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    const request = start(root)
+    await automaticCheck(request)
+
+    expect(await invoke('claim-notice')).toBe(version)
+    expect(await invoke('claim-notice')).toBeNull()
+    await invoke('dismiss-notice')
+    await vi.waitFor(async() => expect(await readFile(path.join(root, 'update-dismissed'), 'utf8')).toBe(version))
+    expect(request.mock.calls.every(([url]) => !String(url).endsWith('.exe'))).toBe(true)
+
+    await rm(path.join(root, 'update-last-checked'))
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    await automaticCheck(start(root))
+    expect(await invoke('claim-notice')).toBeNull()
+  })
+
+  it('never raises a notice for a manual check, an up-to-date app or a failed connection', async() => {
+    const manual = await temp()
+    start(manual)
+    await invoke('check')
+    expect(await invoke('get')).toMatchObject({ phase: 'available' })
+    expect(await invoke('claim-notice')).toBeNull()
+
+    const offline = await temp()
+    start(offline, vi.fn<typeof fetch>().mockRejectedValue(new Error('offline')))
+    await invoke('check')
+    expect(await invoke('get')).toMatchObject({ phase: 'error', error: 'network' })
+    expect(await invoke('claim-notice')).toBeNull()
+
+    const current = await temp()
+    start(current, vi.fn<typeof fetch>(async() => Response.json([release('v1.0.0')])))
+    await invoke('check')
+    expect(await invoke('get')).toMatchObject({ phase: 'current' })
+    expect(await invoke('claim-notice')).toBeNull()
+  })
+})

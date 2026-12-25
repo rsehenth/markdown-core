@@ -924,7 +924,11 @@
         "storage": "Não foi possível acessar o armazenamento local das atualizações.",
         "install": "Não foi possível iniciar o instalador da atualização.",
         "handoff": "Não foi possível mostrar o download verificado."
-      }
+      },
+      "noticeTitle": "Atualização disponível",
+      "noticeMessage": "O Markdown Core {version} está disponível.",
+      "noticeDetails": "Ver detalhes",
+      "noticeDismiss": "Dispensar"
     },
     "privacy": {
       "description": "Gerencie acessos opcionais de rede e revise os padrões locais de segurança aplicados aos documentos e janelas.",

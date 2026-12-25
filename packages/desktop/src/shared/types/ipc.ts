@@ -126,6 +126,9 @@ export interface IpcInvokeChannels extends StateIpcInvokeChannels {
   'mt::updates::download': { args: []; ret: void }
   'mt::updates::cancel': { args: []; ret: void }
   'mt::updates::use-download': { args: []; ret: void }
+  'mt::updates::claim-notice': { args: []; ret: string | null }
+  'mt::updates::dismiss-notice': { args: []; ret: void }
+  'mt::updates::show': { args: []; ret: void }
   // Main derives the BrowserWindow via BrowserWindow.fromWebContents(e.sender);
   // no need to pass windowId. Payload is the editor+project+layout snapshot.
 }

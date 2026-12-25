@@ -73,6 +73,7 @@ import ExportSettingDialog from '@/components/exportSettings/index.vue'
 import Rename from '@/components/rename/index.vue'
 import ImportModal from '@/components/import/index.vue'
 import bus from '@/bus'
+import { listenForUpdateNotice } from '@/services/updateNotice'
 import { DEFAULT_STYLE } from '@/config'
 import { useLayoutStore } from '@/store/layout'
 import { useLogAnalysisStore } from '@/store/logAnalysis'
@@ -223,7 +224,9 @@ const setupDragDropHandler = (): void => {
 let stopSidebarContextMenu: (() => void) | undefined
 let stopWindowSession: (() => void) | undefined
 let stopEditListener: (() => void) | undefined
+let stopUpdateNotice: (() => void) | undefined
 onUnmounted(() => {
+  stopUpdateNotice?.()
   stopSidebarContextMenu?.()
   stopWindowSession?.()
   stopEditListener?.()
@@ -270,6 +273,7 @@ onMounted(async () => {
   editorStore.LISTEN_FOR_CONTEXT_MENU()
 
   notificationStore.listenForNotification()
+  stopUpdateNotice = listenForUpdateNotice(welcomeOpen)
 
   stopWindowSession = await startWindowSession()
   void openWelcome(false)

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
   <title>Markdown Core document</title>
-  <path d="M168 40h480l208 208v736H168z" fill="#ffffff" stroke="#64748b" stroke-width="40" stroke-linejoin="round"/>
-  <path d="M648 40v208h208z" fill="#cbd5e1" stroke="#64748b" stroke-width="40" stroke-linejoin="round"/>
-  <rect x="244" y="420" width="536" height="456" rx="96" fill="#152238"/>
-  <path d="M344 750V540l168 150 168-150v210" fill="none" stroke="#f8fafc" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M512 752l52 52-52 52-52-52z" fill="#2dd4bf"/>
+  <path d="M49 10H165.2L218 62.8V233a13 13 0 0 1-13 13H51a13 13 0 0 1-13-13V23a13 13 0 0 1 13-13z" fill="#ffffff" stroke="#8fa1b8" stroke-width="4"/>
+  <path d="M168 14.8V60h45.2z" fill="#e0e8f2" stroke="#8fa1b8" stroke-width="4"/>
+  <rect x="114" y="142" width="90" height="90" rx="20.948" fill="#152238"/>
+  <path d="M131.845 207.948V166.44L159.0 192.625L186.155 166.44V207.948" fill="none" stroke="#f8fafc" stroke-width="10.862" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M159.0 201.353L168.31 210.664L159.0 219.974L149.69 210.664z" fill="#2dd4bf"/>
 </svg>

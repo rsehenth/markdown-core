@@ -165,16 +165,8 @@ export const createWindowsRegistryRunner = (): RegistryRunner => {
 
 const buildOpenCommand = (executablePath: string): string => `"${executablePath}" "%1"`
 
-const buildIconLocation = (
-  progId: string,
-  executablePath: string,
-  resourcesPath: string
-): string => {
-  if (progId === FILE_ASSOCIATION_PROGIDS.markdown) {
-    return `${path.join(resourcesPath, 'icons', 'md.ico')},0`
-  }
-  return `${executablePath},0`
-}
+const buildIconLocation = (resourcesPath: string): string =>
+  `${path.join(resourcesPath, 'icons', 'md.ico')},0`
 
 const resolveDefaultState = (
   progId: string,
@@ -331,7 +323,7 @@ export const applyFileAssociations = async(
         `${progIdKey}\\DefaultIcon`,
         null,
         'REG_EXPAND_SZ',
-        buildIconLocation(progId, env.executablePath, env.resourcesPath)
+        buildIconLocation(env.resourcesPath)
       )
       await runner.addValue(`${progIdKey}\\shell\\open\\command`, null, 'REG_SZ', openCommand)
     } else {

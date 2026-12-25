@@ -308,5 +308,6 @@ Not tested: download and installation, installed (NSIS) and portable launchers a
 Committed locally; not versioned or published. Findings, measurements and limitations are in the [post-1.2.0 audit](docs/tasks/AUDIT-POST-1.2.0.md).
 
 - The source view draws only the visible lines, typing in large rendered documents restyles far fewer elements, and large documents parse in linear time.
+- Files opened by default with Markdown Core get their own document icon. The application icon is unchanged.
 - The owner homologated the audit build and the icon on December 24, 2026, and on December 25, 2026 the corrected build, which keeps the position in documents with long wrapped lines.
 - Still untested: an installer with the new icon, Explorer in the light theme, Linux, macOS, screen readers and the complete suites.

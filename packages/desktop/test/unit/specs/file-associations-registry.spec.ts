@@ -140,6 +140,13 @@ describe('Windows file association registry service (mocked)', () => {
       await reg.runner.queryValue('HKCU\\Software\\Classes\\MarkdownCore.Document\\shell\\open\\command', null)
     ).toEqual({ exists: true, value: '"C:\\Program Files\\Markdown Core\\MarkdownCore.exe" "%1"' })
 
+    // Every registered type shows the document icon; the executable keeps the app logo.
+    for (const progId of ['Document', 'PlainText', 'Config']) {
+      expect(
+        await reg.runner.queryValue(`HKCU\\Software\\Classes\\MarkdownCore.${progId}\\DefaultIcon`, null)
+      ).toEqual({ exists: true, value: 'C:\\Program Files\\Markdown Core\\resources\\icons\\md.ico,0' })
+    }
+
     // Other app remains registered AND default!
     expect(
       await reg.runner.queryValue('HKCU\\Software\\Classes\\.md\\OpenWithProgids', 'VSCode.md')

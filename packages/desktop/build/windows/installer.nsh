@@ -248,8 +248,8 @@ FunctionEnd
 !macro customInstall
   ; Always write stable ProgId metadata for updates and Windows Default Apps.
   !insertmacro mtWriteProgId "${MT_PROGID_MD}" "Markdown Core Markdown Document" "$INSTDIR\resources\icons\md.ico,0"
-  !insertmacro mtWriteProgId "${MT_PROGID_TEXT}" "Markdown Core Plain Text Document" "$INSTDIR\MarkdownCore.exe,0"
-  !insertmacro mtWriteProgId "${MT_PROGID_CONFIG}" "Markdown Core Configuration File" "$INSTDIR\MarkdownCore.exe,0"
+  !insertmacro mtWriteProgId "${MT_PROGID_TEXT}" "Markdown Core Plain Text Document" "$INSTDIR\resources\icons\md.ico,0"
+  !insertmacro mtWriteProgId "${MT_PROGID_CONFIG}" "Markdown Core Configuration File" "$INSTDIR\resources\icons\md.ico,0"
 
   WriteRegStr SHELL_CONTEXT "${MT_APP_CLASSES_KEY}" "FriendlyAppName" "${MT_APP_NAME}"
   WriteRegStr SHELL_CONTEXT "${MT_APP_CLASSES_KEY}\shell\open\command" \

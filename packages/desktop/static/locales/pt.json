@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "Novidades da versão {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Alterne entre documentos com abas mais claras e caminhos completos. Organize o espaço com layouts de leitura, guias de linha e o painel de formatação.",
-      "reading": "Escolha um preset de leitura ou entre no modo Leitura em foco. Adicione um marcador, volte à posição de leitura ou busque nos documentos abertos, incluindo alterações não salvas.",
-      "logs": "Abra a Análise de logs para filtrar por nível, ir às linhas encontradas ou exportar os resultados. O documento original permanece intacto."
+      "workspace": "Insira títulos H1–H6 pelo botão + ao lado do sumário. O caminho completo do arquivo agora tem uma barra própria na parte inferior, e o botão A abre o painel de formatação.",
+      "performance": "Documentos e logs grandes abrem mais rápido e usam menos memória, e a digitação em documentos longos responde melhor.",
+      "updates": "Se você ativar a verificação automática de atualizações, um aviso informa quando há uma nova versão. Nada é baixado ou instalado até você escolher.",
+      "icon": "Os arquivos associados ao Markdown Core têm um novo ícone de documento."
     }
   },
   "documentLayout": {

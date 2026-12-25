@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Passez d’un document à l’autre grâce aux onglets plus clairs et aux chemins complets. Adaptez l’espace avec les mises en page de lecture, les guides de ligne et le panneau de mise en forme.",
-      "reading": "Choisissez un préréglage ou activez la lecture concentrée. Ajoutez un signet, retrouvez votre position ou recherchez dans les documents ouverts, y compris les modifications non enregistrées.",
-      "logs": "Ouvrez l’analyse des journaux pour filtrer par niveau, atteindre les lignes correspondantes ou exporter les résultats. Le document d’origine reste intact."
+      "workspace": "Insérez des titres H1–H6 avec le bouton + à côté de la table des matières. Le chemin complet du fichier dispose désormais de sa propre barre en bas, et le bouton A ouvre le panneau de mise en forme.",
+      "performance": "Les documents et journaux volumineux s’ouvrent plus vite et utilisent moins de mémoire, et la saisie dans les longs documents est plus fluide.",
+      "updates": "Si vous activez la recherche automatique des mises à jour, un avis vous signale une nouvelle version. Rien n’est téléchargé ni installé sans votre choix.",
+      "icon": "Les fichiers associés à Markdown Core ont une nouvelle icône de document."
     }
   },
   "documentLayout": {

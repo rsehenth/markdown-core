@@ -282,9 +282,13 @@ A hybrid editor for Markdown, technical documents, configuration files and plain
 | Offline operation                 | Core editing works offline. Stage 07 requires opt-in for remote images and PlantUML.                         |
 | Windows x64 distribution          | NSIS + zip targets exist; portable data folder convention exists; installer identity must stay fork-specific |
 
-## After 1.2.0 — homologated, not released
+## Markdown Core 1.3.0
 
-The owner homologated the three changes below on December 24, 2026. They are not versioned or published; the version remains 1.2.0.
+This release collects the changes in the next three sections. Windows x64 and Linux x64 packages follow the 1.2.0 procedure; macOS is not part of it. The owner reported having homologated the builds on another notebook, without results for individual scenarios. See the [1.3.0 release report](docs/tasks/RELEASE-1.3.0.md).
+
+## Heading insertion and path bar — included in 1.3.0
+
+The owner homologated the three changes below on December 24, 2026.
 
 - The formatting panel button shows a bold "A".
 - A "+" button beside the index title inserts an H1–H6 heading at the cursor, in editing and source code modes.
@@ -292,9 +296,9 @@ The owner homologated the three changes below on December 24, 2026. They are not
 
 Open limitations: in the published 1.2.0, an available update raises no notification (it appears only in Preferences → Updates); the index is not rebuilt while typing in source code mode, so a heading inserted there appears after returning to editing mode.
 
-## Update notice — homologated, not released
+## Update notice — included in 1.3.0
 
-Homologated by the owner on December 24, 2026 and committed locally; not versioned or published.
+Homologated by the owner on December 24, 2026.
 
 - When an automatic check (still optional and off by default) finds a version, one window shows a notice with **View details** and **Dismiss**. The notice waits while the welcome guide is open, so it never covers its buttons. A dismissed version is not announced again, including after a restart. A manual check reports its result in Preferences → Updates, with a distinct icon for update available, up to date and error.
 - Nothing is downloaded or installed without a click. The check, the public key and manifest verification are unchanged, and macOS stays disabled.
@@ -303,9 +307,9 @@ Tested on Windows with disposable profiles: updater unit tests with mocked netwo
 
 Not tested: download and installation, installed (NSIS) and portable launchers against the public release, a real network outage in a packaged build, Linux, macOS, screen readers and native review of the new translations. The full suites were not run.
 
-## Performance audit and document icon — homologated, not released
+## Performance audit and document icon — included in 1.3.0
 
-Committed locally; not versioned or published. Findings, measurements and limitations are in the [post-1.2.0 audit](docs/tasks/AUDIT-POST-1.2.0.md).
+Findings, measurements and limitations are in the [post-1.2.0 audit](docs/tasks/AUDIT-POST-1.2.0.md).
 
 - The source view draws only the visible lines, typing in large rendered documents restyles far fewer elements, and large documents parse in linear time.
 - Files opened by default with Markdown Core get their own document icon. The application icon is unchanged.

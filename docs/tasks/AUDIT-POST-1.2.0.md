@@ -1,6 +1,6 @@
 # Post-1.2.0 Performance Audit and Document Icon
 
-Status: homologated by the owner and committed locally on `release/1.2.0-sanitized`, on top of `b4787f65`. Nothing was pushed, signed, tagged or published, and the version remains 1.2.0. Stage 12 has not started.
+Status: homologated by the owner and committed locally on `release/1.2.0-sanitized`, on top of `b4787f65`. This report describes the state before the 1.3.0 release, which includes these changes; see the [1.3.0 release report](RELEASE-1.3.0.md).
 
 ## Homologation
 

@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Wechseln Sie mit übersichtlichen Tabs und vollständigen Pfaden zwischen Dokumenten. Leselayouts, Zeilenhilfen und die Formatierungsleiste schaffen Platz zum Arbeiten.",
-      "reading": "Wählen Sie eine Lesevoreinstellung oder den Lesefokus. Setzen Sie Lesezeichen, kehren Sie zur Leseposition zurück oder durchsuchen Sie offene Dokumente samt ungespeicherten Änderungen.",
-      "logs": "Filtern Sie in der Protokollanalyse nach Stufe, springen Sie zu Treffern oder exportieren Sie die Ergebnisse. Das Originaldokument bleibt erhalten."
+      "workspace": "Fügen Sie Überschriften H1–H6 über die Schaltfläche + neben dem Inhaltsverzeichnis ein. Der vollständige Dateipfad steht jetzt in einer eigenen Leiste am unteren Rand, und die Schaltfläche A öffnet die Formatierungsleiste.",
+      "performance": "Große Dokumente und Protokolle öffnen sich schneller und benötigen weniger Speicher. Das Tippen in langen Dokumenten reagiert flüssiger.",
+      "updates": "Wenn Sie die automatische Updateprüfung aktivieren, weist ein Hinweis auf eine neue Version hin. Ohne Ihre Zustimmung wird nichts heruntergeladen oder installiert.",
+      "icon": "Mit Markdown Core verknüpfte Dateien haben ein neues Dokumentsymbol."
     }
   },
   "documentLayout": {

@@ -298,4 +298,4 @@ See the [Stage 11F report](tasks/ETAPA-11F.md).
 - **Release**: Windows x64 NSIS, portable and ZIP and Linux x64 AppImage and DEB are built from one sanitized source commit. Windows retains schema 1 for the public 1.0.0 and 1.1.0 clients. Linux uses its existing schema 2 manifest. The production SPKI and ECDSA P-256/SHA-256 verification remain in place.
 - **Platform scope**: Stage 11G exercises application behavior on Windows and inspects Linux packages. The 1.1.0 qualification remains the latest Linux functional evidence. macOS retains its experimental status and disabled production update offers.
 
-See the [Stage 11G report](tasks/ETAPA-11G.md).
+See the [Stage 11G report](tasks/ETAPA-11G.md). Release 1.3.0 keeps the same packages, manifest schemas and key; see its [release report](tasks/RELEASE-1.3.0.md).

@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Switch between documents with clearer tabs and full paths. Use reading layouts, line guides and the formatting panel to make room for your work.",
-      "reading": "Choose a reading preset or enter Focus Reading. Bookmark a passage, return to your reading position or search open documents, including unsaved changes.",
-      "logs": "Open Log Analysis to filter by level, jump to matching lines or export the results. Your original document stays intact."
+      "workspace": "Insert H1–H6 headings from the + button beside the table of contents. The full file path now has its own bar at the bottom, and the A button opens the formatting panel.",
+      "performance": "Large documents and logs open faster and use less memory, and typing in long documents is more responsive.",
+      "updates": "If you turn on automatic update checks, a notice tells you when a new version is available. Nothing is downloaded or installed until you choose.",
+      "icon": "Files associated with Markdown Core have a new document icon."
     }
   },
   "documentLayout": {

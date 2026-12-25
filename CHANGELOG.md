@@ -3,6 +3,19 @@
 Markdown Core is derived from MarkText v0.24.0. Prior releases are documented in the
 [historical MarkText changelog](packages/website/content/docs/CHANGELOG.md).
 
+## 1.3.0
+
+- Large documents, text files and logs open faster and use less memory. Source mode and text files now draw only the visible lines, typing in long rendered documents restyles far fewer elements, and large documents parse in linear time. On the measured Windows 11 machine, a 100,000-line log opened in about 1 s instead of 13 s. See the [measurements](docs/tasks/AUDIT-POST-1.2.0.md).
+- When automatic update checks are on, a notice announces a new version with **View details** and **Dismiss**. A dismissed version is not announced again. Checks remain off by default, and nothing is downloaded or installed without a click.
+- A "+" button beside the table of contents title inserts an H1–H6 heading at the cursor, in Editing and Source modes.
+- The full file path moved from the title bar to its own bar at the bottom of the window.
+- The formatting panel button now shows a bold "A".
+- Markdown, text and configuration files associated with Markdown Core on Windows use a new document icon. The application icon is unchanged, and Windows still controls the default application.
+- Changes of width, font or wrapping, reloads and restarts keep the reading place in Source mode, including in documents with long wrapped lines.
+- The Welcome Board introduces these changes in all 14 interface languages.
+
+Known limitations: a heading inserted in Source mode appears in the table of contents after returning to Editing mode. If text or configuration files were associated from Preferences, press Register once to apply the new icon to them. Windows may show a cached icon until the next sign-in. See the [release report](docs/tasks/RELEASE-1.3.0.md) for what was not tested.
+
 ## 1.2.0 — Editor Experience Edition
 
 - The Welcome Board introduces the 1.2.0 workspace, reading, navigation and log analysis tools in all 14 interface languages. The English demonstration document includes exercises for the new tools.

@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Wissel tussen documenten met overzichtelijke tabbladen en volledige paden. Richt je werkruimte in met leesindelingen, lijnhulpen en het opmaakpaneel.",
-      "reading": "Kies een leesvoorinstelling of schakel gefocust lezen in. Plaats een bladwijzer, keer terug naar je leespositie of doorzoek geopende documenten, ook met niet-opgeslagen wijzigingen.",
-      "logs": "Open Loganalyse om op niveau te filteren, naar overeenkomende regels te gaan of resultaten te exporteren. Het oorspronkelijke document blijft intact."
+      "workspace": "Voeg koppen H1–H6 in met de knop + naast de inhoudsopgave. Het volledige bestandspad heeft nu een eigen balk onderaan en de knop A opent het opmaakpaneel.",
+      "performance": "Grote documenten en logbestanden openen sneller en gebruiken minder geheugen, en typen in lange documenten reageert vlotter.",
+      "updates": "Als je automatisch controleren op updates inschakelt, zie je een melding wanneer er een nieuwe versie is. Er wordt niets gedownload of geïnstalleerd totdat je daarvoor kiest.",
+      "icon": "Bestanden die aan Markdown Core zijn gekoppeld, hebben een nieuw documentpictogram."
     }
   },
   "documentLayout": {

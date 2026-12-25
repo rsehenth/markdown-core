@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Daha anlaşılır sekmeler ve tam yollarla belgeler arasında geçiş yapın. Okuma düzenleri, satır kılavuzları ve biçimlendirme paneliyle çalışma alanınızı düzenleyin.",
-      "reading": "Bir okuma ön ayarı seçin veya odaklı okumayı açın. Yer imi ekleyin, okuma konumunuza dönün ya da kaydedilmemiş değişiklikler dahil açık belgelerde arayın.",
-      "logs": "Günlük Analizi’nde düzeye göre filtreleyin, eşleşen satırlara gidin veya sonuçları dışa aktarın. Özgün belge korunur."
+      "workspace": "İçindekiler başlığının yanındaki + düğmesiyle H1–H6 başlıkları ekleyin. Dosyanın tam yolu artık alttaki ayrı bir çubukta gösterilir ve A düğmesi biçimlendirme panelini açar.",
+      "performance": "Büyük belgeler ve günlükler daha hızlı açılır ve daha az bellek kullanır; uzun belgelerde yazmak daha akıcıdır.",
+      "updates": "Otomatik güncelleme denetimini açarsanız yeni bir sürüm çıktığında bir bildirim gösterilir. Siz seçmeden hiçbir şey indirilmez veya yüklenmez.",
+      "icon": "Markdown Core ile ilişkilendirilen dosyaların yeni bir belge simgesi var."
     }
   },
   "documentLayout": {

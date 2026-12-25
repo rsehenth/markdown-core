@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Przełączaj dokumenty za pomocą czytelniejszych kart i pełnych ścieżek. Dostosuj miejsce pracy dzięki układom czytania, liniom pomocniczym i panelowi formatowania.",
-      "reading": "Wybierz ustawienie wstępne lub włącz tryb skupienia. Dodaj zakładkę, wróć do miejsca czytania lub przeszukaj otwarte dokumenty wraz z niezapisanymi zmianami.",
-      "logs": "Otwórz analizę logów, aby filtrować według poziomu, przechodzić do pasujących wierszy lub eksportować wyniki. Oryginalny dokument pozostaje bez zmian."
+      "workspace": "Wstawiaj nagłówki H1–H6 przyciskiem + obok spisu treści. Pełna ścieżka pliku ma teraz własny pasek u dołu, a przycisk A otwiera panel formatowania.",
+      "performance": "Duże dokumenty i logi otwierają się szybciej i zużywają mniej pamięci, a pisanie w długich dokumentach jest płynniejsze.",
+      "updates": "Jeśli włączysz automatyczne sprawdzanie aktualizacji, powiadomienie poinformuje o nowej wersji. Nic nie zostanie pobrane ani zainstalowane bez Twojej decyzji.",
+      "icon": "Pliki skojarzone z Markdown Core mają nową ikonę dokumentu."
     }
   },
   "documentLayout": {

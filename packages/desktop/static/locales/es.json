@@ -1337,10 +1337,10 @@
     },
     "news": {
       "title": "What's new in version {version}",
-      "edition": "Editor Experience Edition",
-      "workspace": "Cambia de documento con pestañas más claras y rutas completas. Usa las disposiciones de lectura, las guías de línea y el panel de formato para organizar tu espacio.",
-      "reading": "Elige un ajuste de lectura o activa la lectura enfocada. Marca un pasaje, vuelve a tu posición de lectura o busca en los documentos abiertos, incluidos los cambios sin guardar.",
-      "logs": "Abre el análisis de registros para filtrar por nivel, saltar a las coincidencias o exportar los resultados. El documento original se conserva."
+      "workspace": "Inserta títulos H1–H6 con el botón + junto a la tabla de contenido. La ruta completa del archivo tiene ahora su propia barra en la parte inferior y el botón A abre el panel de formato.",
+      "performance": "Los documentos y registros grandes se abren más rápido y usan menos memoria, y escribir en documentos largos es más ágil.",
+      "updates": "Si activas la búsqueda automática de actualizaciones, un aviso te indica cuándo hay una nueva versión. No se descarga ni se instala nada hasta que tú lo elijas.",
+      "icon": "Los archivos asociados a Markdown Core tienen un nuevo icono de documento."
     }
   },
   "documentLayout": {

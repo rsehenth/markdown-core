@@ -68,6 +68,17 @@ The owner ran the approved signing procedure locally on December 25, 2026. The p
 | `markdown-core-update.json.sig`       | `454e647e75c076f12ba2caa71e5e0dbdba3141036792245aae2b115cf279282b` |
 | `markdown-core-update-linux.json.sig` | `f12f2a9a1eab5be143b0c975ba13ef948744148fc3c309a43000e86b13c31269` |
 
+## Publication
+
+The owner authorized the integration, tag and publication. Markdown Core 1.3.0 was published as the Latest release on December 25, 2026 at 12:48:51 UTC: [release notes and downloads](https://github.com/rsehenth/markdown-core/releases/tag/v1.3.0).
+
+- `main` advanced by fast-forward from `8c42899f` to `b28ec471`, and the [license check](https://github.com/rsehenth/markdown-core/actions/runs/51786854967) passed. The annotated tag `v1.3.0` points to `b28ec471`. The packages were built from `2ce76da4`; only documentation and README screenshots differ.
+- The release has nine attachments: five packages, two manifests and two signatures. All nine were downloaded from their public URLs without authentication and matched the approved SHA-256 values. Both manifest signatures verified against the approved public key.
+- Through the public channel, the published 1.0.0, 1.1.0 and 1.2.0 updater source offered the 1.3.0 Windows packages. The 1.1.0 and 1.2.0 source, given Linux targets on Windows, offered the AppImage and DEB. The 1.3.0 updater reported that 1.3.0 is current.
+- Releases 1.0.0, 1.1.0 and 1.2.0 remain available with all their attachments.
+
+The updater checks ran the source under Node.js. After publication, no application was launched, and no update was downloaded by the application or installed.
+
 ## Not observed on the build machine
 
 - **An installation performed by the updater.** The install button was never pressed.

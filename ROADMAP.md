@@ -284,7 +284,7 @@ A hybrid editor for Markdown, technical documents, configuration files and plain
 
 ## Markdown Core 1.3.0
 
-This release collects the changes in the next three sections. Windows x64 and Linux x64 packages follow the 1.2.0 procedure; macOS is not part of it. The owner reported having homologated the builds on another notebook, without results for individual scenarios. See the [1.3.0 release report](docs/tasks/RELEASE-1.3.0.md).
+Markdown Core 1.3.0 was published on December 25, 2026: [release notes and downloads](https://github.com/rsehenth/markdown-core/releases/tag/v1.3.0). It collects the changes in the next three sections. Windows x64 and Linux x64 packages follow the 1.2.0 procedure; macOS is not part of it. The owner reported having homologated the builds on another notebook, without results for individual scenarios. See the [1.3.0 release report](docs/tasks/RELEASE-1.3.0.md).
 
 ## Heading insertion and path bar — included in 1.3.0
 
